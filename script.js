@@ -8,12 +8,19 @@ const loaderPercent = document.getElementById("loaderPercent");
 const loaderProgress = document.getElementById("loaderProgress");
 
 if (loaderScreen && loaderPercent && loaderProgress) {
-    const totalDuration = Math.floor(Math.random() * 2000) + 3000;
+
+    // Random loading duration: 800–1000 milliseconds
+    const totalDuration = Math.floor(Math.random() * 201) + 800;
+
     const startTime = Date.now();
 
     function updateLoader() {
         const elapsed = Date.now() - startTime;
-        const progress = Math.min((elapsed / totalDuration) * 100, 100);
+
+        const progress = Math.min(
+            (elapsed / totalDuration) * 100,
+            100
+        );
 
         loaderPercent.textContent = Math.floor(progress) + "%";
         loaderProgress.style.width = progress + "%";
@@ -21,9 +28,10 @@ if (loaderScreen && loaderPercent && loaderProgress) {
         if (progress < 100) {
             requestAnimationFrame(updateLoader);
         } else {
-            setTimeout(() => {
-                loaderScreen.classList.add("hidden");
-            }, 300);
+            loaderPercent.textContent = "100%";
+            loaderProgress.style.width = "100%";
+
+            loaderScreen.classList.add("hidden");
         }
     }
 
@@ -57,11 +65,16 @@ stroke-linecap="round" stroke-linejoin="round">
 </svg>`;
 
 if (passwordInput && togglePassword) {
+
     togglePassword.addEventListener("click", () => {
+
         const isPassword = passwordInput.type === "password";
 
         passwordInput.type = isPassword ? "text" : "password";
-        togglePassword.innerHTML = isPassword ? eyeOffIcon : eyeIcon;
+
+        togglePassword.innerHTML = isPassword
+            ? eyeOffIcon
+            : eyeIcon;
 
         togglePassword.setAttribute(
             "aria-label",
@@ -72,7 +85,9 @@ if (passwordInput && togglePassword) {
             "aria-pressed",
             isPassword ? "true" : "false"
         );
+
     });
+
 }
 
 
@@ -87,7 +102,9 @@ const loginButton = document.getElementById("loginButton");
 const buttonText = document.getElementById("buttonText");
 
 if (loginForm) {
+
     loginForm.addEventListener("submit", (event) => {
+
         event.preventDefault();
 
         const username = usernameInput.value.trim();
@@ -96,6 +113,7 @@ if (loginForm) {
         message.textContent = "";
 
         if (username === "Admin" && password === "Admin") {
+
             loginButton.disabled = true;
             buttonText.textContent = "Signing in...";
 
@@ -107,9 +125,14 @@ if (loginForm) {
             }, 500);
 
         } else {
+
             message.textContent = "Incorrect username or password.";
+
             passwordInput.value = "";
             passwordInput.focus();
+
         }
+
     });
+
 }
