@@ -151,10 +151,10 @@ body {
 
 .brand h1 {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 29px;
-    font-weight: 700;
-    letter-spacing: -1.4px;
-    line-height: 1.15;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+    line-height: 1.2;
 }
 
 .brand h1 span {
@@ -350,7 +350,7 @@ body {
     }
 
     .brand h1 {
-        font-size: 27px;
+        font-size: 22px;
     }
 
     .welcome-text h2 {
