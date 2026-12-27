@@ -1,577 +1,1175 @@
-
+/* KRYNT TRACK - ACCOUNTS, TRANSACTIONS & TRANSFERS */
 (() => {
-    "use strict";
+  'use strict';
 
-    const username = sessionStorage.getItem("kryntTrackUsername") || "Admin";
-    const storageKey = "kryntTrackAccounts_" + username;
+  const username = sessionStorage.getItem('kryntTrackUsername') || 'Admin';
+  const accountKey = 'kryntTrackAccounts_' + username;
+  const txKey = 'kryntTrackTransactions';
 
-    const services = {
-        cash: {
-            name: "Cash on Hand",
-            logo: "",
-            color: "#a855f7"
-        },
-        gcash: {
-            name: "GCash",
-            logo: "https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc",
-            color: "#007dff"
-        },
-        gotyme: {
-            name: "GoTyme",
-            logo: "https://play-lh.googleusercontent.com/GBPOVqoZ256NhQ8s1Ncc5ZzJuMP9ztdUusPznzS-pyvMatnq_IBm1UYUGMZdsPLPEpzp",
-            color: "#00d9d9"
-        },
-        maya: {
-            name: "Maya",
-            logo: "https://play-lh.googleusercontent.com/3mdCz6nV-lcuaaU4HQabMdm8gX3lhLSiAnhgXCx3OoUH49YxHC_JKfiwkJnz8jDdNwrFXkr5m9LiQ2WedRGlpA",
-            color: "#00a86b"
-        },
-        palawan: {
-            name: "PalawanPay",
-            logo: "https://play-lh.googleusercontent.com/j4jnrjgI9gDUSJ498tpnqeFnk3N25SKTi2zBZOLcnjy0WdFI3qQcI61qpweIKv7ge5w7YREUDPwjLND0yXUJwIM",
-            color: "#f5c400"
-        },
-        paypal: {
-            name: "PayPal",
-            logo: "https://play-lh.googleusercontent.com/9SeHb3IaNFm7sXRQmWZaL5MHqVn4qcBGz12sPgjBisZCFMyZPOCXUFOZIttUu-CiTqQz3alXL7jxxGW1Y4fn",
-            color: "#0066a1"
-        },
-        maribank: {
-            name: "MariBank",
-            logo: "https://play-lh.googleusercontent.com/YS6-5LOAs0jGFFHS8vg1n9WyMQhb3riYO9cwM8gu_T_Ld_LKXDQmZxNw6d3-sSnPy_HK0u_cHF6PbiCbY5r3AA",
-            color: "#f28b22"
-        }
+  const services = {
+    cash: { name: 'Cash on Hand', logo: '', color: '#a855f7' },
+    gcash: {
+      name: 'GCash',
+      logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc',
+      color: '#007dff'
+    },
+    gotyme: {
+      name: 'GoTyme',
+      logo: 'https://play-lh.googleusercontent.com/GBPOVqoZ256NhQ8s1Ncc5ZzJuMP9ztdUusPznzS-pyvMatnq_IBm1UYUGMZdsPLPEpzp',
+      color: '#00d9d9'
+    },
+    maya: {
+      name: 'Maya',
+      logo: 'https://play-lh.googleusercontent.com/3mdCz6nV-lcuaaU4HQabMdm8gX3lhLSiAnhgXCx3OoUH49YxHC_JKfiwkJnz8jDdNwrFXkr5m9LiQ2WedRGlpA',
+      color: '#00a86b'
+    },
+    palawan: {
+      name: 'PalawanPay',
+      logo: 'https://play-lh.googleusercontent.com/j4jnrjgI9gDUSJ498tpnqeFnk3N25SKTi2zBZOLcnjy0WdFI3qQcI61qpweIKv7ge5w7YREUDPwjLND0yXUJwIM',
+      color: '#f5c400'
+    },
+    paypal: {
+      name: 'PayPal',
+      logo: 'https://play-lh.googleusercontent.com/9SeHb3IaNFm7sXRQmWZaL5MHqVn4qcBGz12sPgjBisZCFMyZPOCXUFOZIttUu-CiTqQz3alXL7jxxGW1Y4fn',
+      color: '#0066a1'
+    },
+    maribank: {
+      name: 'MariBank',
+      logo: 'https://play-lh.googleusercontent.com/YS6-5LOAs0jGFFHS8vg1n9WyMQhb3riYO9cwM8gu_T_Ld_LKXDQmZxNw6d3-sSnPy_HK0u_cHF6PbiCbY5r3AA',
+      color: '#f28b22'
+    }
+  };
+
+  const read = (key, fallback = []) => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(value) ? value : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  let accounts = read(accountKey).slice(0, 4);
+  let editing = null;
+
+  const txRead = () => read(txKey);
+  const txSave = list => localStorage.setItem(txKey, JSON.stringify(list));
+  const save = () => localStorage.setItem(accountKey, JSON.stringify(accounts));
+
+  const money = value =>
+    '₱' + Number(value || 0).toLocaleString('en-PH', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+  const account = id =>
+    accounts.find(item => String(item.id) === String(id));
+
+  const label = item =>
+    item ? (item.nickname || services[item.type]?.name || 'Account') : 'Unknown account';
+
+  const safe = value =>
+    String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[char]));
+
+  function logoHTML(item) {
+    const service = services[item.type];
+
+    if (service?.logo) {
+      return `<img class="kt-picker-logo"
+        src="${service.logo}"
+        alt="${safe(service.name)}"
+        onerror="this.outerHTML='<span class=\\'kt-picker-fallback\\'>${safe(service.name[0])}</span>'">`;
+    }
+
+    return `<span class="kt-picker-fallback"
+      style="background:${service?.color || '#a855f7'}">₱</span>`;
+  }
+
+  function styles() {
+    if (document.getElementById('ktAccountStyles')) return;
+
+    const style = document.createElement('style');
+    style.id = 'ktAccountStyles';
+
+    style.textContent = `
+      .kt-accounts-panel {
+        margin: 0 0 22px;
+        padding: 21px;
+        background: rgba(19,14,28,.94);
+        border: 1px solid rgba(168,85,247,.2);
+        border-radius: 13px;
+      }
+
+      .kt-accounts-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+      }
+
+      .kt-accounts-heading h3 {
+        font-size: 15px;
+        margin: 0 0 5px;
+      }
+
+      .kt-accounts-heading p,
+      .kt-account-label {
+        color: #95899f;
+        font-size: 10px;
+      }
+
+      .kt-account-total {
+        font-size: 22px;
+        font-weight: 800;
+        margin: 7px 0 18px;
+      }
+
+      .kt-account-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .kt-account-card {
+        min-width: 0;
+        padding: 15px;
+        background: linear-gradient(145deg,#21152d,#100b18);
+        border: 1px solid rgba(168,85,247,.17);
+        border-radius: 11px;
+      }
+
+      .kt-account-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .kt-account-logo,
+      .kt-picker-logo,
+      .kt-picker-fallback {
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        object-fit: cover;
+        background: #21152d;
+      }
+
+      .kt-picker-logo {
+        width: 28px;
+        height: 28px;
+      }
+
+      .kt-picker-fallback {
+        display: inline-grid;
+        place-items: center;
+        color: white;
+        font-weight: 800;
+        background: #a855f7;
+      }
+
+      .kt-account-name {
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .kt-account-balance {
+        font-size: 17px;
+        font-weight: 800;
+      }
+
+      .kt-account-actions {
+        display: flex;
+        gap: 7px;
+        margin-top: 13px;
+      }
+
+      .kt-account-actions button,
+      .kt-add-button {
+        padding: 8px 11px;
+        border: 1px solid rgba(168,85,247,.2);
+        border-radius: 7px;
+        background: rgba(168,85,247,.1);
+        color: #d8b4fe;
+        font-size: 10px;
+      }
+
+      .kt-add-button {
+        background: linear-gradient(110deg,#7e22ce,#a855f7);
+        color: white;
+        font-weight: 700;
+      }
+
+      .kt-account-actions .kt-remove {
+        color: #fb7185;
+      }
+
+      .kt-empty {
+        padding: 20px;
+        text-align: center;
+        color: #95899f;
+        font-size: 11px;
+        border: 1px dashed rgba(168,85,247,.2);
+        border-radius: 9px;
+      }
+
+      .kt-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: #000b;
+      }
+
+      .kt-modal.open {
+        display: flex;
+      }
+
+      .kt-modal-box {
+        width: 100%;
+        max-width: 430px;
+        max-height: 90vh;
+        overflow: auto;
+        padding: 22px;
+        background: #130e1c;
+        border: 1px solid #56346d;
+        border-radius: 14px;
+      }
+
+      .kt-modal-box h3 {
+        margin: 0 0 8px;
+      }
+
+      .kt-modal-box p {
+        color: #95899f;
+        font-size: 11px;
+        margin-bottom: 16px;
+      }
+
+      .kt-modal-box label {
+        display: block;
+        margin: 12px 0 6px;
+        color: #cfc3d8;
+        font-size: 11px;
+      }
+
+      .kt-modal-box input,
+      .kt-modal-box select {
+        width: 100%;
+        height: 43px;
+        padding: 0 11px;
+        background: #0b0811;
+        color: white;
+        border: 1px solid #352743;
+        border-radius: 8px;
+      }
+
+      .kt-modal-actions {
+        display: flex;
+        gap: 9px;
+        margin-top: 18px;
+      }
+
+      .kt-modal-actions button {
+        flex: 1;
+        height: 42px;
+        border: 0;
+        border-radius: 8px;
+        color: white;
+        background: #7e22ce;
+      }
+
+      .kt-modal-actions .cancel {
+        background: #352743;
+      }
+
+      .kt-transfer-panel {
+        border: 1px solid rgba(20,184,166,.3);
+      }
+
+      .kt-transfer-panel h3 {
+        color: #5eead4;
+      }
+
+      .kt-account-picker {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 10px;
+        text-align: left;
+        color: white;
+        background: #0b0811;
+        border: 1px solid #352743;
+        border-radius: 8px;
+      }
+
+      .kt-picker-menu {
+        position: relative;
+      }
+
+      .kt-picker-options {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        right: 0;
+        z-index: 20;
+        display: none;
+        max-height: 230px;
+        overflow: auto;
+        background: #171020;
+        border: 1px solid #54346c;
+        border-radius: 9px;
+        box-shadow: 0 12px 30px #0009;
+      }
+
+      .kt-picker-menu.open .kt-picker-options {
+        display: block;
+      }
+
+      .kt-picker-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 9px 11px;
+        color: white;
+        background: transparent;
+        border: 0;
+        text-align: left;
+      }
+
+      .kt-picker-option:hover {
+        background: #352044;
+      }
+
+      .kt-picker-option small {
+        display: block;
+        color: #95899f;
+      }
+
+      .kt-transfer-record {
+        color: #14b8a6 !important;
+      }
+
+      .kt-transfer-badge {
+        color: #5eead4;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .7px;
+      }
+
+      .kt-transaction-account {
+        color: #95899f;
+        font-size: 10px;
+        margin-top: 4px;
+      }
+
+      @media(max-width:600px) {
+        .kt-accounts-panel { padding: 16px; }
+        .kt-account-grid { gap: 9px; }
+        .kt-account-card { padding: 12px; }
+        .kt-account-balance { font-size: 15px; }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+      function renderAccounts() {
+    const total = accounts.reduce(
+      (sum, item) => sum + Number(item.balance || 0), 0
+    );
+
+    ['ktAccountTotal', 'ktAccountTotalBank'].forEach(id => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = money(total);
+    });
+
+    ['ktAccountGrid', 'ktAccountGridBank'].forEach(id => {
+      const grid = document.getElementById(id);
+      if (!grid) return;
+
+      grid.replaceChildren();
+
+      if (!accounts.length) {
+        grid.innerHTML = `
+          <div class="kt-empty" style="grid-column:1/-1">
+            No accounts yet. Add your first account.
+          </div>`;
+        return;
+      }
+
+      accounts.forEach(item => {
+        const service = services[item.type];
+        const card = document.createElement('article');
+        card.className = 'kt-account-card';
+
+        card.innerHTML = `
+          <div class="kt-account-top">
+            ${logoHTML(item)}
+            <div>
+              <div class="kt-account-name">${safe(label(item))}</div>
+              <div class="kt-account-label">${safe(service.name)}</div>
+            </div>
+          </div>
+          <div class="kt-account-balance">${money(item.balance)}</div>
+          <div class="kt-account-actions">
+            <button type="button" data-edit="${item.id}">Edit</button>
+            <button type="button" class="kt-remove"
+              data-remove="${item.id}">Remove</button>
+          </div>`;
+
+        grid.appendChild(card);
+      });
+    });
+
+    ['ktAddAccount', 'ktAddAccountBank'].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.disabled = accounts.length >= 4;
+    });
+
+    refreshAccountPickers();
+
+    if (typeof window.renderDashboard === 'function') {
+      window.renderDashboard();
+    }
+  }
+
+  function panelHTML() {
+    return `
+      <div class="kt-accounts-heading">
+        <div>
+          <h3>My Accounts</h3>
+          <p>Your cash and digital wallet balances</p>
+        </div>
+        <button class="kt-add-button" id="ktAddAccount">
+          + Add Account
+        </button>
+      </div>
+      <div style="color:#95899f;font-size:10px">
+        Total Account Balance
+      </div>
+      <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
+      <div class="kt-account-grid" id="ktAccountGrid"></div>`;
+  }
+
+  function createAccountPanel() {
+    const overview = document.getElementById('overview');
+    const stats = overview?.querySelector('.stats-grid');
+    if (!stats) return;
+
+    let panel = document.getElementById('ktAccountsPanel');
+
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'ktAccountsPanel';
+      panel.className = 'kt-accounts-panel';
+      stats.insertAdjacentElement('afterend', panel);
+    }
+
+    panel.innerHTML = panelHTML();
+  }
+
+  function createBankPanel() {
+    const page = document.getElementById('banks');
+    if (!page) return;
+
+    page.innerHTML = `
+      <div class="section-heading">
+        <div>
+          <h2>My Accounts</h2>
+          <p>Manage your cash and digital wallet balances.</p>
+        </div>
+      </div>
+      <div class="kt-accounts-panel">
+        <div class="kt-accounts-heading">
+          <div>
+            <h3>Account Management</h3>
+            <p>Up to four different account types.</p>
+          </div>
+          <button class="kt-add-button" id="ktAddAccountBank">
+            + Add Account
+          </button>
+        </div>
+        <div style="color:#95899f;font-size:10px">
+          Total Account Balance
+        </div>
+        <div class="kt-account-total" id="ktAccountTotalBank">₱0.00</div>
+        <div class="kt-account-grid" id="ktAccountGridBank"></div>
+      </div>`;
+  }
+
+  function modal() {
+    if (document.getElementById('ktAccountModal')) return;
+
+    const element = document.createElement('div');
+    element.id = 'ktAccountModal';
+    element.className = 'kt-modal';
+
+    element.innerHTML = `
+      <div class="kt-modal-box">
+        <h3 id="ktAccountModalTitle">Add Account</h3>
+        <p>Enter the current balance in this account.</p>
+
+        <form id="ktAccountForm">
+          <label>Account type</label>
+          <select id="ktAccountType" required></select>
+
+          <label>Account nickname (optional)</label>
+          <input id="ktAccountNickname"
+            maxlength="30" placeholder="e.g. Personal GCash">
+
+          <label>Current balance (₱)</label>
+          <input id="ktAccountBalance"
+            type="number" min="0" step="0.01" required>
+
+          <div class="kt-modal-actions">
+            <button type="button" class="cancel"
+              id="ktCancelAccount">Cancel</button>
+            <button type="submit">Save Account</button>
+          </div>
+        </form>
+      </div>`;
+
+    document.body.appendChild(element);
+
+    element.addEventListener('click', event => {
+      if (event.target === element) {
+        element.classList.remove('open');
+      }
+    });
+
+    document.getElementById('ktCancelAccount').onclick = () => {
+      element.classList.remove('open');
     };
 
-    let accounts = loadAccounts();
-    let editingId = null;
+    document.getElementById('ktAccountForm').onsubmit = event => {
+      event.preventDefault();
 
-    function loadAccounts() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(storageKey));
-            return Array.isArray(saved) ? saved.slice(0, 4) : [];
-        } catch {
-            return [];
+      const type = document.getElementById('ktAccountType').value;
+      const nickname = document.getElementById('ktAccountNickname').value.trim();
+      const balance = Number(
+        document.getElementById('ktAccountBalance').value
+      );
+
+      if (!type || !Number.isFinite(balance) || balance < 0) {
+        return alert('Enter a valid account and balance.');
+      }
+
+      if (editing) {
+        const existing = account(editing);
+
+        if (existing) {
+          existing.balance = balance;
+          existing.nickname = nickname;
         }
-    }
-
-    function saveAccounts() {
-        localStorage.setItem(storageKey, JSON.stringify(accounts));
-    }
-
-    function money(value) {
-        return "₱" + Number(value || 0).toLocaleString("en-PH", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-    }
-
-    function addStyles() {
-        if (document.getElementById("ktAccountsStyles")) return;
-
-        const style = document.createElement("style");
-        style.id = "ktAccountsStyles";
-        style.textContent = `
-            .kt-accounts-panel {
-                margin: 0 0 22px;
-                padding: 21px;
-                background: rgba(19,14,28,.94);
-                border: 1px solid rgba(168,85,247,.2);
-                border-radius: 13px;
-            }
-            .kt-accounts-heading {
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                gap:12px;
-                margin-bottom:17px;
-            }
-            .kt-accounts-heading h3 {
-                font-size:15px;
-                margin-bottom:5px;
-            }
-            .kt-accounts-heading p {
-                color:#95899f;
-                font-size:10px;
-            }
-            .kt-account-total {
-                font-size:22px;
-                font-weight:800;
-                margin:7px 0 18px;
-            }
-            .kt-account-grid {
-                display:grid;
-                grid-template-columns:repeat(2,minmax(0,1fr));
-                gap:12px;
-            }
-            .kt-account-card {
-                min-width:0;
-                padding:15px;
-                background:linear-gradient(145deg,#21152d,#100b18);
-                border:1px solid rgba(168,85,247,.17);
-                border-radius:11px;
-            }
-            .kt-account-top {
-                display:flex;
-                align-items:center;
-                gap:10px;
-                margin-bottom:16px;
-            }
-            .kt-account-logo {
-                width:39px;
-                height:39px;
-                flex-shrink:0;
-                border-radius:11px;
-                object-fit:cover;
-                background:#21152d;
-            }
-            .kt-account-logo-fallback {
-                display:grid;
-                place-items:center;
-                color:white;
-                font-weight:800;
-                font-size:15px;
-            }
-            .kt-account-name {
-                font-size:11px;
-                font-weight:700;
-                overflow-wrap:anywhere;
-            }
-            .kt-account-label {
-                color:#95899f;
-                font-size:9px;
-                margin-top:4px;
-            }
-            .kt-account-balance {
-                font-size:17px;
-                font-weight:800;
-                overflow-wrap:anywhere;
-            }
-            .kt-account-actions {
-                display:flex;
-                gap:7px;
-                margin-top:13px;
-            }
-            .kt-account-actions button {
-                padding:6px 9px;
-                border-radius:6px;
-                border:1px solid rgba(168,85,247,.2);
-                background:rgba(168,85,247,.09);
-                color:#d8b4fe;
-                font-size:10px;
-            }
-            .kt-account-actions .kt-remove {
-                color:#fb7185;
-                border-color:rgba(251,113,133,.2);
-                background:rgba(251,113,133,.08);
-            }
-            .kt-add-button {
-                padding:10px 14px;
-                border:0;
-                border-radius:8px;
-                color:white;
-                background:linear-gradient(110deg,#7e22ce,#a855f7);
-                font-size:11px;
-                font-weight:700;
-            }
-            .kt-add-button:disabled {
-                opacity:.45;
-                cursor:not-allowed;
-            }
-            .kt-account-empty {
-                padding:22px 10px;
-                text-align:center;
-                color:#95899f;
-                font-size:11px;
-                border:1px dashed rgba(168,85,247,.2);
-                border-radius:9px;
-            }
-            .kt-modal-backdrop {
-                position:fixed;
-                inset:0;
-                z-index:9999;
-                display:none;
-                align-items:center;
-                justify-content:center;
-                padding:18px;
-                background:rgba(0,0,0,.75);
-            }
-            .kt-modal-backdrop.open {
-                display:flex;
-            }
-            .kt-account-modal {
-                width:100%;
-                max-width:410px;
-                padding:22px;
-                background:#130e1c;
-                border:1px solid rgba(168,85,247,.3);
-                border-radius:14px;
-                box-shadow:0 20px 60px rgba(0,0,0,.5);
-            }
-            .kt-account-modal h3 {
-                font-size:17px;
-                margin-bottom:7px;
-            }
-            .kt-account-modal p {
-                color:#95899f;
-                font-size:11px;
-                line-height:1.5;
-                margin-bottom:18px;
-            }
-            .kt-account-modal label {
-                display:block;
-                color:#c4b5d0;
-                font-size:11px;
-                margin:13px 0 7px;
-            }
-            .kt-account-modal input,
-            .kt-account-modal select {
-                width:100%;
-                height:44px;
-                padding:0 12px;
-                color:white;
-                background:#0b0811;
-                border:1px solid #352743;
-                border-radius:8px;
-                outline:none;
-            }
-            .kt-modal-actions {
-                display:flex;
-                gap:9px;
-                margin-top:20px;
-            }
-            .kt-modal-actions button {
-                flex:1;
-                min-height:42px;
-                border:0;
-                border-radius:8px;
-                font-size:11px;
-                font-weight:700;
-            }
-            .kt-modal-save {
-                color:white;
-                background:linear-gradient(110deg,#7e22ce,#a855f7);
-            }
-            .kt-modal-cancel {
-                color:#d8c5e9;
-                background:#292033;
-            }
-            .kt-banks-manager {
-                margin-top:18px;
-            }
-            @media(max-width:600px) {
-                .kt-accounts-panel { padding:16px; }
-                .kt-account-grid { gap:9px; }
-                .kt-account-card { padding:12px; }
-                .kt-account-balance { font-size:15px; }
-                .kt-accounts-heading { align-items:flex-start; }
-                .kt-add-button { padding:9px 10px; }
-            }
-        `;
-        document.head.appendChild(style);
-    }
-
-    function createAccountPanel() {
-        const overview = document.getElementById("overview");
-        const stats = overview?.querySelector(".stats-grid");
-        if (!overview || !stats) return;
-
-        let panel = document.getElementById("ktAccountsPanel");
-        if (!panel) {
-            panel = document.createElement("section");
-            panel.id = "ktAccountsPanel";
-            panel.className = "kt-accounts-panel";
-            stats.insertAdjacentElement("afterend", panel);
+      } else {
+        if (accounts.length >= 4) {
+          return alert('Maximum of four accounts.');
         }
 
-        panel.innerHTML = `
-            <div class="kt-accounts-heading">
-                <div>
-                    <h3>My Accounts</h3>
-                    <p>Your cash and digital wallet balances</p>
-                </div>
-                <button class="kt-add-button" id="ktAddAccount">
-                    + Add Account
-                </button>
-            </div>
-            <div style="color:#95899f;font-size:10px;">Total Account Balance</div>
-            <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
-            <div class="kt-account-grid" id="ktAccountGrid"></div>
-        `;
-
-        document.getElementById("ktAddAccount").disabled = accounts.length >= 4;
-        document.getElementById("ktAddAccount").addEventListener("click", () => openModal());
-        renderAccounts();
-    }
-
-    function createBankManager() {
-        const banksPage = document.getElementById("banks");
-        if (!banksPage) return;
-
-        banksPage.innerHTML = `
-            <div class="section-heading">
-                <div>
-                    <h2>My Accounts</h2>
-                    <p>Add and manage your cash and digital wallet balances.</p>
-                </div>
-            </div>
-            <div class="kt-accounts-panel kt-banks-manager">
-                <div class="kt-accounts-heading">
-                    <div>
-                        <h3>Account Management</h3>
-                        <p>You can add up to four different account types.</p>
-                    </div>
-                    <button class="kt-add-button" id="ktAddAccountBank">
-                        + Add Account
-                    </button>
-                </div>
-                <div style="color:#95899f;font-size:10px;">Total Account Balance</div>
-                <div class="kt-account-total" id="ktAccountTotalBank">₱0.00</div>
-                <div class="kt-account-grid" id="ktAccountGridBank"></div>
-            </div>
-        `;
-
-        document.getElementById("ktAddAccountBank").disabled = accounts.length >= 4;
-        document.getElementById("ktAddAccountBank").addEventListener("click", () => openModal());
-        renderAccounts();
-    }
-
-    function renderAccounts() {
-        const total = accounts.reduce((sum, account) => sum + Number(account.balance), 0);
-        const totalText = money(total);
-
-        ["ktAccountTotal", "ktAccountTotalBank"].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = totalText;
-        });
-
-        ["ktAccountGrid", "ktAccountGridBank"].forEach(id => {
-            const grid = document.getElementById(id);
-            if (!grid) return;
-
-            grid.replaceChildren();
-
-            if (!accounts.length) {
-                const empty = document.createElement("div");
-                empty.className = "kt-account-empty";
-                empty.style.gridColumn = "1 / -1";
-                empty.textContent = "No accounts added yet. Tap + Add Account to get started.";
-                grid.appendChild(empty);
-                return;
-            }
-
-            accounts.forEach(account => {
-                const service = services[account.type];
-                if (!service) return;
-
-                const card = document.createElement("article");
-                card.className = "kt-account-card";
-
-                const top = document.createElement("div");
-                top.className = "kt-account-top";
-
-                if (service.logo) {
-                    const img = document.createElement("img");
-                    img.className = "kt-account-logo";
-                    img.src = service.logo;
-                    img.alt = service.name + " app icon";
-                    img.onerror = () => {
-                        const fallback = document.createElement("div");
-                        fallback.className = "kt-account-logo kt-account-logo-fallback";
-                        fallback.style.background = service.color;
-                        fallback.textContent = service.name.charAt(0);
-                        img.replaceWith(fallback);
-                    };
-                    top.appendChild(img);
-                } else {
-                    const fallback = document.createElement("div");
-                    fallback.className = "kt-account-logo kt-account-logo-fallback";
-                    fallback.style.background = service.color;
-                    fallback.textContent = "₱";
-                    top.appendChild(fallback);
-                }
-
-                const nameBox = document.createElement("div");
-                const name = document.createElement("div");
-                name.className = "kt-account-name";
-                name.textContent = account.nickname || service.name;
-
-                const type = document.createElement("div");
-                type.className = "kt-account-label";
-                type.textContent = service.name;
-
-                nameBox.append(name, type);
-                top.appendChild(nameBox);
-
-                const balance = document.createElement("div");
-                balance.className = "kt-account-balance";
-                balance.textContent = money(account.balance);
-
-                const actions = document.createElement("div");
-                actions.className = "kt-account-actions";
-
-                const edit = document.createElement("button");
-                edit.textContent = "Edit";
-                edit.addEventListener("click", () => openModal(account.id));
-
-                const remove = document.createElement("button");
-                remove.className = "kt-remove";
-                remove.textContent = "Remove";
-                remove.addEventListener("click", () => deleteAccount(account.id));
-
-                actions.append(edit, remove);
-                card.append(top, balance, actions);
-                grid.appendChild(card);
-            });
-        });
-
-        ["ktAddAccount", "ktAddAccountBank"].forEach(id => {
-            const button = document.getElementById(id);
-            if (button) button.disabled = accounts.length >= 4;
-        });
-    }
-
-    function openModal(id = null) {
-        editingId = id;
-        const existing = accounts.find(item => item.id === id);
-
-        const backdrop = document.getElementById("ktAccountModal");
-        const form = document.getElementById("ktAccountForm");
-        const select = document.getElementById("ktAccountType");
-        const nickname = document.getElementById("ktAccountNickname");
-        const balance = document.getElementById("ktAccountBalance");
-        const heading = document.getElementById("ktModalHeading");
-
-        form.reset();
-        heading.textContent = existing ? "Edit Account" : "Add Account";
-        nickname.value = existing?.nickname || "";
-        balance.value = existing ? existing.balance : "";
-
-        select.innerHTML = `<option value="">Select account</option>`;
-        Object.entries(services).forEach(([key, service]) => {
-            const alreadyUsed = accounts.some(item => item.type === key && item.id !== id);
-            if (alreadyUsed) return;
-
-            const option = document.createElement("option");
-            option.value = key;
-            option.textContent = service.name;
-            select.appendChild(option);
-        });
-
-        select.value = existing?.type || "";
-        select.disabled = Boolean(existing);
-        backdrop.classList.add("open");
-    }
-
-    function closeModal() {
-        document.getElementById("ktAccountModal").classList.remove("open");
-        editingId = null;
-    }
-
-    function deleteAccount(id) {
-        const account = accounts.find(item => item.id === id);
-        if (!account) return;
-
-        if (!confirm("Remove " + services[account.type].name + " from your accounts?")) return;
-
-        accounts = accounts.filter(item => item.id !== id);
-        saveAccounts();
-        renderAccounts();
-    }
-
-    function createModal() {
-        const modal = document.createElement("div");
-        modal.id = "ktAccountModal";
-        modal.className = "kt-modal-backdrop";
-
-        modal.innerHTML = `
-            <div class="kt-account-modal">
-                <h3 id="ktModalHeading">Add Account</h3>
-                <p>Enter the balance you currently have in this account. You can add up to four different account types.</p>
-                <form id="ktAccountForm">
-                    <label for="ktAccountType">Account type</label>
-                    <select id="ktAccountType" required></select>
-
-                    <label for="ktAccountNickname">Account nickname (optional)</label>
-                    <input id="ktAccountNickname" type="text" maxlength="30" placeholder="e.g. My personal GCash">
-
-                    <label for="ktAccountBalance">Current balance (₱)</label>
-                    <input id="ktAccountBalance" type="number" min="0" step="0.01" placeholder="0.00" required>
-
-                    <div class="kt-modal-actions">
-                        <button type="button" class="kt-modal-cancel" id="ktCancelAccount">Cancel</button>
-                        <button type="submit" class="kt-modal-save">Save Account</button>
-                    </div>
-                </form>
-            </div>
-        `;
-
-        document.body.appendChild(modal);
-
-        document.getElementById("ktCancelAccount").addEventListener("click", closeModal);
-
-        modal.addEventListener("click", event => {
-            if (event.target === modal) closeModal();
-        });
-
-        document.getElementById("ktAccountForm").addEventListener("submit", event => {
-            event.preventDefault();
-
-            const type = document.getElementById("ktAccountType").value;
-            const nickname = document.getElementById("ktAccountNickname").value.trim();
-            const balance = Number(document.getElementById("ktAccountBalance").value);
-
-            if (!type || !Number.isFinite(balance) || balance < 0) {
-                alert("Please enter a valid account and balance.");
-                return;
-            }
-
-            if (editingId) {
-                const account = accounts.find(item => item.id === editingId);
-                if (account) {
-                    account.balance = balance;
-                    account.nickname = nickname;
-                }
-            } else {
-                if (accounts.length >= 4) {
-                    alert("You can only add up to four accounts.");
-                    return;
-                }
-
-                if (accounts.some(item => item.type === type)) {
-                    alert("You have already added this account.");
-                    return;
-                }
-
-                accounts.push({
-                    id: Date.now(),
-                    type,
-                    nickname,
-                    balance
-                });
-            }
-
-            saveAccounts();
-            closeModal();
-            renderAccounts();
-        });
-    }
-
-    function initialize() {
-        if (!document.getElementById("overview") || !document.getElementById("banks")) {
-            console.error("Krynt Track account manager: dashboard sections were not found.");
-            return;
+        if (accounts.some(item => item.type === type)) {
+          return alert('This account type is already added.');
         }
 
-        addStyles();
-        createModal();
-        createAccountPanel();
-        createBankManager();
+        accounts.push({
+          id: Date.now(),
+          type,
+          nickname,
+          balance
+        });
+      }
+
+      save();
+      element.classList.remove('open');
+      editing = null;
+      renderAccounts();
+    };
+  }
+
+  function openAccountModal(id = null) {
+    editing = id;
+
+    const existing = account(id);
+    const select = document.getElementById('ktAccountType');
+
+    select.innerHTML = '<option value="">Choose account</option>';
+
+    Object.entries(services).forEach(([key, service]) => {
+      const alreadyUsed = accounts.some(item =>
+        item.type === key && String(item.id) !== String(id)
+      );
+
+      if (alreadyUsed) return;
+
+      select.add(new Option(service.name, key));
+    });
+
+    select.value = existing?.type || '';
+    select.disabled = Boolean(existing);
+
+    document.getElementById('ktAccountNickname').value =
+      existing?.nickname || '';
+
+    document.getElementById('ktAccountBalance').value =
+      existing?.balance ?? '';
+
+    document.getElementById('ktAccountModalTitle').textContent =
+      existing ? 'Edit Account' : 'Add Account';
+
+    document.getElementById('ktAccountModal').classList.add('open');
+  }
+
+  function removeAccount(id) {
+    const item = account(id);
+    if (!item) return;
+
+    const linked = txRead().some(transaction =>
+      String(transaction.accountId) === String(id) ||
+      String(transaction.fromAccountId) === String(id) ||
+      String(transaction.toAccountId) === String(id)
+    );
+
+    if (linked) {
+      return alert(
+        'This account has transaction history. Delete or reassign its transactions first.'
+      );
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initialize);
+    if (!confirm(`Remove ${label(item)}?`)) return;
+
+    accounts = accounts.filter(item =>
+      String(item.id) !== String(id)
+    );
+
+    save();
+    renderAccounts();
+  }
+
+  function addPicker(container, labelText, id) {
+    const wrap = document.createElement('div');
+    wrap.className = 'form-group';
+
+    wrap.innerHTML = `
+      <label>${safe(labelText)}</label>
+      <div class="kt-picker-menu" id="${id}Menu">
+        <button type="button" class="kt-account-picker"
+          id="${id}Button">
+          <span class="kt-picker-fallback">?</span>
+          <span>Select account</span>
+          <span style="margin-left:auto">▾</span>
+        </button>
+        <div class="kt-picker-options" id="${id}Options"></div>
+      </div>
+      <input type="hidden" id="${id}" required>`;
+
+    container.appendChild(wrap);
+
+    const menu = wrap.querySelector('.kt-picker-menu');
+
+    wrap.querySelector('button').onclick = () => {
+      menu.classList.toggle('open');
+    };
+
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target)) {
+        menu.classList.remove('open');
+      }
+    });
+  }
+
+  function setPicker(id, accountId) {
+    const item = account(accountId);
+    const hidden = document.getElementById(id);
+    const button = document.getElementById(id + 'Button');
+    const options = document.getElementById(id + 'Options');
+
+    if (!hidden || !button || !options) return;
+
+    hidden.value = item ? String(item.id) : '';
+
+    button.innerHTML = item
+      ? `${logoHTML(item)}
+         <span>${safe(label(item))}
+           <small style="display:block;color:#95899f">
+             ${safe(services[item.type].name)}
+           </small>
+         </span>
+         <span style="margin-left:auto">▾</span>`
+      : `<span class="kt-picker-fallback">?</span>
+         <span>Select account</span>
+         <span style="margin-left:auto">▾</span>`;
+
+    options.replaceChildren();
+
+    accounts.forEach(option => {
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.className = 'kt-picker-option';
+
+      choice.innerHTML = `
+        ${logoHTML(option)}
+        <span>
+          ${safe(label(option))}
+          <small>
+            ${safe(services[option.type].name)} · ${money(option.balance)}
+          </small>
+        </span>`;
+
+      choice.onclick = () => {
+        setPicker(id, option.id);
+        document.getElementById(id + 'Menu').classList.remove('open');
+      };
+
+      options.appendChild(choice);
+    });
+  }
+
+  function refreshAccountPickers() {
+    ['transactionAccount', 'transferFrom', 'transferTo'].forEach(id => {
+      const field = document.getElementById(id);
+      if (field) setPicker(id, field.value);
+    });
+
+    const disabled = !accounts.length;
+
+    ['transactionSubmit', 'transferSubmit'].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.disabled = disabled;
+    });
+  }
+      function addTransactionAccountField() {
+    const form = document.getElementById('transactionForm');
+
+    if (!form || document.getElementById('transactionAccount')) return;
+
+    const field = document.createElement('div');
+    field.id = 'ktTransactionAccountField';
+
+    const submit = form.querySelector('button[type="submit"]');
+
+    if (submit) {
+      form.insertBefore(field, submit);
     } else {
-        initialize();
+      form.appendChild(field);
     }
+
+    addPicker(field, 'Account *', 'transactionAccount');
+
+    if (submit) {
+      submit.id = 'transactionSubmit';
+      submit.disabled = !accounts.length;
+    }
+  }
+
+  function addTransferForm() {
+    const page = document.getElementById('transactions');
+
+    if (!page || document.getElementById('ktTransferPanel')) return;
+
+    const panel = document.createElement('div');
+    panel.id = 'ktTransferPanel';
+    panel.className = 'panel kt-accounts-panel kt-transfer-panel';
+
+    panel.innerHTML = `
+      <h3>Transfer Between Accounts</h3>
+
+      <p style="color:#95899f;font-size:11px">
+        Move money between your own accounts.
+        Transfers don't count as income or expenses.
+      </p>
+
+      <form id="ktTransferForm" class="data-form">
+        <div id="ktTransferFromField"></div>
+        <div id="ktTransferToField"></div>
+
+        <div class="form-group">
+          <label for="transferAmount">Amount (₱)</label>
+          <input id="transferAmount" type="number"
+            min="0.01" step="0.01" placeholder="0.00" required>
+        </div>
+
+        <div class="form-group">
+          <label for="transferNote">Note (optional)</label>
+          <input id="transferNote" maxlength="80"
+            placeholder="e.g. Move savings">
+        </div>
+
+        <button id="transferSubmit" type="submit"
+          class="primary-button"
+          style="background:#0f766e">
+          Transfer Money
+        </button>
+      </form>`;
+
+    const history = document.getElementById('transactionHistory')
+      ?.closest('.panel');
+
+    if (history) {
+      history.insertAdjacentElement('beforebegin', panel);
+    } else {
+      page.appendChild(panel);
+    }
+
+    addPicker(
+      document.getElementById('ktTransferFromField'),
+      'From account *',
+      'transferFrom'
+    );
+
+    addPicker(
+      document.getElementById('ktTransferToField'),
+      'To account *',
+      'transferTo'
+    );
+
+    document.getElementById('ktTransferForm').onsubmit = submitTransfer;
+  }
+
+  function submitTransaction(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (!accounts.length) {
+      return alert('Add an account before recording income or expenses.');
+    }
+
+    const type = document.getElementById('transactionType').value;
+    const description = document.getElementById('transactionDescription').value.trim();
+    const amount = Number(
+      document.getElementById('transactionAmount').value
+    );
+
+    const selectedAccount = account(
+      document.getElementById('transactionAccount').value
+    );
+
+    if (!selectedAccount) {
+      return alert('Please select an account.');
+    }
+
+    if (!description || !Number.isFinite(amount) || amount <= 0) {
+      return alert('Enter a valid description and amount.');
+    }
+
+    if (type !== 'income' && type !== 'expense') {
+      return alert('Choose income or expense.');
+    }
+
+    if (type === 'expense' && amount > Number(selectedAccount.balance)) {
+      return alert('Insufficient balance in ' + label(selectedAccount) + '.');
+    }
+
+    selectedAccount.balance = Number(selectedAccount.balance) +
+      (type === 'income' ? amount : -amount);
+
+    save();
+
+    const transactions = txRead();
+
+    transactions.unshift({
+      id: Date.now(),
+      type,
+      description,
+      amount,
+      accountId: selectedAccount.id,
+      accountName: label(selectedAccount),
+      date: new Date().toISOString()
+    });
+
+    txSave(transactions);
+
+    event.target.reset();
+    setPicker('transactionAccount', '');
+
+    renderAccounts();
+    window.renderDashboard?.();
+  }
+
+  function submitTransfer(event) {
+    event.preventDefault();
+
+    const from = account(
+      document.getElementById('transferFrom').value
+    );
+
+    const to = account(
+      document.getElementById('transferTo').value
+    );
+
+    const amount = Number(
+      document.getElementById('transferAmount').value
+    );
+
+    const note = document.getElementById('transferNote').value.trim();
+
+    if (!from || !to) {
+      return alert('Select both accounts.');
+    }
+
+    if (String(from.id) === String(to.id)) {
+      return alert('Choose two different accounts.');
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return alert('Enter a valid amount.');
+    }
+
+    if (amount > Number(from.balance)) {
+      return alert('Insufficient balance in ' + label(from) + '.');
+    }
+
+    from.balance = Number(from.balance) - amount;
+    to.balance = Number(to.balance) + amount;
+
+    save();
+
+    const transactions = txRead();
+
+    transactions.unshift({
+      id: Date.now(),
+      type: 'transfer',
+      description:
+        `Transferred from ${label(from)} to ${label(to)}` +
+        (note ? ' — ' + note : ''),
+      amount,
+      fromAccountId: from.id,
+      toAccountId: to.id,
+      fromAccountName: label(from),
+      toAccountName: label(to),
+      date: new Date().toISOString()
+    });
+
+    txSave(transactions);
+
+    event.target.reset();
+
+    setPicker('transferFrom', '');
+    setPicker('transferTo', '');
+
+    renderAccounts();
+    window.renderDashboard?.();
+
+    alert('Transfer completed.');
+  }
+
+  function patchDashboard() {
+    window.renderDashboard = function () {
+      const transactions = txRead();
+      const goals = read('kryntTrackGoals');
+
+      const income = transactions
+        .filter(item => item.type === 'income')
+        .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+      const expenses = transactions
+        .filter(item => item.type === 'expense')
+        .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+      const balance = accounts.reduce(
+        (sum, item) => sum + Number(item.balance || 0), 0
+      );
+
+      const put = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+      };
+
+      put('totalBalance', money(balance));
+      put('totalIncome', money(income));
+      put('totalExpenses', money(expenses));
+      put('totalGoals', goals.length);
+
+      const history = document.getElementById('transactionHistory');
+      const recent = document.getElementById('recentTransactions');
+
+      function renderList(element, items, allowDelete) {
+        if (!element) return;
+
+        element.replaceChildren();
+
+        if (!items.length) {
+          element.className = 'empty-state';
+          element.textContent = 'No transactions recorded yet.';
+          return;
+        }
+
+        element.className = 'record-list';
+
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'record-item';
+
+          const main = document.createElement('div');
+          main.className = 'record-main';
+
+          const title = document.createElement('strong');
+          title.textContent = item.description;
+
+          const date = document.createElement('small');
+          date.textContent = new Date(item.date).toLocaleString('en-PH');
+
+          main.append(title, date);
+
+          if (item.type === 'income' || item.type === 'expense') {
+            const accountText = document.createElement('small');
+            accountText.className = 'kt-transaction-account';
+            accountText.textContent =
+              'Account: ' + (
+                item.accountName ||
+                label(account(item.accountId)) ||
+                'Previously recorded'
+              );
+
+            main.appendChild(accountText);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'record-actions';
+
+          const amount = document.createElement('span');
+          amount.className = 'record-amount ' +
+            (item.type === 'income'
+              ? 'income-amount'
+              : item.type === 'transfer'
+                ? 'kt-transfer-record'
+                : 'expense-amount');
+
+          amount.textContent =
+            (item.type === 'income'
+              ? '+'
+              : item.type === 'transfer'
+                ? '↔ '
+                : '−') + money(item.amount);
+
+          actions.appendChild(amount);
+
+          if (item.type === 'transfer') {
+            const badge = document.createElement('small');
+            badge.className = 'kt-transfer-badge';
+            badge.textContent = 'TRANSFER';
+            actions.appendChild(badge);
+          }
+
+          if (allowDelete) {
+            const button = document.createElement('button');
+            button.className = 'delete-button';
+            button.textContent = 'Delete';
+
+            button.onclick = () => deleteTx(item.id);
+
+            actions.appendChild(button);
+          }
+
+          row.append(main, actions);
+          element.appendChild(row);
+        });
+      }
+
+      renderList(history, transactions, true);
+      renderList(recent, transactions.slice(0, 5), false);
+
+      if (typeof window.renderGoals === 'function') {
+        window.renderGoals();
+      }
+    };
+  }
+
+  function deleteTx(id) {
+    if (!confirm(
+      'Delete this transaction? The account balance will be reversed.'
+    )) return;
+
+    const transactions = txRead();
+
+    const item = transactions.find(
+      transaction => String(transaction.id) === String(id)
+    );
+
+    if (!item) return;
+
+    if (item.type === 'income' || item.type === 'expense') {
+      const selectedAccount = account(item.accountId);
+
+      if (selectedAccount) {
+        selectedAccount.balance = Number(selectedAccount.balance) +
+          (item.type === 'income'
+            ? -Number(item.amount)
+            : Number(item.amount));
+      }
+    } else if (item.type === 'transfer') {
+      const from = account(item.fromAccountId);
+      const to = account(item.toAccountId);
+
+      if (from) from.balance = Number(from.balance) + Number(item.amount);
+      if (to) to.balance = Number(to.balance) - Number(item.amount);
+    }
+
+    save();
+
+    txSave(transactions.filter(
+      transaction => String(transaction.id) !== String(id)
+    ));
+
+    renderAccounts();
+    window.renderDashboard?.();
+  }
+
+  function init() {
+    styles();
+
+    createAccountPanel();
+    createBankPanel();
+    modal();
+
+    addTransactionAccountField();
+    addTransferForm();
+
+    patchDashboard();
+
+    document.addEventListener('click', event => {
+      const edit = event.target.closest('[data-edit]');
+      if (edit) openAccountModal(edit.dataset.edit);
+
+      const remove = event.target.closest('[data-remove]');
+      if (remove) removeAccount(remove.dataset.remove);
+
+      const add = event.target.closest(
+        '#ktAddAccount, #ktAddAccountBank'
+      );
+
+      if (add) openAccountModal();
+    });
+
+    const transactionForm = document.getElementById('transactionForm');
+
+    if (transactionForm) {
+      transactionForm.addEventListener(
+        'submit',
+        submitTransaction,
+        true
+      );
+    }
+
+    renderAccounts();
+    window.renderDashboard?.();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
