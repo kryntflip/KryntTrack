@@ -448,6 +448,21 @@
                                 <input id="debtAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
                             </div>
                             <div class="form-group">
+                                <label for="debtPaymentType">Payment Type</label>
+                                <select id="debtPaymentType">
+                                    <option value="one-time">One-time Payment</option>
+                                    <option value="installment">Installments</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="debtInstallmentMonthsGroup" hidden>
+                                <label for="debtInstallmentMonths">Number of Months</label>
+                                <input id="debtInstallmentMonths" type="number" min="1" max="600" step="1" placeholder="e.g. 6">
+                            </div>
+                            <div class="form-group" id="debtMonthlyPaymentGroup" hidden>
+                                <label for="debtMonthlyPayment">Payment per Month (₱)</label>
+                                <input id="debtMonthlyPayment" type="number" min="0.01" step="0.01" placeholder="e.g. 1500.00">
+                            </div>
+                            <div class="form-group">
                                 <label for="debtDueDate">Due Date (optional)</label>
                                 <input id="debtDueDate" type="date">
                             </div>
