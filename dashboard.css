@@ -1491,3 +1491,122 @@ body[data-theme="pink"] .super-krynt-speech::before {
     .krynt-bot-card { min-height:180px !important; }
     .krynt-bot-visual .krynt-bot-svg { min-height:155px; }
 }
+
+
+/* FINAL OVERRIDE: Super Krynt owns the flexible empty sidebar area. */
+.sidebar {
+    overflow-y:auto !important;
+}
+.sidebar-bottom {
+    display:flex !important;
+    flex-direction:column !important;
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    margin-top:12px !important;
+    padding-top:12px !important;
+    gap:7px !important;
+}
+.sidebar-bottom > .krynt-bot-card {
+    display:flex !important;
+    flex:1 1 auto !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:260px !important;
+    margin:0 0 8px !important;
+    padding:4px 2px 8px !important;
+    overflow:visible !important;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+}
+.sidebar-bottom > .krynt-bot-card > .krynt-bot-visual {
+    display:flex !important;
+    align-items:flex-end !important;
+    justify-content:center !important;
+    flex:1 1 auto !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:210px !important;
+    padding:0 !important;
+    overflow:visible !important;
+    background:transparent !important;
+}
+.sidebar-bottom > .krynt-bot-card .krynt-bot-svg {
+    display:block !important;
+    width:100% !important;
+    height:100% !important;
+    max-width:250px !important;
+    max-height:100% !important;
+    min-height:210px !important;
+    object-fit:contain !important;
+    overflow:visible !important;
+}
+.sidebar-bottom > .krynt-bot-card .krynt-bot-copy {
+    display:block !important;
+    flex:0 0 auto !important;
+    width:100% !important;
+    text-align:center !important;
+    padding:4px 0 0 !important;
+}
+.sidebar-bottom > .krynt-bot-card .krynt-bot-copy strong {
+    display:block !important;
+    font-size:16px !important;
+}
+.sidebar-bottom > .krynt-bot-card .krynt-bot-copy p {
+    display:none !important;
+}
+.super-krynt-speech {
+    position:fixed !important;
+    z-index:99999 !important;
+    display:none;
+    width:min(280px, calc(100vw - 285px));
+    max-width:calc(100vw - 285px);
+    min-height:42px;
+    padding:13px 16px !important;
+    border:2px solid #a855f7 !important;
+    border-radius:18px 18px 18px 5px !important;
+    background:#fff !important;
+    color:#29123f !important;
+    box-shadow:0 12px 35px rgba(0,0,0,.35) !important;
+    font-size:14px !important;
+    font-weight:700 !important;
+    line-height:1.5 !important;
+    overflow-wrap:anywhere !important;
+    pointer-events:none !important;
+}
+.super-krynt-speech.is-visible {
+    display:block !important;
+    animation:superKryntBubbleIn .2s ease-out;
+}
+.super-krynt-speech::before {
+    content:"" !important;
+    position:absolute !important;
+    left:-9px !important;
+    top:19px !important;
+    width:15px !important;
+    height:15px !important;
+    background:#fff !important;
+    border-left:2px solid #a855f7 !important;
+    border-bottom:2px solid #a855f7 !important;
+    transform:rotate(45deg) !important;
+}
+body[data-theme="pink"] .super-krynt-speech {
+    background:#fffafd !important;
+    color:#57253e !important;
+    border-color:#b52d6b !important;
+}
+body[data-theme="pink"] .super-krynt-speech::before {
+    background:#fffafd !important;
+    border-color:#b52d6b !important;
+}
+@media (max-width:900px) {
+    .sidebar-bottom > .krynt-bot-card { min-height:240px !important; }
+    .sidebar-bottom > .krynt-bot-card .krynt-bot-svg { min-height:195px !important; }
+}
+@media (max-height:700px) and (min-width:901px) {
+    .sidebar-bottom > .krynt-bot-card { min-height:170px !important; }
+    .sidebar-bottom > .krynt-bot-card .krynt-bot-svg { min-height:145px !important; }
+}
