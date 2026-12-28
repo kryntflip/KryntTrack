@@ -157,15 +157,15 @@
     style.id = 'ktAccountStyles';
 
     style.textContent = `
-      #ktTransactionTypeTabs { display:grid !important; grid-auto-flow:column; grid-auto-columns:calc((100% - 16px) / 3); grid-template-rows:44px; align-items:stretch; width:100%; min-width:0; gap:8px; margin:0 0 4px; padding:5px; box-sizing:border-box; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; background:#0b0811; border:1px solid rgba(168,85,247,.18); border-radius:11px; } #ktTransactionTypeTabs::-webkit-scrollbar { display:none; }
-      #ktTransactionTypeTabs > .kt-transaction-type-tab { display:flex !important; flex:none !important; width:100% !important; min-width:0 !important; max-width:none !important; height:44px; min-height:44px; box-sizing:border-box; align-items:center; justify-content:center; padding:10px 4px; margin:0; border:0; border-radius:8px; background:transparent; color:#b9a9c7; font:600 13px Inter,sans-serif; white-space:nowrap; cursor:pointer; }
+      .kt-transaction-type-tabs { scroll-snap-type:x mandatory; display:flex; align-items:stretch; width:100%; min-width:0; gap:8px; margin:0 0 4px; padding:5px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; background:#0b0811; border:1px solid rgba(168,85,247,.18); border-radius:11px; } .kt-transaction-type-tabs::-webkit-scrollbar { display:none; }
+      .kt-transaction-type-tab { display:flex; flex:0 0 calc((100% - 16px) / 3); align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-width:0; min-height:44px; padding:10px 4px; scroll-snap-align:start; border:0; border-radius:8px; background:transparent; color:#b9a9c7; font:600 13px Inter,sans-serif; white-space:nowrap; cursor:pointer; transition:background .18s,color .18s; }
       .kt-transaction-type-tab.active { color:#fff; background:linear-gradient(110deg,#7e22ce,#a855f7); box-shadow:0 3px 12px rgba(168,85,247,.2); }
       #transactionDate, #transactionTime { color-scheme:dark; }
       #ktTransactionModal .kt-modal-box { width:min(100%,480px); max-height:calc(100dvh - 24px); overflow-y:auto; padding:clamp(14px,3.5vw,22px); }
       #ktTransactionModal #transactionForm { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; width:100%; }
       #ktTransactionModal #transactionForm .form-group { width:100%; min-width:0; margin:0; }
       #ktTransactionModal #transactionForm .primary-button { width:100%; min-height:46px; }
-      @media(max-width:360px) { #ktTransactionTypeTabs { grid-auto-columns:calc((100% - 8px) / 3); gap:4px; padding:4px; } #ktTransactionTypeTabs > .kt-transaction-type-tab { font-size:12px; } }
+      @media(max-width:360px) { .kt-transaction-type-tabs { gap:4px; padding:4px; } .kt-transaction-type-tab { font-size:12px; min-height:44px; } }
       .kt-accounts-panel { margin:0 0 22px; padding:21px; background:rgba(19,14,28,.94); border:1px solid rgba(168,85,247,.2); border-radius:13px; }
       .kt-accounts-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:17px; }
       .kt-accounts-heading h3 { font-size:17.25px; margin:0 0 5px; }
