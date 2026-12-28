@@ -1330,10 +1330,56 @@ body[data-theme="pink"] .krynt-bot-svg .hero-arm,
 body[data-theme="pink"] .krynt-bot-svg .hero-leg { stroke:#9e5878; }
 body[data-theme="pink"] .krynt-bot-svg .hero-logo { fill:#a52b63; stroke:#7d1748; }
 
-/* Larger, clearly visible Krynt superhero mascot */
-.krynt-bot-card { min-height:104px; gap:9px; padding:10px 9px; }
-.krynt-bot-visual { width:66px; height:78px; flex:0 0 66px; border-radius:13px; }
-.krynt-bot-visual .krynt-bot-svg { width:64px; height:72px; display:block; }
-.krynt-bot-copy { min-width:0; }
-.krynt-bot-copy strong { font-size:12px; }
-.krynt-bot-copy p { font-size:10.5px; }
+/* Krynt Bot — enlarged vertical mascot panel that fills the spare sidebar space */
+.krynt-bot-card {
+    min-height:clamp(190px, 32vh, 300px);
+    height:clamp(190px, 32vh, 300px);
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:space-between;
+    gap:7px;
+    padding:10px 9px 12px;
+    overflow:hidden;
+}
+.krynt-bot-visual {
+    width:100%;
+    height:clamp(135px, 25vh, 235px);
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:11px;
+}
+.krynt-bot-visual .krynt-bot-svg {
+    width:100%;
+    height:100%;
+    max-width:190px;
+    max-height:235px;
+    display:block;
+    overflow:visible;
+}
+.krynt-bot-copy { width:100%; flex:0 0 auto; text-align:center; padding:0 3px; }
+.krynt-bot-copy strong { font-size:14px; margin-bottom:4px; }
+.krynt-bot-copy p { font-size:11px; line-height:1.35; }
+@media (max-height:760px) and (min-width:901px) {
+    .krynt-bot-card { height:190px; min-height:190px; }
+    .krynt-bot-visual { height:135px; }
+}
+@media (max-width:900px) {
+    .krynt-bot-card { min-height:210px; height:210px; }
+    .krynt-bot-visual { height:155px; }
+}
+/* Make the chest crest larger, darker, and high-contrast so the brand mark reads clearly. */
+.krynt-bot-svg .hero-shield { fill:#32145f; stroke:#e7d7ff; stroke-width:2.2; }
+.krynt-bot-svg .hero-logo { stroke:none; }
+.krynt-bot-svg .hero-logo path { stroke:none; }
+body[data-theme="pink"] .krynt-bot-svg .hero-shield { fill:#742044; stroke:#ffe4ef; }
+body[data-theme="pink"] .krynt-bot-svg .hero-logo path { stroke:none; }
+@media (max-height:650px) and (min-width:901px) {
+    .krynt-bot-card { height:155px; min-height:155px; padding:6px; }
+    .krynt-bot-visual { height:105px; }
+    .krynt-bot-copy strong { font-size:12px; }
+    .krynt-bot-copy p { font-size:9px; }
+}
