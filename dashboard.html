@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=super-krynt-full-sidebar-20261228-2">
+    <link rel="stylesheet" href="dashboard.css?v=super-krynt-chat-20261228-1">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
@@ -86,7 +86,7 @@
                             <path class="hero-arm" d="M31 57 18 47 11 35M69 57 82 47 89 35"/>
                             <path class="hero-fist" d="M5 34Q2 28 7 24L13 22 19 28 15 38 9 40Z M95 34Q98 28 93 24L87 22 81 28 85 38 91 40Z"/>
                             <path class="hero-torso" d="M31 53Q50 59 69 53L78 85Q50 99 22 85Z"/>
-                            <path class="hero-shield" d="M50 59 68 64 65 79 50 90 35 79 32 64Z"/>
+
                             <g class="hero-logo" transform="translate(31 59) scale(.32 .30)">
                                 <path d="M12 10 43 0v42L12 72Z" fill="#8b5cf6"/>
                                 <path d="M43 42 87 0h31L53 58Z" fill="#fff"/>
@@ -104,6 +104,7 @@
                         <p id="kryntBotMessage">Small steps today build a stronger financial future.</p>
                     </div>
                 </div>
+                <button class="nav-item krynt-chat-launch" id="kryntChatLaunch" type="button"><span class="nav-icon">✦</span><span>Talk to Super Krynt</span></button>
                 <a class="nav-item business-mode-link" href="business.html" aria-label="Business Mode, Premium Users Only">
                     <span class="nav-icon">▦</span>
                     <span class="business-mode-copy"><strong>Business Mode</strong><small>Premium Users Only</small></span>
@@ -611,7 +612,15 @@
         </main>
     </div>
 
-    <script src="dashboard.js?v=super-krynt-full-sidebar-20261228-2"></script>
+
+        <section class="krynt-chat-panel" id="kryntChatPanel" aria-label="Talk to Super Krynt" aria-hidden="true">
+            <div class="krynt-chat-header"><div><strong>Super Krynt AI</strong><small>Your KryntTrack guide</small></div><button type="button" id="kryntChatClose" aria-label="Close chat">×</button></div>
+            <div class="krynt-chat-messages" id="kryntChatMessages" aria-live="polite"><div class="krynt-chat-message bot">Hi! I'm Super Krynt. I've been briefed on the Personal Finance dashboard. Ask me how any feature works, or test me with a question!</div></div>
+            <form class="krynt-chat-form" id="kryntChatForm"><input id="kryntChatInput" type="text" autocomplete="off" placeholder="Ask Super Krynt anything..." aria-label="Your message" required><button type="submit">Send</button></form>
+            <small class="krynt-chat-note">Preview assistant • answers from built-in KryntTrack knowledge</small>
+        </section>
+
+    <script src="dashboard.js?v=super-krynt-chat-20261228-1"></script>
     <script src="accounts.js?v=year-overview-20261228"></script>
 </body>
 </html>
