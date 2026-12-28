@@ -961,6 +961,43 @@
       if (periodLabel) periodLabel.textContent = new Date(selectedYear, selectedMonth, 1)
         .toLocaleDateString('en-PH', { month: 'long', year: 'numeric' }) + ' transactions';
 
+      const yearTransactions = transactions.filter(tx => {
+        const d = new Date(tx.date || tx.createdAt || 0);
+        return !Number.isNaN(d.getTime()) && d.getFullYear() === selectedYear;
+      });
+      const yearlyIncome = yearTransactions.filter(tx => tx.type === 'income')
+        .reduce((total, tx) => total + Number(tx.amount || 0), 0);
+      const yearlyExpenses = yearTransactions.filter(tx => tx.type === 'expense')
+        .reduce((total, tx) => total + Number(tx.amount || 0), 0);
+      put('historyYearIncome', money(yearlyIncome));
+      put('historyYearExpenses', money(yearlyExpenses));
+      put('historyYearNet', money(yearlyIncome - yearlyExpenses));
+
+      const yearBreakdown = document.getElementById('historyYearBreakdown');
+      if (yearBreakdown) {
+        yearBreakdown.replaceChildren();
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December'];
+        monthNames.forEach((monthName, monthIndex) => {
+          const monthItems = yearTransactions.filter(tx => {
+            const d = new Date(tx.date || tx.createdAt || 0);
+            return d.getMonth() === monthIndex;
+          });
+          const income = monthItems.filter(tx => tx.type === 'income')
+            .reduce((total, tx) => total + Number(tx.amount || 0), 0);
+          const expenses = monthItems.filter(tx => tx.type === 'expense')
+            .reduce((total, tx) => total + Number(tx.amount || 0), 0);
+          const row = document.createElement('tr');
+          [monthName, money(income), money(expenses), money(income - expenses)].forEach(value => {
+            const cell = document.createElement('td');
+            cell.style.padding = '12px';
+            cell.textContent = value;
+            row.appendChild(cell);
+          });
+          yearBreakdown.appendChild(row);
+        });
+      }
+
       function renderList(id, items, editable) {
         const element = document.getElementById(id);
         if (!element) return;
