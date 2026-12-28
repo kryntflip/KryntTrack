@@ -2442,3 +2442,20 @@ body[data-theme="pink"] .sidebar-bottom .business-mode-link.nav-item {
 body[data-theme="pink"] .sidebar-bottom .business-mode-link.nav-item:hover {
     color:#8f2456 !important; background:#f0cbd9 !important;
 }
+
+
+/* Clean add-first layouts for Savings Goals and Debt Tracker */
+.goal-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.goal-section-heading h2{margin:0}
+.add-record-button{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:0;border-radius:13px;background:var(--purple,#9b5de5);color:#fff;font:400 28px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(139,92,246,.2);transition:transform .18s ease,filter .18s ease}
+.add-record-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.add-record-button:active{transform:scale(.96)}
+.goal-form-panel[hidden]{display:none!important}
+.goal-form-panel{margin:0 0 18px;border-color:var(--border)}
+.goal-form-panel .panel-heading{margin-bottom:14px}
+.goal-form-actions{display:flex;justify-content:flex-end;gap:10px;grid-column:1/-1;flex-wrap:wrap}
+.goal-form-actions button{min-width:112px}
+.support-copy-button{min-height:44px;padding:0 16px;border-radius:10px;font-weight:700}
+.support-copy-button.is-copied{border-color:#22c55e!important;color:#22c55e!important}
+.support-copy-status{min-height:18px;margin:8px 0 0;color:#22c55e;font-size:12px;line-height:1.45}
+@media(max-width:600px){.goal-section-heading{margin-bottom:14px}.add-record-button{width:42px;height:42px;flex-basis:42px}.goal-form-actions{flex-direction:column-reverse}.goal-form-actions button{width:100%}}
