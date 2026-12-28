@@ -1304,51 +1304,6 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
 }
 
 
-/* Krynt Bot carries the pink theme from left to right */
-/* Pink theme transition: keep the dashboard visible; animate only Krynt Bot. */
-#pinkBotWave {
-    position:fixed;
-    inset:0;
-    z-index:999;
-    pointer-events:none;
-    overflow:hidden;
-}
-#pinkBotWave .pink-wave-bot {
-    position:absolute;
-    top:50%;
-    left:-84px;
-    width:76px;
-    height:76px;
-    display:grid;
-    place-items:center;
-    transform:translateY(-50%);
-    filter:drop-shadow(0 8px 12px rgba(91,35,63,.24));
-    animation:kryntBotTravel 4s cubic-bezier(.62,0,.28,1) forwards;
-}
-#pinkBotWave .krynt-bot-svg {
-    width:76px;
-    height:76px;
-    overflow:visible;
-    animation:kryntBotWaveBounce .55s ease-in-out infinite alternate;
-}
-@keyframes kryntBotTravel {
-    0% { left:-84px; }
-    100% { left:calc(100vw - 84px); }
-}
-@keyframes kryntBotWaveBounce {
-    from { translate:0 0; rotate:-4deg; }
-    to { translate:0 -9px; rotate:4deg; }
-}
-@media (max-width:600px) {
-    #pinkBotWave .pink-wave-bot { width:62px; height:62px; }
-    #pinkBotWave .krynt-bot-svg { width:62px; height:62px; }
-}
-@media (prefers-reduced-motion:reduce) {
-    #pinkBotWave .pink-wave-bot,
-    #pinkBotWave .krynt-bot-svg { animation:none; }
-}
-
-
 /* Krynt Bot superhero suit */
 .krynt-bot-svg { overflow:visible; }
 .krynt-bot-svg .hero-cape { fill:#9d286e; stroke:#f0a6d0; stroke-width:1.5; transform-origin:50% 50%; animation:heroCapeFlutter 1.6s ease-in-out infinite alternate; }
@@ -1374,3 +1329,11 @@ body[data-theme="pink"] .krynt-bot-svg .hero-torso { fill:#b97a98; stroke:#ffe0e
 body[data-theme="pink"] .krynt-bot-svg .hero-arm,
 body[data-theme="pink"] .krynt-bot-svg .hero-leg { stroke:#9e5878; }
 body[data-theme="pink"] .krynt-bot-svg .hero-logo { fill:#a52b63; stroke:#7d1748; }
+
+/* Larger, clearly visible Krynt superhero mascot */
+.krynt-bot-card { min-height:104px; gap:9px; padding:10px 9px; }
+.krynt-bot-visual { width:66px; height:78px; flex:0 0 66px; border-radius:13px; }
+.krynt-bot-visual .krynt-bot-svg { width:64px; height:72px; display:block; }
+.krynt-bot-copy { min-width:0; }
+.krynt-bot-copy strong { font-size:12px; }
+.krynt-bot-copy p { font-size:10.5px; }
