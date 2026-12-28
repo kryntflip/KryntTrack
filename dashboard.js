@@ -124,28 +124,33 @@ if (copyGcashButton) {
 }
 
 /* =====================================
-   RESET PERSONAL MODE DATA
+   RESET ALL KRYNTTRACK DATA
 ===================================== */
 const resetPersonalButton = $("resetPersonalDataButton");
 if (resetPersonalButton) {
     resetPersonalButton.addEventListener("click", () => {
-        const first = confirm("Reset ALL Personal Mode data? This permanently deletes your wallets, wallet transactions, and savings goals. Business Mode data will stay untouched.");
+        const first = confirm("RESET ALL KRYNTTRACK DATA? This permanently deletes ALL Personal Mode and Business Mode records, your profile picture, username, theme preference, and saved Terms acceptance. You will be returned to the Welcome page and must set up your username and complete the tutorial again.");
         if (!first) return;
-        const second = prompt('To confirm, type RESET PERSONAL');
-        if (second !== "RESET PERSONAL") {
+        const second = prompt('To confirm, type RESET ALL');
+        if (second !== "RESET ALL") {
             if (second !== null) alert("Reset cancelled. The confirmation text did not match.");
             return;
         }
 
-        const accountKey = "kryntTrackAccounts_" + username;
-        localStorage.removeItem(accountKey);
-        localStorage.removeItem("kryntTrackTransactions");
-        localStorage.removeItem("kryntTrackGoals");
-        localStorage.removeItem("kryntTrackDebts");
-        localStorage.removeItem("kryntTrackProfileName");
-        localStorage.removeItem("kryntTrackProfilePicture");
-        alert("Personal Mode data has been reset. Your username and first-time tutorial will be requested again. Business Mode data was not changed.");
-        window.location.reload();
+        try {
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith("kryntTrack")) keysToRemove.push(key);
+            }
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+        } catch (error) {
+            alert("The reset could not be completed because browser storage is unavailable.");
+            return;
+        }
+
+        alert("All KryntTrack data has been reset. You will now return to the Welcome page.");
+        window.location.replace("index.html");
     });
 }
 
