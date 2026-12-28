@@ -1,7 +1,7 @@
 /* KRYNTTRACK - OFFLINE CACHE FOR OFFICIAL GOOGLE PLAY APP ICONS */
 'use strict';
 
-const ICON_CACHE = 'krynttrack-playstore-icons-v2';
+const ICON_CACHE = 'krynttrack-playstore-icons-v3';
 const PLAY_STORE_ICONS = [
   "https://play-lh.googleusercontent.com/ckdU95ZSFk569Al2dICUj024-NR6RFdqNs0PDL7f-lHOjqRKijEMAemdHUAOwMT7VL2ptWz2wEOvxeKqHdye=w240-h480",
   "https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA=w240-h480",
