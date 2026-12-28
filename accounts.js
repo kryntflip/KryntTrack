@@ -1082,7 +1082,7 @@
         });
       }
 
-      renderList('transactionHistory', newestFirst(periodTransactions), true);
+      renderList('transactionHistory', newestFirst(periodTransactions), false);
       renderList('recentTransactions', newestFirst(transactions).slice(0, 5), false);
       window.renderGoals?.();
     };
