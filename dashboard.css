@@ -1961,3 +1961,46 @@ body[data-theme="pink"] .krynt-bot-copy p { color:#87516a !important; }
 .krynt-bot-svg .hero-logo-pink { display:none; }
 body[data-theme="pink"] .krynt-bot-svg .hero-logo > path { display:none; }
 body[data-theme="pink"] .krynt-bot-svg .hero-logo-pink { display:inline; }
+
+
+/* Backup and restore controls */
+.backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0;
+}
+.backup-actions button,
+.backup-upload-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid rgba(168, 85, 247, .45);
+    border-radius: 10px;
+    background: linear-gradient(110deg, #7025bd, #9b55df);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.backup-actions button:hover,
+.backup-upload-button:hover {
+    filter: brightness(1.08);
+}
+.backup-status {
+    min-height: 18px;
+    margin: 8px 0 0;
+    color: var(--text-secondary, inherit);
+    font-size: 12px;
+}
+body[data-theme="pink"] .backup-actions button,
+body[data-theme="pink"] .backup-upload-button {
+    border-color: rgba(190, 75, 125, .35);
+    background: linear-gradient(110deg, #c44f83, #e58eae);
+}
+@media (max-width: 480px) {
+    .backup-actions > * { width: 100%; }
+}
