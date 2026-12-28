@@ -599,8 +599,7 @@
     const type = document.getElementById('transactionType').value;
     if (type === 'transfer') return submitTransfer(event.target);
 
-    const enteredDescription = document.getElementById('transactionDescription').value.trim();
-    const description = enteredDescription || (type === 'income' ? 'Income' : 'Expense');
+    const description = document.getElementById('transactionDescription').value.trim();
     const amount = round2(document.getElementById('transactionAmount').value);
     const selected = account(document.getElementById('transactionAccount').value);
 
@@ -812,8 +811,8 @@
       <div class="kt-modal-box">
         <h3>Edit ${safe(item.type)}</h3>
         <form>
-          <label>${isTransfer ? 'Note (optional)' : 'Description'}</label>
-          <input name="text" maxlength="80" ${isTransfer ? '' : 'required'}
+          <label>${isTransfer ? 'Note (optional)' : 'Description (optional)'}</label>
+          <input name="text" maxlength="80"
             value="${safe(isTransfer ? note : item.description)}">
           <label>Amount (₱)</label>
           <input name="amount" type="number" min="0.01" step="0.01"
@@ -840,8 +839,8 @@
       const data = new FormData(event.target);
       const text = data.get('text').trim();
       const amount = round2(data.get('amount'));
-      if (!(amount > 0) || (!isTransfer && !text)) {
-        return alert('Invalid: check the description and amount.');
+      if (!(amount > 0)) {
+        return alert('Enter a valid amount.');
       }
 
       const next = { ...item, amount };
