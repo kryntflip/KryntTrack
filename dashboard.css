@@ -757,21 +757,3 @@ button {
         grid-template-columns: 1fr;
     }
 }
-
-
-/* OVERVIEW ACCOUNT-FIRST FLIP CARD */
-.overview-flip-card { width:100%; perspective:1200px; margin:8px 0 24px; }
-.overview-flip-inner { position:relative; width:100%; min-height:440px; transform-style:preserve-3d; transition:transform .65s cubic-bezier(.2,.7,.2,1); }
-.overview-flip-inner.is-flipped { transform:rotateY(180deg); }
-.overview-face { position:absolute; inset:0; width:100%; min-height:440px; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:14px; }
-.overview-front { position:relative; background:transparent; }
-.overview-front #ktAccountsPanel { margin-bottom:0; }
-.overview-back { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:28px; padding:30px 20px; text-align:center; background:linear-gradient(145deg,#241333,#100a18); border:1px solid rgba(168,85,247,.3); transform:rotateY(180deg); }
-.overview-balance-content { display:flex; flex-direction:column; align-items:center; gap:13px; }
-.overview-balance-label { color:#c4a4df; font-size:10px; font-weight:800; letter-spacing:2px; }
-.overview-balance-content strong { font-size:clamp(30px,6vw,48px); overflow-wrap:anywhere; }
-.overview-balance-content p { color:#95899f; font-size:11px; }
-.overview-flip-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:39px; padding:0 16px; color:#ead7ff; background:rgba(168,85,247,.13); border:1px solid rgba(168,85,247,.3); border-radius:8px; font-size:11px; font-weight:700; }
-.overview-flip-button:hover { background:rgba(168,85,247,.22); }
-.overview-front > .overview-flip-button { display:flex; margin:12px auto 0; }
-@media(max-width:600px) { .overview-flip-inner,.overview-face { min-height:440px; } }
