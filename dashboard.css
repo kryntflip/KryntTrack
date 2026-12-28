@@ -2137,3 +2137,24 @@ body[data-theme="pink"] .super-krynt-avatar .krynt-bot-svg:not(.super-krynt-male
 .profile-picture-actions .text-button{padding:0}
 .profile-picture-panel .backup-status{margin-top:10px}
 body[data-theme="pink"] .profile-picture-preview{background:linear-gradient(135deg,#b52d6b,#f9a8d4);border-color:#e8bfd1}
+
+
+/* Required profile setup and guided tutorial */
+.kt-onboarding-overlay{position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,9,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.kt-onboarding-overlay[hidden]{display:none!important}
+.kt-onboarding-card{width:min(100%,440px);padding:30px;border:1px solid rgba(168,85,247,.3);border-radius:20px;background:#130e1c;box-shadow:0 24px 90px rgba(0,0,0,.55);color:#fff}
+.kt-onboarding-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:20px;border-radius:13px;background:linear-gradient(135deg,#7e22ce,#c084fc);font-size:21px;font-weight:800}
+.kt-onboarding-eyebrow{margin-bottom:9px;color:#c084fc;font-size:10px;font-weight:800;letter-spacing:1.4px}
+.kt-onboarding-card h2{margin:0 0 10px;font-size:23px;letter-spacing:-.5px}
+.kt-onboarding-card>p:not(.kt-onboarding-eyebrow){color:#b8aabe;font-size:13px;line-height:1.7;margin-bottom:22px}
+.kt-onboarding-card label{display:block;margin-bottom:8px;color:#d9cce4;font-size:12px;font-weight:700}
+.kt-onboarding-card input{width:100%;height:46px;padding:0 13px;margin-bottom:15px;border:1px solid #49345b;border-radius:9px;background:#0b0811;color:#fff;outline:none}
+.kt-onboarding-card input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.13)}
+.kt-onboarding-card .primary-button{width:100%;min-height:46px}
+.kt-tutorial-progress{height:5px;margin:8px 0 22px;border-radius:10px;background:#30223c;overflow:hidden}
+.kt-tutorial-progress span{display:block;width:25%;height:100%;border-radius:10px;background:linear-gradient(90deg,#7e22ce,#c084fc);transition:width .2s ease}
+body[data-theme="pink"] .kt-onboarding-card{background:#fffafd;border-color:#e3b8cb;color:#442238}
+body[data-theme="pink"] .kt-onboarding-card>p:not(.kt-onboarding-eyebrow){color:#876779}
+body[data-theme="pink"] .kt-onboarding-card label{color:#653b53}
+body[data-theme="pink"] .kt-onboarding-card input{background:#fff4f8;border-color:#e3b8cb;color:#442238}
+@media(max-width:480px){.kt-onboarding-card{padding:24px 20px;border-radius:17px}.kt-onboarding-card h2{font-size:21px}}
