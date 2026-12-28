@@ -621,6 +621,169 @@ function renderGoals() {
 }
 
 
+
+/* =====================================
+   PERSONAL DEBT TRACKER
+===================================== */
+let debts = readStorage("kryntTrackDebts");
+
+function saveDebts() {
+    saveStorage("kryntTrackDebts", debts);
+}
+
+function debtRemaining(debt) {
+    const paid = (Array.isArray(debt.payments) ? debt.payments : [])
+        .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+    return Math.max(0, Number(debt.amount || 0) - paid);
+}
+
+const debtForm = $("debtForm");
+if (debtForm) {
+    debtForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const direction = $("debtDirection").value;
+        const person = $("debtPerson").value.trim();
+        const amount = Number($("debtAmount").value);
+        const dueDate = $("debtDueDate").value;
+        const note = $("debtNote").value.trim();
+        if (!person || !Number.isFinite(amount) || amount <= 0) {
+            alert("Please enter a person or company and a valid amount.");
+            return;
+        }
+        debts.unshift({
+            id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+            direction, person, amount, dueDate, note,
+            createdAt: new Date().toISOString(),
+            payments: []
+        });
+        saveDebts();
+        debtForm.reset();
+        renderDebts();
+    });
+}
+
+function recordDebtPayment(id) {
+    const debt = debts.find(item => String(item.id) === String(id));
+    if (!debt) return;
+    const remaining = debtRemaining(debt);
+    if (remaining <= 0) return;
+    const amountText = prompt("Enter payment amount (₱). Remaining balance: " + money(remaining));
+    if (amountText === null) return;
+    const amount = Number(amountText);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) {
+        alert("Enter an amount greater than ₱0 and no more than the remaining balance.");
+        return;
+    }
+    const note = prompt("Payment note (optional):", "") || "";
+    if (!Array.isArray(debt.payments)) debt.payments = [];
+    debt.payments.unshift({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        amount, note: note.trim(), date: new Date().toISOString()
+    });
+    saveDebts();
+    renderDebts();
+}
+
+function deleteDebt(id) {
+    if (!confirm("Delete this debt record and its payment history?")) return;
+    debts = debts.filter(item => String(item.id) !== String(id));
+    saveDebts();
+    renderDebts();
+}
+
+function renderDebts() {
+    const list = $("debtsList");
+    const owedTotal = debts.filter(item => item.direction === "owe")
+        .reduce((sum, item) => sum + debtRemaining(item), 0);
+    const receivableTotal = debts.filter(item => item.direction === "owed")
+        .reduce((sum, item) => sum + debtRemaining(item), 0);
+    if ($("debtOwedTotal")) $("debtOwedTotal").textContent = money(owedTotal);
+    if ($("debtReceivableTotal")) $("debtReceivableTotal").textContent = money(receivableTotal);
+    if (!list) return;
+    list.replaceChildren();
+    if (!debts.length) {
+        list.className = "empty-state";
+        list.textContent = "No debt records yet. Add a record above to get started.";
+        return;
+    }
+    list.className = "record-list";
+    debts.forEach(debt => {
+        const remaining = debtRemaining(debt);
+        const paid = Number(debt.amount) - remaining;
+        const card = document.createElement("article");
+        card.className = "debt-card";
+        const top = document.createElement("div");
+        top.className = "debt-card-top";
+        const info = document.createElement("div");
+        info.className = "record-main";
+        const title = document.createElement("strong");
+        title.textContent = debt.person;
+        const meta = document.createElement("small");
+        meta.textContent = (debt.direction === "owe" ? "You owe" : "Owed to you") +
+            (debt.dueDate ? " • Due " + new Date(debt.dueDate + "T00:00:00").toLocaleDateString("en-PH") : "");
+        info.append(title, meta);
+        const status = document.createElement("span");
+        status.className = "debt-status " + (remaining <= 0 ? "settled" : "pending");
+        status.textContent = remaining <= 0 ? "Settled" : "Outstanding";
+        top.append(info, status);
+        const amounts = document.createElement("div");
+        amounts.className = "debt-amounts";
+        amounts.textContent = "Remaining: " + money(remaining) + " • Paid: " + money(paid) + " • Total: " + money(debt.amount);
+        card.append(top, amounts);
+        if (debt.note) {
+            const note = document.createElement("small");
+            note.className = "debt-note";
+            note.textContent = debt.note;
+            card.appendChild(note);
+        }
+        const actions = document.createElement("div");
+        actions.className = "record-actions debt-actions";
+        if (remaining > 0) {
+            const pay = document.createElement("button");
+            pay.type = "button";
+            pay.className = "primary-button";
+            pay.textContent = debt.direction === "owe" ? "Record Payment" : "Record Collection";
+            pay.addEventListener("click", () => recordDebtPayment(debt.id));
+            actions.appendChild(pay);
+        }
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "delete-button";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => deleteDebt(debt.id));
+        actions.appendChild(remove);
+        card.appendChild(actions);
+        const payments = Array.isArray(debt.payments) ? debt.payments : [];
+        if (payments.length) {
+            const heading = document.createElement("strong");
+            heading.className = "debt-history-title";
+            heading.textContent = "Payment History";
+            card.appendChild(heading);
+            const history = document.createElement("div");
+            history.className = "record-list debt-payment-list";
+            payments.forEach(payment => {
+                const item = document.createElement("div");
+                item.className = "record-item";
+                const paymentInfo = document.createElement("div");
+                paymentInfo.className = "record-main";
+                const paymentTitle = document.createElement("strong");
+                paymentTitle.textContent = debt.direction === "owe" ? "Payment made" : "Payment collected";
+                const date = document.createElement("small");
+                date.textContent = new Date(payment.date).toLocaleString("en-PH") +
+                    (payment.note ? " • " + payment.note : "");
+                paymentInfo.append(paymentTitle, date);
+                const value = document.createElement("span");
+                value.className = "record-amount income-amount";
+                value.textContent = money(payment.amount);
+                item.append(paymentInfo, value);
+                history.appendChild(item);
+            });
+            card.appendChild(history);
+        }
+        list.appendChild(card);
+    });
+}
+
 /* =====================================
    DASHBOARD TOTALS
 ===================================== */
