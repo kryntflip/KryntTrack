@@ -1033,6 +1033,7 @@ function initializeProfilePicture() {
     const cropX = $("profileCropX");
     const cropY = $("profileCropY");
     const saveCrop = $("saveProfileCropButton");
+    const preview = $("profilePicturePreview");
 
     function renderUsername(value) {
         const clean = String(value || "").trim().slice(0, 32);
@@ -1110,6 +1111,45 @@ function initializeProfilePicture() {
     }
     if (cropX) cropX.addEventListener("input", updateCropPreview);
     if (cropY) cropY.addEventListener("input", updateCropPreview);
+
+    // Let the user drag the actual photo inside the circular preview, like social apps.
+    if (preview) {
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        preview.addEventListener("pointerdown", event => {
+            if (image.hidden || !image.src) return;
+            dragging = true;
+            lastX = event.clientX;
+            lastY = event.clientY;
+            preview.classList.add("is-dragging");
+            try { preview.setPointerCapture(event.pointerId); } catch (error) {}
+            event.preventDefault();
+        });
+        preview.addEventListener("pointermove", event => {
+            if (!dragging) return;
+            const dx = event.clientX - lastX;
+            const dy = event.clientY - lastY;
+            lastX = event.clientX;
+            lastY = event.clientY;
+            const rect = preview.getBoundingClientRect();
+            const scale = Math.max(rect.width / (image.naturalWidth || rect.width), rect.height / (image.naturalHeight || rect.height));
+            const overflowX = Math.max(0, (image.naturalWidth || rect.width) * scale - rect.width);
+            const overflowY = Math.max(0, (image.naturalHeight || rect.height) * scale - rect.height);
+            if (overflowX > 0) position.x = Math.max(0, Math.min(100, position.x - dx / overflowX * 100));
+            if (overflowY > 0) position.y = Math.max(0, Math.min(100, position.y - dy / overflowY * 100));
+            if (cropX) cropX.value = String(position.x);
+            if (cropY) cropY.value = String(position.y);
+            applyPosition();
+        });
+        const stopDragging = () => {
+            dragging = false;
+            preview.classList.remove("is-dragging");
+        };
+        preview.addEventListener("pointerup", stopDragging);
+        preview.addEventListener("pointercancel", stopDragging);
+        preview.addEventListener("lostpointercapture", stopDragging);
+    }
     if (saveCrop) saveCrop.addEventListener("click", () => {
         try {
             localStorage.setItem(positionKey, JSON.stringify(position));
