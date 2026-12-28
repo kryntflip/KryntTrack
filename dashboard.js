@@ -3,12 +3,8 @@
    KRYNT TRACK - DASHBOARD
 ===================================== */
 
-// Protect the dashboard
-if (sessionStorage.getItem("kryntTrackLoggedIn") !== "true") {
-    window.location.replace("index.html");
-}
-
-const username = sessionStorage.getItem("kryntTrackUsername") || "Admin";
+// No-login local workspace. Keep the existing storage namespace for saved records.
+const username = "Admin";
 
 const $ = (id) => document.getElementById(id);
 
@@ -132,26 +128,6 @@ if (copyGcashButton) {
         }
     });
 }
-
-/* =====================================
-   LOG OUT
-===================================== */
-
-function logout() {
-    sessionStorage.removeItem("kryntTrackLoggedIn");
-    sessionStorage.removeItem("kryntTrackUsername");
-    window.location.replace("index.html");
-}
-
-if ($("logoutButton")) {
-    $("logoutButton").addEventListener("click", logout);
-}
-
-if ($("settingsLogoutButton")) {
-    $("settingsLogoutButton").addEventListener("click", logout);
-}
-
-
 
 /* =====================================
    RESET PERSONAL MODE DATA
