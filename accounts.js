@@ -71,6 +71,19 @@
   let accounts = read(accountKey).filter(item => services[item.type]).slice(0, 4);
   let editing = null;
 
+  function formatTransactionDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Date/time unavailable';
+    const dateText = new Intl.DateTimeFormat('en-PH', {
+      timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric'
+    }).format(date);
+    const timeText = new Intl.DateTimeFormat('en-PH', {
+      timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit',
+      second: '2-digit', hour12: true
+    }).format(date);
+    return 'Date: ' + dateText + ' · Time: ' + timeText;
+  }
+
   const txRead = () => read(txKey);
   const txSave = list => localStorage.setItem(txKey, JSON.stringify(list));
   const save = () => localStorage.setItem(accountKey, JSON.stringify(accounts));
@@ -468,7 +481,7 @@
         const title = document.createElement('strong');
         title.textContent = description;
         const date = document.createElement('small');
-        date.textContent = new Date(tx.date).toLocaleString('en-PH');
+        date.textContent = formatTransactionDate(tx.date);
         main.append(title, date);
         const value = document.createElement('span');
         value.className = 'record-amount ' + amountClass;
@@ -789,7 +802,7 @@
 
           main.append(
             make('strong', '', item.description),
-            make('small', '', new Date(item.date).toLocaleString('en-PH'))
+            make('small', '', formatTransactionDate(item.date))
           );
           if (item.type !== 'transfer') {
             const owner = account(item.accountId);
