@@ -871,7 +871,8 @@ function renderDashboard() {
         goals: "kryntTrackGoals",
         debts: "kryntTrackDebts",
         theme: "kryntTrackTheme",
-        profilePicture: "kryntTrackProfilePicture"
+        profilePicture: "kryntTrackProfilePicture",
+        profileUsername: "kryntTrackProfileUsername"
     };
 
     const status = $("backupStatus");
@@ -908,7 +909,8 @@ function renderDashboard() {
                         goals: readValue(keys.goals, []),
                         debts: readValue(keys.debts, []),
                         theme: readValue(keys.theme, "default"),
-                        profilePicture: readValue(keys.profilePicture, "")
+                        profilePicture: readValue(keys.profilePicture, ""),
+                        profileUsername: readValue(keys.profileUsername, "")
                     }
                 };
 
@@ -958,7 +960,8 @@ function renderDashboard() {
                         Array.isArray(data.goals) &&
                         Array.isArray(data.debts) &&
                         (data.theme === "default" || data.theme === "pink") &&
-                        (typeof data.profilePicture === "string" && data.profilePicture.length <= 7000000);
+                        (typeof data.profilePicture === "string" && data.profilePicture.length <= 7000000) &&
+                        (data.profileUsername === undefined || (typeof data.profileUsername === "string" && data.profileUsername.length <= 32));
 
                     if (!valid) {
                         throw new Error("The selected file is not a valid KryntTrack backup.");
@@ -983,6 +986,8 @@ function renderDashboard() {
                     localStorage.setItem(keys.theme, data.theme);
                     if (data.profilePicture) localStorage.setItem(keys.profilePicture, data.profilePicture);
                     else localStorage.removeItem(keys.profilePicture);
+                    if (typeof data.profileUsername === "string" && data.profileUsername.trim()) localStorage.setItem(keys.profileUsername, data.profileUsername.trim());
+                    else localStorage.removeItem(keys.profileUsername);
 
                     setStatus("Backup restored. Refreshing your dashboard...");
                     window.setTimeout(() => window.location.reload(), 700);
@@ -1012,6 +1017,39 @@ function initializeProfilePicture() {
     const initial = $("profilePictureInitial");
     const remove = $("removeProfilePictureButton");
     const status = $("profilePictureStatus");
+    const welcomeImage = $("welcomeAvatarImage");
+    const welcomeInitial = $("welcomeAvatarInitial");
+    const usernameInput = $("profileUsernameInput");
+    const saveUsername = $("saveProfileUsernameButton");
+    const usernameStatus = $("profileUsernameStatus");
+
+    function renderUsername(value) {
+        const clean = String(value || "").trim().slice(0, 32);
+        const displayName = clean || "KryntTrack";
+        const heading = $("welcomeName");
+        if (heading) heading.textContent = clean ? "Welcome back, " + displayName + "!" : "Welcome to KryntTrack.";
+        if (usernameInput && usernameInput.value !== clean) usernameInput.value = clean;
+        if (initial) initial.textContent = (clean || "K").charAt(0).toUpperCase();
+        if (welcomeInitial) welcomeInitial.textContent = (clean || "K").charAt(0).toUpperCase();
+    }
+
+    renderUsername(localStorage.getItem("kryntTrackProfileUsername") || "");
+    if (usernameInput) usernameInput.value = localStorage.getItem("kryntTrackProfileUsername") || "";
+    if (saveUsername) saveUsername.addEventListener("click", () => {
+        const value = usernameInput ? usernameInput.value.trim().replace(/\\s+/g, " ") : "";
+        if (!value) {
+            if (usernameStatus) usernameStatus.textContent = "Enter a username before saving.";
+            return;
+        }
+        try {
+            localStorage.setItem("kryntTrackProfileUsername", value.slice(0, 32));
+            renderUsername(value);
+            if (usernameStatus) usernameStatus.textContent = "Username saved. Your dashboard greeting has been updated.";
+        } catch (error) {
+            if (usernameStatus) usernameStatus.textContent = "Could not save your username on this device.";
+        }
+    });
+
     if (!input || !image || !initial || !remove) return;
 
     function render(src) {
@@ -1019,10 +1057,14 @@ function initializeProfilePicture() {
             image.src = src;
             image.hidden = false;
             initial.hidden = true;
+            if (welcomeImage) { welcomeImage.src = src; welcomeImage.hidden = false; }
+            if (welcomeInitial) welcomeInitial.hidden = true;
         } else {
             image.removeAttribute("src");
             image.hidden = true;
             initial.hidden = false;
+            if (welcomeImage) { welcomeImage.removeAttribute("src"); welcomeImage.hidden = true; }
+            if (welcomeInitial) welcomeInitial.hidden = false;
         }
     }
     try { render(localStorage.getItem(storageKey) || ""); } catch (error) { render(""); }
