@@ -66,6 +66,7 @@ const pageTitle = $("pageTitle");
 
 const pageNames = {
     overview: "Overview",
+    reports: "Monthly & Yearly Overview",
     banks: "Digital Banks",
     history: "Transaction History",
     goals: "Savings Goals",
