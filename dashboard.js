@@ -26,11 +26,16 @@ const $ = (id) => document.getElementById(id);
     const skipButton = $("ktTutorialSkip");
     const tutorialToggle = $("ktTutorialEnabled");
     const greeting = $("welcomeName");
+    let spotlight = null;
+    let finger = null;
+    let highlighted = null;
     const steps = [
-        { title: "Welcome to your Overview", text: "Your Overview gives you a quick summary of your money, income, expenses, savings goals, and debts." },
-        { title: "Manage your wallets", text: "Open Digital Banks to view and manage your cash and e-wallet accounts. Add income or expenses and review each account's activity." },
-        { title: "Track goals and debts", text: "Use Savings Goals to plan what you want to save for, and Debt Tracker to record what you owe or what others owe you." },
-        { title: "Your data and settings", text: "Your records are saved in this browser on this device. Open Settings to customize your theme, profile picture, and create backups for transferring your data." }
+        { page: "overview", target: "#overview .stats-grid", title: "Your Overview", text: "This is your financial snapshot. Check your total balance, income, expenses, savings goals, and debt summaries here." },
+        { page: "banks", target: '.nav-item[data-page="banks"]', title: "Digital Banks", text: "Open Digital Banks to manage your wallets and accounts. Select an account to view its activity and record transactions.", sidebar: true },
+        { page: "history", target: '.nav-item[data-page="history"]', title: "Transaction History", text: "Review your recorded income and expenses here. Use this section to keep track of where your money goes.", sidebar: true },
+        { page: "goals", target: '.nav-item[data-page="goals"]', title: "Savings Goals", text: "Create a savings target, add money as you save, and monitor your progress and remaining amount.", sidebar: true },
+        { page: "debts", target: '.nav-item[data-page="debts"]', title: "Debt Tracker", text: "Record money you owe or money owed to you, then track payments and remaining balances.", sidebar: true },
+        { page: "settings", target: '.nav-item[data-page="settings"]', title: "Settings & Backups", text: "Customize your theme and profile picture, manage the Quick Tutorial, and back up or restore your Personal Mode data.", sidebar: true }
     ];
     let currentStep = 0;
     function showGreeting(name) {
@@ -42,12 +47,55 @@ const $ = (id) => document.getElementById(id);
     function syncTutorialToggle() {
         if (tutorialToggle) tutorialToggle.checked = tutorialIsEnabled();
     }
+    function clearHighlight() {
+        if (highlighted) highlighted.classList.remove("kt-tour-target");
+        highlighted = null;
+        if (spotlight) spotlight.remove();
+        if (finger) finger.remove();
+        spotlight = null;
+        finger = null;
+    }
     function closeTutorial() {
+        clearHighlight();
         if (tutorial) { tutorial.hidden = true; tutorial.style.display = "none"; }
+        if (sidebar) sidebar.classList.remove("open");
+        document.body.classList.remove("kt-tour-active");
+    }
+    function positionHighlight() {
+        if (!highlighted || !spotlight || !finger) return;
+        const rect = highlighted.getBoundingClientRect();
+        const pad = 7;
+        spotlight.style.top = Math.max(8, rect.top - pad) + "px";
+        spotlight.style.left = Math.max(8, rect.left - pad) + "px";
+        spotlight.style.width = Math.min(window.innerWidth - 16, rect.width + pad * 2) + "px";
+        spotlight.style.height = Math.min(window.innerHeight - 16, rect.height + pad * 2) + "px";
+        finger.style.top = Math.max(8, rect.top - 32) + "px";
+        finger.style.left = Math.min(window.innerWidth - 48, Math.max(8, rect.left + rect.width / 2 - 12)) + "px";
+    }
+    function highlightCurrentStep() {
+        clearHighlight();
+        const step = steps[currentStep];
+        if (typeof showPage === "function") showPage(step.page);
+        if (step.sidebar && sidebar && window.innerWidth <= 900) sidebar.classList.add("open");
+        const target = document.querySelector(step.target);
+        if (!target) return;
+        highlighted = target;
+        target.classList.add("kt-tour-target");
+        spotlight = document.createElement("div");
+        spotlight.className = "kt-tour-spotlight";
+        spotlight.setAttribute("aria-hidden", "true");
+        finger = document.createElement("div");
+        finger.className = "kt-tour-finger";
+        finger.textContent = "👆";
+        finger.setAttribute("aria-hidden", "true");
+        document.body.append(spotlight, finger);
+        positionHighlight();
+        window.setTimeout(positionHighlight, 120);
     }
     function startTutorial() {
         if (!tutorial || !tutorialIsEnabled()) return;
         currentStep = 0;
+        document.body.classList.add("kt-tour-active");
         renderStep();
         tutorial.hidden = false;
         tutorial.style.display = "flex";
@@ -60,6 +108,7 @@ const $ = (id) => document.getElementById(id);
         tutorialStep.textContent = "QUICK TUTORIAL · " + (currentStep + 1) + " OF " + steps.length;
         tutorialProgress.style.width = ((currentStep + 1) / steps.length * 100) + "%";
         nextButton.textContent = currentStep === steps.length - 1 ? "Finish tutorial" : "Next";
+        highlightCurrentStep();
     }
     if (tutorialToggle) {
         tutorialToggle.addEventListener("change", () => {
@@ -98,6 +147,8 @@ const $ = (id) => document.getElementById(id);
             startTutorial();
         });
     }
+    window.addEventListener("resize", positionHighlight);
+    window.addEventListener("scroll", positionHighlight, true);
     if (nextButton) nextButton.addEventListener("click", () => {
         if (currentStep < steps.length - 1) {
             currentStep++;
