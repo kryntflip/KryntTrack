@@ -2071,3 +2071,16 @@ body[data-theme="pink"] .backup-upload-button {
   filter:drop-shadow(0 5px 8px rgba(0,0,0,.18));
 }
 #kryntBotCard:hover,#kryntBotCard:focus-visible { box-shadow:none !important; outline:none !important; }
+
+
+/* Super Krynt floating assistant — lower-right corner */
+.super-krynt-float{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.super-krynt-bubble{position:relative;margin-bottom:26px;padding:11px 15px;border:1px solid rgba(192,132,252,.42);border-radius:16px 16px 4px 16px;background:rgba(30,20,44,.96);color:#f4eaff;font-size:12px;font-weight:700;line-height:1.35;box-shadow:0 8px 26px rgba(0,0,0,.2);white-space:nowrap;pointer-events:auto}
+.super-krynt-avatar{width:82px;height:92px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 6px 9px rgba(0,0,0,.22));transition:transform .2s ease}
+.super-krynt-avatar:hover{transform:translateY(-4px) scale(1.04)}
+.super-krynt-avatar .krynt-bot-svg{width:82px;height:92px;overflow:visible;animation:kryntBotBounce 2.1s ease-in-out infinite!important;transform-origin:50% 85%}
+.super-krynt-avatar .hero-head{fill:#b9a0ff;stroke:#e9d5ff;stroke-width:2}.super-krynt-avatar .hero-cape{fill:#7e22ce;stroke:#c4b5fd;stroke-width:1.5}.super-krynt-avatar .hero-antenna,.super-krynt-avatar .hero-arm,.super-krynt-avatar .hero-leg{fill:none;stroke:#9b7ad8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.super-krynt-avatar .hero-antenna-tip{fill:#c084fc}.super-krynt-avatar .hero-ear,.super-krynt-avatar .hero-fist{fill:#8b5cf6;stroke:#e9d5ff;stroke-width:1.5}.super-krynt-avatar .hero-eye,.super-krynt-avatar .hero-brow,.super-krynt-avatar .hero-smile{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}.super-krynt-avatar .hero-torso{fill:#8b5cf6;stroke:#e9d5ff;stroke-width:2}.super-krynt-avatar .hero-logo{fill:#fff}.super-krynt-avatar .hero-belt{fill:#40205f;stroke:#c4b5fd;stroke-width:1}.super-krynt-avatar .hero-buckle,.super-krynt-avatar .hero-boot{fill:#4a286f;stroke:#d8b4fe;stroke-width:1}
+body[data-theme="pink"] .super-krynt-bubble{background:#fff5f9;color:#63354c;border-color:#e4b7ca}
+body[data-theme="pink"] .super-krynt-avatar .hero-head{fill:#f2a9c6;stroke:#fff0f6}body[data-theme="pink"] .super-krynt-avatar .hero-cape{fill:#d65b91;stroke:#f6c5d9}body[data-theme="pink"] .super-krynt-avatar .hero-antenna,body[data-theme="pink"] .super-krynt-avatar .hero-arm,body[data-theme="pink"] .super-krynt-avatar .hero-leg{stroke:#a94e77}body[data-theme="pink"] .super-krynt-avatar .hero-ear,body[data-theme="pink"] .super-krynt-avatar .hero-fist,body[data-theme="pink"] .super-krynt-avatar .hero-torso{fill:#d65b91;stroke:#ffe0ec}
+@media(max-width:600px){.super-krynt-float{right:12px;bottom:14px;gap:6px}.super-krynt-bubble{font-size:10px;padding:9px 11px;margin-bottom:23px}.super-krynt-avatar{width:66px;height:76px}.super-krynt-avatar .krynt-bot-svg{width:66px;height:76px}}
+@media(prefers-reduced-motion:reduce){.super-krynt-avatar .krynt-bot-svg{animation:none!important}}
