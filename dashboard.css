@@ -23,7 +23,7 @@ body {
     background: radial-gradient(circle at 70% 0%, rgba(123,40,200,.1), transparent 35%), var(--bg);
     color: var(--text);
     font-family: Inter, sans-serif;
-    font-size:18.2px;
+    font-size:16.1px;
 }
 
 button, input, select {
@@ -79,7 +79,7 @@ button {
 }
 
 .sidebar-brand h2 {
-    font-size:24.7px;
+    font-size:21.85px;
     font-weight: 800;
     letter-spacing: -.7px;
 }
@@ -90,14 +90,14 @@ button {
 
 .sidebar-brand p {
     color: var(--muted);
-    font-size:10.4px;
+    font-size:9.2px;
     letter-spacing: 1.5px;
     margin-top: 4px;
 }
 
 .sidebar-label {
     color: #71657e;
-    font-size:11.7px;
+    font-size:10.35px;
     font-weight: 700;
     letter-spacing: 1.5px;
     padding: 0 11px;
@@ -122,7 +122,7 @@ button {
     border: 1px solid transparent;
     border-radius: 9px;
     text-align: left;
-    font-size:15.6px;
+    font-size:13.8px;
     font-weight: 600;
     transition: .2s;
 }
@@ -141,7 +141,7 @@ button {
 .nav-icon {
     width: 19px;
     text-align: center;
-    font-size:23.4px;
+    font-size:20.7px;
     color: var(--light-purple);
 }
 
@@ -209,14 +209,14 @@ button {
 
 .topbar-label {
     color: #82758e;
-    font-size:10.4px;
+    font-size:9.2px;
     font-weight: 700;
     letter-spacing: 1.4px;
     margin-bottom: 5px;
 }
 
 .topbar h1 {
-    font-size:26px;
+    font-size:23px;
 }
 
 .topbar-user {
@@ -242,12 +242,12 @@ button {
 }
 
 .user-info strong {
-    font-size:14.3px;
+    font-size:12.65px;
 }
 
 .user-info span {
     color: var(--muted);
-    font-size:13px;
+    font-size:11.5px;
 }
 
 /* PAGE CONTENT */
@@ -285,20 +285,20 @@ button {
 
 .welcome-heading h2,
 .section-heading h2 {
-    font-size:27.3px;
+    font-size:24.15px;
     margin-bottom: 8px;
 }
 
 .welcome-heading p,
 .section-heading p {
     color: var(--muted);
-    font-size:15.6px;
+    font-size:13.8px;
     line-height: 1.6;
 }
 
 .date-display {
     color: #a99bb6;
-    font-size:13px;
+    font-size:11.5px;
 }
 
 /* STATISTICS */
@@ -329,7 +329,7 @@ button {
     justify-content: space-between;
     align-items: center;
     color: #b5a9c0;
-    font-size:14.3px;
+    font-size:12.65px;
 }
 
 .stat-icon {
@@ -347,14 +347,14 @@ button {
 .blue { color: #60a5fa; background: rgba(96,165,250,.1); }
 
 .stat-card h3 {
-    font-size:29.9px;
+    font-size:26.45px;
     margin: 18px 0 7px;
     overflow-wrap: anywhere;
 }
 
 .stat-card p {
     color: var(--muted);
-    font-size:13px;
+    font-size:11.5px;
 }
 
 /* PANELS */
@@ -375,7 +375,7 @@ button {
 }
 
 .panel h3 {
-    font-size:18.2px;
+    font-size:16.1px;
     margin-bottom: 8px;
 }
 
@@ -389,7 +389,7 @@ button {
 
 .panel-heading p {
     color: var(--muted);
-    font-size:13px;
+    font-size:11.5px;
     margin-top: 5px;
 }
 
@@ -397,13 +397,13 @@ button {
     color: var(--light-purple);
     border: 0;
     background: transparent;
-    font-size:14.3px;
+    font-size:12.65px;
     font-weight: 600;
 }
 
 .empty-state {
     color: var(--muted);
-    font-size:15.6px;
+    font-size:13.8px;
     text-align: center;
     padding: 25px 10px;
 }
@@ -425,24 +425,24 @@ button {
     border-radius: 16px;
     color: var(--light-purple);
     background: rgba(168,85,247,.13);
-    font-size:35.1px;
+    font-size:31.05px;
 }
 
 .placeholder-panel h3 {
-    font-size:20.8px;
+    font-size:18.4px;
     margin-bottom: 9px;
 }
 
 .placeholder-panel p {
     color: var(--muted);
-    font-size:15.6px;
+    font-size:13.8px;
     line-height: 1.7;
     margin-bottom: 17px;
 }
 
 .placeholder-panel > span {
     color: var(--light-purple);
-    font-size:13px;
+    font-size:11.5px;
 }
 
 /* FORMS */
@@ -461,7 +461,7 @@ button {
 .form-group label {
     display: block;
     color: #cfc3d8;
-    font-size:14.3px;
+    font-size:12.65px;
     font-weight: 600;
     margin-bottom: 8px;
 }
@@ -476,7 +476,7 @@ button {
     border: 1px solid #352743;
     border-radius: 8px;
     outline: none;
-    font-size:15.6px;
+    font-size:13.8px;
 }
 
 .form-group input:focus,
@@ -495,7 +495,7 @@ button {
     padding: 0 18px;
     border: 0;
     border-radius: 8px;
-    font-size:15.6px;
+    font-size:13.8px;
     font-weight: 700;
     transition: .2s;
 }
@@ -549,19 +549,19 @@ button {
 
 .record-main strong {
     display: block;
-    font-size:15.6px;
+    font-size:13.8px;
     overflow-wrap: anywhere;
 }
 
 .record-main small {
     display: block;
     color: var(--muted);
-    font-size:13px;
+    font-size:11.5px;
     margin-top: 5px;
 }
 
 .record-amount {
-    font-size:15.6px;
+    font-size:13.8px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -581,7 +581,7 @@ button {
     padding: 6px 8px;
     color: var(--red);
     background: rgba(251,113,133,.08);
-    font-size:13px;
+    font-size:11.5px;
 }
 
 .goal-progress {
@@ -602,7 +602,7 @@ button {
 
 .goal-percentage {
     color: var(--light-purple);
-    font-size:13px;
+    font-size:11.5px;
     margin-top: 7px;
 }
 
@@ -614,7 +614,7 @@ button {
     gap: 15px;
     padding: 15px 0;
     border-bottom: 1px solid rgba(255,255,255,.06);
-    font-size:15.6px;
+    font-size:13.8px;
 }
 
 .settings-row span,
@@ -628,7 +628,7 @@ button {
 }
 
 .settings-description {
-    font-size:15.6px;
+    font-size:13.8px;
     line-height: 1.6;
     margin: 10px 0 18px;
 }
@@ -642,7 +642,7 @@ button {
     padding: 18px 32px;
     border-top: 1px solid rgba(255,255,255,.06);
     color: #71677d;
-    font-size:13px;
+    font-size:11.5px;
 }
 
 /* MOBILE SIDEBAR */
@@ -675,11 +675,11 @@ button {
     }
 
     .topbar h1 {
-        font-size:22.1px;
+        font-size:19.55px;
     }
 
     .topbar-label {
-        font-size:9.1px;
+        font-size:8.05px;
     }
 
     .topbar-user {
@@ -692,11 +692,11 @@ button {
     }
 
     .user-info strong {
-        font-size:13px;
+        font-size:11.5px;
     }
 
     .user-info span {
-        font-size:11.7px;
+        font-size:10.35px;
     }
 
     .page-container {
@@ -705,7 +705,7 @@ button {
 
     .welcome-heading h2,
     .section-heading h2 {
-        font-size:23.4px;
+        font-size:20.7px;
     }
 
     .welcome-heading {
@@ -721,11 +721,11 @@ button {
     }
 
     .stat-card h3 {
-        font-size:24.7px;
+        font-size:21.85px;
     }
 
     .stat-heading {
-        font-size:13px;
+        font-size:11.5px;
     }
 
     .content-grid {
@@ -742,7 +742,7 @@ button {
 
     .app-footer {
         padding: 16px 15px;
-        font-size:11.7px;
+        font-size:10.35px;
     }
 
     .record-item {
