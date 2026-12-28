@@ -1220,3 +1220,30 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
 @media (max-width:900px) {
     body[data-theme="pink"] .sidebar { box-shadow:8px 0 20px rgba(105,42,70,.08) !important; }
 }
+
+
+/* Pink Mode transition: a flower-like bloom spreading from the screen center */
+#pinkBloomTransition {
+    position:fixed;
+    inset:0;
+    z-index:2147483000;
+    pointer-events:none;
+    background:
+        radial-gradient(ellipse 25% 48% at 50% 4%, #f7d5e2 0 97%, transparent 100%),
+        radial-gradient(ellipse 25% 48% at 50% 96%, #f7d5e2 0 97%, transparent 100%),
+        radial-gradient(ellipse 25% 48% at 4% 50%, #f7d5e2 0 97%, transparent 100%),
+        radial-gradient(ellipse 25% 48% at 96% 50%, #f7d5e2 0 97%, transparent 100%),
+        radial-gradient(ellipse 25% 48% at 17% 17%, #f7d5e2 0 97%, transparent 100%),
+        radial-gradient(ellipse 25% 48% at 83% 83%, #f7d5e2 0 97%, transparent 100%),
+        #faedf2;
+    clip-path:circle(0 at 50% 50%);
+    animation:kryntPinkFlowerBloom 1.05s cubic-bezier(.2,.72,.22,1) forwards;
+}
+@keyframes kryntPinkFlowerBloom {
+    0% { clip-path:circle(0 at 50% 50%); }
+    45% { clip-path:circle(48vmax at 50% 50%); }
+    100% { clip-path:circle(150vmax at 50% 50%); }
+}
+@media (prefers-reduced-motion:reduce) {
+    #pinkBloomTransition { animation-duration:1ms; }
+}
