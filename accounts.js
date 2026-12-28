@@ -88,15 +88,11 @@
 
   function formatTransactionDate(value) {
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Date/time unavailable';
-    const dateText = new Intl.DateTimeFormat('en-PH', {
-      timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric'
+    if (Number.isNaN(date.getTime())) return 'Unavailable';
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hour12: true
     }).format(date);
-    const timeText = new Intl.DateTimeFormat('en-PH', {
-      timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit',
-      hour12: true
-    }).format(date);
-    return 'Date: ' + dateText + ' · Time: ' + timeText;
   }
 
   const txRead = () => read(txKey);
