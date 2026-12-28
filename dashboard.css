@@ -976,3 +976,135 @@ body[data-theme="pink"] .theme-choice:has(input:checked) {
 @media (max-width:900px) {
     body[data-theme="pink"] .sidebar { box-shadow:15px 0 40px rgba(71,16,47,.22); }
 }
+
+/* MUTED PINK REFINEMENT — softer contrast, no bright white surfaces */
+body[data-theme="pink"] {
+    --bg:#ead9e1;
+    --sidebar:#38202f;
+    --panel:#f1e5eb;
+    --purple:#b85b83;
+    --light-purple:#d99ab5;
+    --text:#382532;
+    --muted:#806b78;
+    --border:#d8bdca;
+    background:linear-gradient(145deg,#eadde3 0%,#e5d4dd 55%,#eee2e8 100%);
+}
+body[data-theme="pink"] .topbar {
+    background:rgba(239,228,234,.96);
+    border-bottom-color:#d8bdca;
+}
+body[data-theme="pink"] .topbar h1,
+body[data-theme="pink"] .welcome-heading h2,
+body[data-theme="pink"] .section-heading h2 { color:#382532; }
+body[data-theme="pink"] .topbar-label,
+body[data-theme="pink"] .date-display { color:#806b78; }
+body[data-theme="pink"] .menu-button { background:#e8d8e1; border-color:#cdb3c1; }
+body[data-theme="pink"] .menu-button span { background:#a34e75; }
+body[data-theme="pink"] .stat-card {
+    background:linear-gradient(145deg,#f1e5eb,#e9d9e2);
+    border-color:#d7bdca;
+    box-shadow:0 5px 16px rgba(76,39,59,.06);
+}
+body[data-theme="pink"] .stat-card h3 { color:#382532; }
+body[data-theme="pink"] .stat-heading { color:#705765; }
+body[data-theme="pink"] .stat-card p,
+body[data-theme="pink"] .welcome-heading p,
+body[data-theme="pink"] .section-heading p { color:#806b78; }
+body[data-theme="pink"] .panel,
+body[data-theme="pink"] .placeholder-panel {
+    background:#eee2e8;
+    border-color:#d8bdca;
+    box-shadow:0 5px 18px rgba(76,39,59,.045);
+}
+body[data-theme="pink"] .panel h3,
+body[data-theme="pink"] .placeholder-panel h3 { color:#382532; }
+body[data-theme="pink"] .panel-heading p,
+body[data-theme="pink"] .placeholder-panel p { color:#806b78; }
+body[data-theme="pink"] .record-item {
+    background:#e8d9e1;
+    border-color:#d6bdca;
+}
+body[data-theme="pink"] .record-main strong,
+body[data-theme="pink"] .record-amount { color:#382532; }
+body[data-theme="pink"] .record-main small { color:#806b78; }
+body[data-theme="pink"] .form-group input,
+body[data-theme="pink"] .form-group select {
+    color:#382532;
+    background:#e7d7df;
+    border-color:#cbb0bf;
+}
+body[data-theme="pink"] .form-group input::placeholder { color:#907989; }
+body[data-theme="pink"] .form-group select option { color:#382532; background:#e7d7df; }
+body[data-theme="pink"] .form-group label { color:#604454; }
+body[data-theme="pink"] .primary-button {
+    background:linear-gradient(110deg,#87445f,#b85b83);
+    box-shadow:0 3px 10px rgba(94,43,67,.12);
+}
+body[data-theme="pink"] .primary-button:hover { box-shadow:0 5px 14px rgba(94,43,67,.2); }
+body[data-theme="pink"] .text-button,
+body[data-theme="pink"] .placeholder-panel > span { color:#984768; }
+body[data-theme="pink"] .placeholder-icon { color:#984768; background:#e2c9d5; }
+body[data-theme="pink"] .purple { color:#984768; background:#e3cbd6; }
+body[data-theme="pink"] .green { color:#28765b; background:#d4e5dc; }
+body[data-theme="pink"] .red { color:#a94460; background:#ecd2da; }
+body[data-theme="pink"] .blue { color:#536f91; background:#d9e0e9; }
+body[data-theme="pink"] .goal-progress { background:#d8c2cd; }
+body[data-theme="pink"] .goal-progress span { background:linear-gradient(90deg,#98506f,#c47b9c); }
+body[data-theme="pink"] .goal-percentage { color:#984768; }
+body[data-theme="pink"] .debt-card { background:#e8d9e1; border-color:#d6bdca; }
+body[data-theme="pink"] .debt-amounts { color:#604454; }
+body[data-theme="pink"] .settings-row { border-bottom-color:#d8bdca; }
+body[data-theme="pink"] .settings-row strong { color:#382532; }
+body[data-theme="pink"] .settings-description { color:#806b78; }
+body[data-theme="pink"] .app-footer { color:#806b78; border-top-color:#d8bdca; }
+body[data-theme="pink"] .theme-choice { background:#e8d9e1; border-color:#d6bdca; }
+body[data-theme="pink"] .theme-choice strong { color:#382532; }
+body[data-theme="pink"] .theme-choice small { color:#806b78; }
+body[data-theme="pink"] .theme-choice:has(input:checked) { background:#e2cbd6; border-color:#b97896; }
+
+/* Wallet/account panels and transaction dialogs are injected by accounts.js.
+   These overrides ensure they follow Pink mode too. */
+body[data-theme="pink"] .kt-accounts-panel,
+body[data-theme="pink"] .kt-modal-box { background:#eee2e8 !important; border-color:#d2b5c3 !important; color:#382532 !important; }
+body[data-theme="pink"] .kt-account-card { background:linear-gradient(145deg,#eee2e8,#e4d4dd) !important; border-color:#d6bdca !important; color:#382532 !important; }
+body[data-theme="pink"] .kt-accounts-heading h3,
+body[data-theme="pink"] .kt-modal-box h3,
+body[data-theme="pink"] .kt-account-card strong { color:#382532 !important; }
+body[data-theme="pink"] .kt-accounts-heading p,
+body[data-theme="pink"] .kt-account-label,
+body[data-theme="pink"] .kt-modal-box p,
+body[data-theme="pink"] .kt-modal-box label,
+body[data-theme="pink"] .kt-empty,
+body[data-theme="pink"] .kt-transaction-account { color:#806b78 !important; }
+body[data-theme="pink"] .kt-transaction-type-tabs {
+    background:#dfcdd7 !important; border-color:#cdb1c0 !important;
+}
+body[data-theme="pink"] .kt-transaction-type-tab { color:#705765 !important; }
+body[data-theme="pink"] .kt-transaction-type-tab.active {
+    color:#fff !important; background:linear-gradient(110deg,#87445f,#b85b83) !important;
+    box-shadow:0 3px 10px rgba(94,43,67,.15) !important;
+}
+body[data-theme="pink"] .kt-picker-fallback { background:#b85b83 !important; }
+body[data-theme="pink"] .kt-account-actions button {
+    background:#e2cbd6 !important; border-color:#cbaebe !important; color:#87445f !important;
+}
+body[data-theme="pink"] .kt-add-button,
+body[data-theme="pink"] .kt-modal-actions button:not(.cancel) {
+    background:linear-gradient(110deg,#87445f,#b85b83) !important; color:#fff !important;
+}
+body[data-theme="pink"] .kt-modal-actions .cancel { background:#cdb8c3 !important; color:#493442 !important; }
+body[data-theme="pink"] .kt-modal-box input,
+body[data-theme="pink"] .kt-modal-box select,
+body[data-theme="pink"] .kt-account-picker {
+    background:#e4d4dd !important; color:#382532 !important; border-color:#cbb0bf !important;
+}
+body[data-theme="pink"] .kt-picker-options { background:#e9dce3 !important; border-color:#cbb0bf !important; }
+body[data-theme="pink"] .kt-picker-option { color:#382532 !important; }
+body[data-theme="pink"] .kt-picker-option:hover { background:#dcc5d1 !important; }
+body[data-theme="pink"] .kt-picker-option small { color:#806b78 !important; }
+body[data-theme="pink"] .kt-modal-actions .cancel:hover { background:#c3aab8 !important; }
+body[data-theme="pink"] .kt-transfer-panel { border-color:#9bb8ad !important; }
+body[data-theme="pink"] .kt-transfer-panel h3 { color:#28765b !important; }
+body[data-theme="pink"] .kt-transfer-record,
+body[data-theme="pink"] .kt-transfer-badge { color:#536f91 !important; }
+body[data-theme="pink"] .kt-account-actions .kt-remove { color:#a94460 !important; }
