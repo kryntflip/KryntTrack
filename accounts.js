@@ -98,18 +98,22 @@
       "'": '&#39;'
     }[char]));
 
-  function logoHTML(item) {
+  function logoHTML(item, variant = 'picker') {
     const service = services[item.type];
+    const logoClass = variant === 'account'
+      ? 'kt-account-logo'
+      : 'kt-picker-logo';
 
     if (service?.logo) {
-      return `<img class="kt-picker-logo"
+      return `<img class="${logoClass}"
         src="${service.logo}"
         alt="${safe(service.name)}"
+        loading="lazy"
         onerror="this.outerHTML='<span class=\\'kt-picker-fallback\\'>${safe(service.name[0])}</span>'">`;
     }
 
     return `<span class="kt-picker-fallback"
-      style="background:${service?.color || '#a855f7'}">₱</span>`;
+      style="background:${service?.color || '#a855f7'}">${safe(service?.name?.[0] || '₱')}</span>`;
   }
 
   function styles() {
@@ -201,7 +205,7 @@
 
         card.innerHTML = `
           <div class="kt-account-top">
-            ${logoHTML(item)}
+            ${logoHTML(item, 'account')}
             <div>
               <div class="kt-account-name">${safe(label(item))}</div>
               <div class="kt-account-label">${safe(service.name)}</div>
@@ -211,7 +215,7 @@
           <div class="kt-account-actions">
             <button type="button" data-edit="${item.id}">Edit</button>
             <button type="button" class="kt-remove"
-              data-remove="${item.id}">Remove</button>
+              data-remove="${item.id}">Delete</button>
           </div>`;
 
         grid.appendChild(card);
@@ -421,7 +425,7 @@
       );
     }
 
-    if (!confirm(`Remove ${label(item)}?`)) return;
+    if (!confirm(`Delete ${label(item)}?`)) return;
 
     accounts = accounts.filter(item =>
       String(item.id) !== String(id)
