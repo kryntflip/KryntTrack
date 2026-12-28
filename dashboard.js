@@ -1169,11 +1169,9 @@ function initializeProfilePicture() {
             try {
                 localStorage.setItem(storageKey, dataUrl);
                 position = {x:50,y:50};
-                if (cropX) cropX.value = "50";
-                if (cropY) cropY.value = "50";
                 localStorage.setItem(positionKey, JSON.stringify(position));
                 render(dataUrl);
-                if (status) status.textContent = "Photo added. Adjust the framing below, then save the position.";
+                if (status) status.textContent = "Photo added. Drag it inside the circle to adjust the framing.";
             } catch (error) {
                 if (status) status.textContent = "Could not save this picture. Try a smaller image.";
             }
@@ -1188,8 +1186,6 @@ function initializeProfilePicture() {
             localStorage.removeItem(storageKey);
             localStorage.removeItem(positionKey);
             position = {x:50,y:50};
-            if (cropX) cropX.value = "50";
-            if (cropY) cropY.value = "50";
             render("");
             if (status) status.textContent = "Profile picture removed.";
         } catch (error) {
