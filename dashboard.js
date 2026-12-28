@@ -70,6 +70,7 @@ const pageNames = {
     history: "Transaction History",
     goals: "Savings Goals",
     debts: "Debt Tracker",
+    faq: "Frequently Asked Questions",
     settings: "Settings"
 };
 
