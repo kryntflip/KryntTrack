@@ -253,6 +253,29 @@ function renderTransactions() {
 
 const goalForm = $("goalForm");
 
+// Give older goals a one-time opening entry so their existing saved balance
+// remains intact while all future changes are recorded individually.
+goals.forEach(goal => {
+    if (!Array.isArray(goal.history)) {
+        goal.history = [];
+        if (Number(goal.saved) > 0) {
+            goal.history.push({
+                id: "opening-" + goal.id,
+                type: "initial",
+                amount: Number(goal.saved),
+                date: new Date().toISOString(),
+                description: "Existing savings balance"
+            });
+        }
+    }
+});
+
+function persistGoals() {
+    saveStorage("kryntTrackGoals", goals);
+}
+
+persistGoals();
+
 if (goalForm) {
     goalForm.addEventListener("submit", event => {
         event.preventDefault();
@@ -273,50 +296,80 @@ if (goalForm) {
             return;
         }
 
-        goals.unshift({
+        const goal = {
             id: Date.now(),
             name,
             target,
-            saved
-        });
+            saved: 0,
+            history: []
+        };
 
-        saveStorage("kryntTrackGoals", goals);
+        if (saved > 0) {
+            goal.history.push({
+                id: Date.now() + "-initial",
+                type: "initial",
+                amount: saved,
+                date: new Date().toISOString(),
+                description: "Initial savings"
+            });
+            goal.saved = saved;
+        }
+
+        goals.unshift(goal);
+        persistGoals();
 
         goalForm.reset();
         $("goalSaved").value = "0";
-
         renderDashboard();
     });
 }
 
-function updateGoal(id) {
-    const goal = goals.find(item => item.id === id);
+function recordGoalTransaction(id, type) {
+    const goal = goals.find(item => String(item.id) === String(id));
     if (!goal) return;
 
-    const answer = prompt(
-        "Enter your new total savings for " + goal.name + ":",
-        String(goal.saved)
-    );
-
+    const label = type === "deposit" ? "Add savings" : "Withdraw savings";
+    const answer = prompt(label + " for " + goal.name + ". Enter amount (₱):");
     if (answer === null) return;
 
     const amount = Number(answer);
-
-    if (!Number.isFinite(amount) || amount < 0 || amount > goal.target) {
-        alert("Enter an amount between ₱0 and " + money(goal.target) + ".");
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid amount greater than ₱0.");
         return;
     }
 
-    goal.saved = amount;
-    saveStorage("kryntTrackGoals", goals);
+    if (type === "deposit" && goal.saved + amount > goal.target) {
+        alert("That amount exceeds your remaining goal target of " + money(goal.target - goal.saved) + ".");
+        return;
+    }
+
+    if (type === "withdraw" && amount > goal.saved) {
+        alert("You cannot withdraw more than the amount saved in this goal.");
+        return;
+    }
+
+    const description = prompt("Add a note for this transaction (optional):", "") || "";
+
+    if (!Array.isArray(goal.history)) goal.history = [];
+
+    goal.history.unshift({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        type,
+        amount,
+        description: description.trim(),
+        date: new Date().toISOString()
+    });
+
+    goal.saved += type === "deposit" ? amount : -amount;
+    persistGoals();
     renderDashboard();
 }
 
 function deleteGoal(id) {
-    if (!confirm("Delete this savings goal?")) return;
+    if (!confirm("Delete this savings goal and its transaction history?")) return;
 
-    goals = goals.filter(item => item.id !== id);
-    saveStorage("kryntTrackGoals", goals);
+    goals = goals.filter(item => String(item.id) !== String(id));
+    persistGoals();
     renderDashboard();
 }
 
@@ -327,14 +380,16 @@ function renderGoals() {
     function createGoalItem(goal, allowActions = true) {
         const percentage = Math.min(
             100,
-            Math.round((goal.saved / goal.target) * 100)
+            Math.round((Number(goal.saved || 0) / Number(goal.target || 1)) * 100)
         );
 
         const item = document.createElement("div");
         item.className = "record-item";
+        item.style.alignItems = "flex-start";
 
         const content = document.createElement("div");
         content.className = "record-main";
+        content.style.width = "100%";
 
         const title = document.createElement("strong");
         title.textContent = goal.name;
@@ -354,26 +409,83 @@ function renderGoals() {
         percent.textContent = percentage + "% completed";
 
         content.append(title, detail, progress, percent);
-        item.appendChild(content);
 
         if (allowActions) {
-            const actions = document.createElement("div");
-            actions.className = "record-actions";
+            const controls = document.createElement("div");
+            controls.className = "record-actions";
+            controls.style.flexWrap = "wrap";
 
-            const update = document.createElement("button");
-            update.className = "delete-button";
-            update.textContent = "Update";
-            update.addEventListener("click", () => updateGoal(goal.id));
+            const add = document.createElement("button");
+            add.className = "primary-button";
+            add.type = "button";
+            add.textContent = "Add Savings";
+            add.addEventListener("click", () => recordGoalTransaction(goal.id, "deposit"));
+
+            const withdraw = document.createElement("button");
+            withdraw.className = "delete-button";
+            withdraw.type = "button";
+            withdraw.textContent = "Withdraw";
+            withdraw.disabled = Number(goal.saved || 0) <= 0;
+            withdraw.addEventListener("click", () => recordGoalTransaction(goal.id, "withdraw"));
 
             const remove = document.createElement("button");
             remove.className = "delete-button";
-            remove.textContent = "Delete";
+            remove.type = "button";
+            remove.textContent = "Delete Goal";
             remove.addEventListener("click", () => deleteGoal(goal.id));
 
-            actions.append(update, remove);
-            item.appendChild(actions);
+            controls.append(add, withdraw, remove);
+            content.appendChild(controls);
+
+            const historyHeading = document.createElement("strong");
+            historyHeading.textContent = "Savings Transaction History";
+            historyHeading.style.display = "block";
+            historyHeading.style.marginTop = "18px";
+            content.appendChild(historyHeading);
+
+            const history = document.createElement("div");
+            history.className = "record-list";
+            history.style.marginTop = "8px";
+
+            const entries = Array.isArray(goal.history) ? goal.history : [];
+            if (!entries.length) {
+                const empty = document.createElement("small");
+                empty.textContent = "No savings transactions yet. Add savings to start the history.";
+                history.appendChild(empty);
+            } else {
+                entries.forEach(entry => {
+                    const row = document.createElement("div");
+                    row.className = "record-item";
+
+                    const main = document.createElement("div");
+                    main.className = "record-main";
+
+                    const entryTitle = document.createElement("strong");
+                    entryTitle.textContent =
+                        entry.type === "deposit" ? "Savings Added" :
+                        entry.type === "withdraw" ? "Withdrawal" : "Initial Savings";
+
+                    const entryDate = document.createElement("small");
+                    entryDate.textContent = new Date(entry.date).toLocaleString("en-PH") +
+                        (entry.description ? " • " + entry.description : "");
+
+                    main.append(entryTitle, entryDate);
+
+                    const entryAmount = document.createElement("span");
+                    entryAmount.className = "record-amount " +
+                        (entry.type === "withdraw" ? "expense-amount" : "income-amount");
+                    entryAmount.textContent =
+                        (entry.type === "withdraw" ? "-" : "+") + money(entry.amount);
+
+                    row.append(main, entryAmount);
+                    history.appendChild(row);
+                });
+            }
+
+            content.appendChild(history);
         }
 
+        item.appendChild(content);
         return item;
     }
 
