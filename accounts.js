@@ -1072,7 +1072,7 @@
           if (editable) {
             [['Edit', editTx], ['Delete', deleteTx]].forEach(([text, action]) => {
               const button = make('button', 'delete-button', text);
-              button.onclick = () => action(item.id);
+              button.onclick = () => runProtectedTransactionAction(action, item.id);
               actions.append(button);
             });
           }
@@ -1082,10 +1082,217 @@
         });
       }
 
-      renderList('transactionHistory', newestFirst(periodTransactions), false);
+      renderList('transactionHistory', newestFirst(periodTransactions), forceEditDeleteEnabled());
       renderList('recentTransactions', newestFirst(transactions).slice(0, 5), false);
       window.renderGoals?.();
     };
+  }
+
+
+  // Force Edit or Delete: each protected action requires a fresh password check.
+  const VOID_HASH_KEY = 'kryntTrackVoidPasswordHash';
+  const VOID_SALT_KEY = 'kryntTrackVoidPasswordSalt';
+  const VOID_ENABLED_KEY = 'kryntTrackForceEditDeleteEnabled';
+  const forceEditDeleteEnabled = () =>
+    localStorage.getItem(VOID_ENABLED_KEY) === 'true' &&
+    !!localStorage.getItem(VOID_HASH_KEY) &&
+    !!localStorage.getItem(VOID_SALT_KEY);
+
+  function bytesToBase64(bytes) {
+    let binary = '';
+    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+    return btoa(binary);
+  }
+
+  function base64ToBytes(value) {
+    return Uint8Array.from(atob(value), char => char.charCodeAt(0));
+  }
+
+  async function deriveVoidHash(password, salt) {
+    if (!window.crypto?.subtle) {
+      throw new Error('Secure password protection is not supported by this browser.');
+    }
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']
+    );
+    const bits = await crypto.subtle.deriveBits({
+      name: 'PBKDF2',
+      salt,
+      iterations: 250000,
+      hash: 'SHA-256'
+    }, key, 256);
+    return new Uint8Array(bits);
+  }
+
+  async function verifyVoidPassword(password) {
+    const savedHash = localStorage.getItem(VOID_HASH_KEY);
+    const savedSalt = localStorage.getItem(VOID_SALT_KEY);
+    if (!savedHash || !savedSalt) return false;
+    const candidate = await deriveVoidHash(password, base64ToBytes(savedSalt));
+    const expected = base64ToBytes(savedHash);
+    if (candidate.length !== expected.length) return false;
+    let difference = 0;
+    for (let i = 0; i < candidate.length; i++) difference |= candidate[i] ^ expected[i];
+    return difference === 0;
+  }
+
+  function showVoidPasswordPrompt(actionLabel, onVerified) {
+    const box = document.createElement('div');
+    box.className = 'kt-modal open';
+    box.innerHTML = `
+      <div class="kt-modal-box">
+        <h3>Confirm ${safe(actionLabel)}</h3>
+        <p>Enter your Force Edit or Delete password to continue. You will need to enter it again for your next action.</p>
+        <form>
+          <label for="ktVoidActionPassword">Security password</label>
+          <input id="ktVoidActionPassword" type="password" autocomplete="current-password" required>
+          <p class="kt-void-error" role="alert" style="min-height:18px;margin:8px 0 0;color:#fb7185"></p>
+          <div class="kt-modal-actions">
+            <button type="button" class="cancel">Cancel</button>
+            <button type="submit">Verify &amp; Continue</button>
+          </div>
+        </form>
+      </div>`;
+    document.body.appendChild(box);
+    const input = box.querySelector('#ktVoidActionPassword');
+    const error = box.querySelector('.kt-void-error');
+    box.querySelector('.cancel').onclick = () => box.remove();
+    box.querySelector('form').onsubmit = async event => {
+      event.preventDefault();
+      const submit = box.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      submit.textContent = 'Verifying…';
+      error.textContent = '';
+      try {
+        const valid = await verifyVoidPassword(input.value);
+        if (!valid) {
+          error.textContent = 'Incorrect password. The action was blocked.';
+          input.value = '';
+          input.focus();
+          submit.disabled = false;
+          submit.textContent = 'Verify & Continue';
+          return;
+        }
+        box.remove();
+        onVerified();
+      } catch (errorValue) {
+        error.textContent = errorValue.message || 'Unable to verify password.';
+        submit.disabled = false;
+        submit.textContent = 'Verify & Continue';
+      }
+    };
+    setTimeout(() => input.focus(), 0);
+  }
+
+  function runProtectedTransactionAction(action, id) {
+    if (!forceEditDeleteEnabled()) {
+      alert('Force Edit or Delete is not enabled. Open Settings to set up your security password.');
+      return;
+    }
+    showVoidPasswordPrompt(action === editTx ? 'Edit Transaction' : 'Delete Transaction', () => action(id));
+  }
+
+  function installForceEditDeleteSettings() {
+    const settings = document.getElementById('settings');
+    if (!settings || document.getElementById('ktForceEditDeleteSettings')) return;
+    const panel = document.createElement('div');
+    panel.id = 'ktForceEditDeleteSettings';
+    panel.className = 'panel settings-panel';
+    panel.innerHTML = `
+      <h3>Force Edit or Delete</h3>
+      <p class="settings-description">Protect transaction changes with a password. Edit and Delete buttons stay hidden until this feature is enabled. Your password is requested every time you edit or delete a transaction.</p>
+      <div class="settings-row" style="align-items:center;gap:14px;flex-wrap:wrap">
+        <span id="ktVoidProtectionStatus">Protection is not set up.</span>
+        <strong id="ktVoidProtectionBadge" style="color:#fb7185">Disabled</strong>
+      </div>
+      <form id="ktVoidPasswordSetup" style="margin-top:14px">
+        <label for="ktVoidNewPassword">Create security password</label>
+        <input id="ktVoidNewPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required>
+        <label for="ktVoidConfirmPassword">Confirm security password</label>
+        <input id="ktVoidConfirmPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="Enter the password again" required>
+        <button class="primary-button" type="submit" style="margin-top:12px">Save Password &amp; Enable</button>
+      </form>
+      <div id="ktVoidManageActions" style="display:none;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="primary-button" id="ktVoidChangePassword" type="button">Change Password</button>
+        <button class="danger-button" id="ktVoidDisable" type="button">Disable Protection</button>
+      </div>
+      <p id="ktVoidSettingsMessage" class="backup-status" role="status" aria-live="polite"></p>
+      <small class="settings-description">This is an extra safeguard for casual access, not server-level security. KryntTrack stores data in this browser, so someone with access to browser storage or the app code could bypass it.</small>`;
+    const backupPanel = settings.querySelector('#downloadBackupButton')?.closest('.settings-panel');
+    if (backupPanel) backupPanel.insertAdjacentElement('afterend', panel);
+    else settings.appendChild(panel);
+
+    const form = panel.querySelector('#ktVoidPasswordSetup');
+    const passwordInput = panel.querySelector('#ktVoidNewPassword');
+    const confirmInput = panel.querySelector('#ktVoidConfirmPassword');
+    const message = panel.querySelector('#ktVoidSettingsMessage');
+    const status = panel.querySelector('#ktVoidProtectionStatus');
+    const badge = panel.querySelector('#ktVoidProtectionBadge');
+    const manage = panel.querySelector('#ktVoidManageActions');
+
+    const refresh = () => {
+      const enabled = forceEditDeleteEnabled();
+      status.textContent = enabled
+        ? 'Password protection is active. Every transaction edit or delete requires verification.'
+        : 'Set a password to unlock transaction editing and deletion.';
+      badge.textContent = enabled ? 'Enabled' : 'Disabled';
+      badge.style.color = enabled ? '#22c55e' : '#fb7185';
+      form.style.display = enabled ? 'none' : 'grid';
+      manage.style.display = enabled ? 'flex' : 'none';
+      if (typeof window.renderDashboard === 'function') window.renderDashboard();
+    };
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const password = passwordInput.value;
+      if (password.length < 6) {
+        message.textContent = 'Use at least 6 characters.';
+        return;
+      }
+      if (password !== confirmInput.value) {
+        message.textContent = 'The passwords do not match.';
+        return;
+      }
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      submit.textContent = 'Saving…';
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const hash = await deriveVoidHash(password, salt);
+        localStorage.setItem(VOID_SALT_KEY, bytesToBase64(salt));
+        localStorage.setItem(VOID_HASH_KEY, bytesToBase64(hash));
+        localStorage.setItem(VOID_ENABLED_KEY, 'true');
+        passwordInput.value = '';
+        confirmInput.value = '';
+        message.textContent = 'Password saved. Force Edit or Delete is now enabled.';
+        refresh();
+      } catch (errorValue) {
+        message.textContent = errorValue.message || 'Could not save the password.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Save Password & Enable';
+      }
+    };
+
+    panel.querySelector('#ktVoidChangePassword').onclick = () => {
+      showVoidPasswordPrompt('Change Password', () => {
+        form.style.display = 'grid';
+        manage.style.display = 'none';
+        passwordInput.value = '';
+        confirmInput.value = '';
+        message.textContent = 'Enter and confirm your new password.';
+        passwordInput.focus();
+      });
+    };
+    panel.querySelector('#ktVoidDisable').onclick = () => {
+      showVoidPasswordPrompt('Disable Protection', () => {
+        localStorage.setItem(VOID_ENABLED_KEY, 'false');
+        message.textContent = 'Protection disabled. Transaction records are read-only again.';
+        refresh();
+      });
+    };
+    refresh();
   }
 
   // Undo oldTx, apply newTx (or nothing when deleting), block negative balances
@@ -1316,6 +1523,7 @@
     document.head.appendChild(blue);
 
     createAccountPanel();
+    installForceEditDeleteSettings();
     createBankPanel();
     modal();
     addTransactionAccountField();
