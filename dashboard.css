@@ -2050,3 +2050,24 @@ body[data-theme="pink"] .backup-upload-button {
 @media (max-height:700px) {
   .krynt-bot-visual { height:105px !important; }
 }
+
+
+/* Super Krynt sidebar: mascot only, with no card, panel, or speech text */
+#kryntBotCard.krynt-bot-card {
+  display:flex !important; justify-content:center !important; align-items:center !important;
+  width:100% !important; min-height:0 !important; height:auto !important;
+  margin:0 0 14px !important; padding:0 !important;
+  border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important;
+  cursor:default !important; transform:none !important;
+}
+#kryntBotCard .krynt-bot-visual {
+  width:100% !important; height:116px !important; flex:0 0 auto !important;
+  padding:0 !important; border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important;
+}
+#kryntBotCard .krynt-bot-svg {
+  width:104px !important; height:116px !important; max-width:100% !important;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.18));
+}
+#kryntBotCard:hover,#kryntBotCard:focus-visible { box-shadow:none !important; outline:none !important; }
