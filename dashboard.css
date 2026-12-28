@@ -2113,3 +2113,16 @@ body[data-theme="pink"] .super-krynt-avatar .hero-waist{fill:#a92f68;stroke:#ffd
 body[data-theme="pink"] .super-krynt-avatar .hero-skirt{fill:#d84f91;stroke:#ffe0ec}
 body[data-theme="pink"] .super-krynt-avatar .hero-boot{fill:#b93773;stroke:#ffe0ec}
 body[data-theme="pink"] .super-krynt-avatar .hero-cheek{stroke:#e96d9c}
+
+
+/* Mascot theme mapping: male robot is the default; feminine robot appears only in Pink theme. */
+.super-krynt-avatar .super-krynt-male-svg{display:block}
+.super-krynt-avatar .krynt-bot-svg:not(.super-krynt-male-svg){display:none}
+body[data-theme="pink"] .super-krynt-avatar .super-krynt-male-svg{display:none}
+body[data-theme="pink"] .super-krynt-avatar .krynt-bot-svg:not(.super-krynt-male-svg){display:block}
+.super-krynt-avatar .super-krynt-male-svg .hero-head{fill:url(#maleArmor);stroke:#e9d5ff;stroke-width:2}
+.super-krynt-avatar .super-krynt-male-svg .hero-torso{fill:url(#maleArmor);stroke:#e9d5ff;stroke-width:2}
+.super-krynt-avatar .super-krynt-male-svg .hero-arm,
+.super-krynt-avatar .super-krynt-male-svg .hero-leg{stroke:#9b7ad8}
+.super-krynt-avatar .super-krynt-male-svg .hero-cape{fill:#7e22ce;stroke:#c4b5fd}
+body[data-theme="pink"] .super-krynt-avatar .krynt-bot-svg:not(.super-krynt-male-svg){display:block}
