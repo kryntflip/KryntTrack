@@ -23,9 +23,9 @@
       logo: '',
       color: '#166534'
     },
-    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/ckdU95ZSFk569Al2dICUj024-NR6RFdqNs0PDL7f-lHOjqRKijEMAemdHUAOwMT7VL2ptWz2wEOvxeKqHdye=w240-h480', color: '#ee4d2d' },
+    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/MlQZQlr1omKvtbYDvXwFxsGoG806YvcaBC79Yz6rmvjebwPZraG-KJI_U2xvJ48AGyVCCVq7yk8lJ0MPQql6Iw=w240-h480', color: '#ee4d2d' },
     lazada: { name: 'Lazada', logo: 'https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA=w240-h480', color: '#0f146d' },
-    tiktok: { name: 'TikTok', logo: 'https://play-lh.googleusercontent.com/U07AzIaLq2iMqMCMtnM5iiSrzy7__SmOkD5qeH1vWy745-0rCv6LbSRuyjlDN-4s8EDW1UkHJPrrpd5jYNNkgA=w240-h480', color: '#111111' },
+    tiktok: { name: 'TikTok', logo: 'https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg=w240-h480', color: '#111111' },
     gcash: {
       name: 'GCash',
       logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc=w240-h480',
