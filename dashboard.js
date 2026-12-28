@@ -873,6 +873,143 @@ function renderDashboard() {
 
 
 /* =====================================
+   PERSONAL MODE BACKUP & RESTORE
+===================================== */
+(function initializeBackupRestore() {
+    const accountKey = "kryntTrackAccounts_" + username;
+    const keys = {
+        accounts: accountKey,
+        transactions: "kryntTrackTransactions",
+        goals: "kryntTrackGoals",
+        debts: "kryntTrackDebts",
+        theme: "kryntTrackTheme"
+    };
+
+    const status = $("backupStatus");
+    const downloadButton = $("downloadBackupButton");
+    const restoreInput = $("restoreBackupInput");
+
+    function readValue(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw === null ? fallback : JSON.parse(raw);
+        } catch {
+            return fallback;
+        }
+    }
+
+    function setStatus(message, isError = false) {
+        if (!status) return;
+        status.textContent = message;
+        status.style.color = isError ? "#ef4444" : "";
+    }
+
+    if (downloadButton) {
+        downloadButton.addEventListener("click", () => {
+            try {
+                const backup = {
+                    app: "KryntTrack",
+                    format: "krynttrack-personal-backup",
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    username,
+                    data: {
+                        accounts: readValue(keys.accounts, []),
+                        transactions: readValue(keys.transactions, []),
+                        goals: readValue(keys.goals, []),
+                        debts: readValue(keys.debts, []),
+                        theme: readValue(keys.theme, "default")
+                    }
+                };
+
+                const blob = new Blob([JSON.stringify(backup, null, 2)], {
+                    type: "application/json"
+                });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                const date = new Date().toISOString().slice(0, 10);
+                link.href = url;
+                link.download = "KryntTrack-Backup-" + date + ".json";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+                setStatus("Backup downloaded successfully.");
+            } catch (error) {
+                console.error("KryntTrack backup failed:", error);
+                setStatus("Unable to create the backup. Please try again.", true);
+            }
+        });
+    }
+
+    if (restoreInput) {
+        restoreInput.addEventListener("change", () => {
+            const file = restoreInput.files && restoreInput.files[0];
+            if (!file) return;
+
+            if (file.size > 25 * 1024 * 1024) {
+                setStatus("This backup is too large. The maximum file size is 25 MB.", true);
+                restoreInput.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const backup = JSON.parse(String(reader.result || ""));
+                    const data = backup && backup.data;
+                    const valid = backup &&
+                        backup.app === "KryntTrack" &&
+                        backup.format === "krynttrack-personal-backup" &&
+                        backup.version === 1 &&
+                        data &&
+                        Array.isArray(data.accounts) &&
+                        Array.isArray(data.transactions) &&
+                        Array.isArray(data.goals) &&
+                        Array.isArray(data.debts) &&
+                        (data.theme === "default" || data.theme === "pink");
+
+                    if (!valid) {
+                        throw new Error("The selected file is not a valid KryntTrack backup.");
+                    }
+
+                    const source = backup.username ? " from " + backup.username : "";
+                    const confirmed = window.confirm(
+                        "Restore this KryntTrack backup" + source + "?\n\n" +
+                        "This will replace the current Personal Mode accounts, transactions, " +
+                        "savings goals, debts, and theme on this device. Business Mode data " +
+                        "will not be changed. Make a backup of your current data first if needed."
+                    );
+                    if (!confirmed) {
+                        setStatus("Restore cancelled.");
+                        return;
+                    }
+
+                    localStorage.setItem(keys.accounts, JSON.stringify(data.accounts));
+                    localStorage.setItem(keys.transactions, JSON.stringify(data.transactions));
+                    localStorage.setItem(keys.goals, JSON.stringify(data.goals));
+                    localStorage.setItem(keys.debts, JSON.stringify(data.debts));
+                    localStorage.setItem(keys.theme, data.theme);
+
+                    setStatus("Backup restored. Refreshing your dashboard...");
+                    window.setTimeout(() => window.location.reload(), 700);
+                } catch (error) {
+                    console.error("KryntTrack restore failed:", error);
+                    setStatus(error.message || "Could not restore this backup file.", true);
+                } finally {
+                    restoreInput.value = "";
+                }
+            };
+            reader.onerror = () => {
+                setStatus("Could not read the selected file.", true);
+                restoreInput.value = "";
+            };
+            reader.readAsText(file);
+        });
+    }
+})();
+
+/* =====================================
    DASHBOARD THEME
 ===================================== */
 function initializeDashboardTheme() {
