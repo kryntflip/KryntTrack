@@ -1107,3 +1107,77 @@ initializeDashboardTheme();
 
 renderDashboard();
 showPage("overview");
+
+
+/* =====================================
+   PROFILE NAME & REQUIRED WALKTHROUGH
+===================================== */
+(function initializeFirstVisitExperience() {
+    const nameKey = "kryntTrackProfileName";
+    const nameOverlay = $("ktNameSetup");
+    const nameForm = $("ktNameForm");
+    const nameInput = $("ktNameInput");
+    const tutorial = $("ktTutorial");
+    const tutorialTitle = $("ktTutorialTitle");
+    const tutorialText = $("ktTutorialText");
+    const tutorialStep = $("ktTutorialStep");
+    const tutorialProgress = $("ktTutorialProgress");
+    const nextButton = $("ktTutorialNext");
+    const greeting = $("welcomeName");
+    const steps = [
+        { title: "Welcome to your Overview", text: "Your Overview gives you a quick summary of your money, income, expenses, savings goals, and debts." },
+        { title: "Manage your wallets", text: "Open Digital Banks to view and manage your cash and e-wallet accounts. Add income or expenses and review each account's activity." },
+        { title: "Track goals and debts", text: "Use Savings Goals to plan what you want to save for, and Debt Tracker to record what you owe or what others owe you." },
+        { title: "Your data and settings", text: "Your records are saved in this browser on this device. Open Settings to customize your theme, profile picture, and create backups for transferring your data." }
+    ];
+    let currentStep = 0;
+
+    function showGreeting(name) {
+        if (greeting) greeting.textContent = "Welcome, " + name + "!";
+    }
+    function startTutorial() {
+        if (!tutorial) return;
+        currentStep = 0;
+        renderStep();
+        tutorial.hidden = false;
+        if (nextButton) nextButton.focus();
+    }
+    function renderStep() {
+        const step = steps[currentStep];
+        tutorialTitle.textContent = step.title;
+        tutorialText.textContent = step.text;
+        tutorialStep.textContent = "GETTING STARTED · " + (currentStep + 1) + " OF " + steps.length;
+        tutorialProgress.style.width = ((currentStep + 1) / steps.length * 100) + "%";
+        nextButton.textContent = currentStep === steps.length - 1 ? "Finish tutorial" : "Next";
+    }
+
+    let savedName = "";
+    try { savedName = (localStorage.getItem(nameKey) || "").trim(); } catch (error) {}
+    if (savedName) {
+        showGreeting(savedName);
+        startTutorial();
+    } else if (nameOverlay && nameForm && nameInput) {
+        nameOverlay.hidden = false;
+        nameInput.focus();
+        nameForm.addEventListener("submit", event => {
+            event.preventDefault();
+            const name = nameInput.value.trim().replace(/\\s+/g, " ");
+            if (!name) { nameInput.focus(); return; }
+            try { localStorage.setItem(nameKey, name); } catch (error) {
+                alert("Unable to save your username in this browser. Please check your browser storage settings.");
+                return;
+            }
+            showGreeting(name);
+            nameOverlay.hidden = true;
+            startTutorial();
+        });
+    }
+    if (nextButton) nextButton.addEventListener("click", () => {
+        if (currentStep < steps.length - 1) {
+            currentStep++;
+            renderStep();
+        } else {
+            tutorial.hidden = true;
+        }
+    });
+})();
