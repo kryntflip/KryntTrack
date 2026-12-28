@@ -23,9 +23,9 @@
       logo: 'cash.svg',
       color: '#166534'
     },
-    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/MlQZQlr1omKvtbYDvXwFxsGoG806YvcaBC79Yz6rmvjebwPZraG-KJI_U2xvJ48AGyVCCVq7yk8lJ0MPQql6Iw=w240-h480', color: '#ee4d2d' },
-    lazada: { name: 'Lazada Wallet', logo: 'https://play-lh.googleusercontent.com/DameMq8Kqks2xolF0LTSbIRcpD-gsmSUFnK2mFX1Gmasv7S-AF8j4ReLURNWxy15kvi1=w240-h480', color: '#0f146d' },
-    tiktok: { name: 'TikTok Wallet', logo: 'https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg=w240-h480', color: '#111111' },
+    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/ckdU95ZSFk569Al2dICUj024-NR6RFdqNs0PDL7f-lHOjqRKijEMAemdHUAOwMT7VL2ptWz2wEOvxeKqHdye=w240-h480', color: '#ee4d2d' },
+    lazada: { name: 'Lazada Wallet', logo: 'https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA=w240-h480', color: '#0f146d' },
+    tiktok: { name: 'TikTok Wallet', logo: 'https://play-lh.googleusercontent.com/U07AzIaLq2iMqMCMtnM5iiSrzy7__SmOkD5qeH1vWy745-0rCv6LbSRuyjlDN-4s8EDW1UkHJPrrpd5jYNNkgA=w240-h480', color: '#111111' },
     gcash: {
       name: 'GCash',
       logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc=w240-h480',
@@ -58,20 +58,6 @@
     }
   };
 
-
-  // On-image failure, use the local artwork rather than a letter placeholder.
-  const localLogoFallbacks = {
-    cash: 'cash.svg',
-    shopeepay: 'shopeepay.svg',
-    lazada: 'lazada.svg',
-    tiktok: 'tiktok.svg',
-    gcash: 'gcash.svg',
-    gotyme: 'gotyme.svg',
-    maya: 'maya.svg',
-    palawan: 'palawanpay.svg',
-    paypal: 'paypal.svg',
-    maribank: 'maribank.svg'
-  };
 
   const read = (key, fallback = []) => {
     try {
@@ -116,26 +102,17 @@
       ? 'kt-account-logo'
       : 'kt-picker-logo';
 
-    if (service?.logo) {
-      const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
-      const logoSrc = isRemoteLogo ? service.logo : new URL(service.logo, logoAssetBase).href;
-      const fallbackFile = localLogoFallbacks[item.type];
-      const fallbackSrc = fallbackFile
-        ? new URL(fallbackFile, logoAssetBase).href
-        : '';
+    if (!service?.logo) return '';
 
-      return `<img class="${logoClass}"
-        src="${logoSrc}"
-        data-fallback-src="${fallbackSrc}"
-        alt="${safe(service.name)}"
-        loading="eager"
-        decoding="async"
-        referrerpolicy="no-referrer"
-        onerror="if(this.dataset.fallbackSrc && this.dataset.fallbackUsed !== '1'){this.dataset.fallbackUsed='1';this.src=this.dataset.fallbackSrc;}else{this.onerror=null;this.style.visibility='hidden';}">`;
-    }
+    const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
+    const logoSrc = isRemoteLogo ? service.logo : new URL(service.logo, logoAssetBase).href;
 
-    return `<span class="kt-picker-fallback"
-      style="background:${service?.color || '#a855f7'}">◉</span>`;
+    return `<img class="${logoClass}"
+      src="${logoSrc}"
+      alt="${safe(service.name)}"
+      loading="eager"
+      decoding="async"
+      onerror="this.onerror=null;this.style.display='none';">`;
   }
 
   function styles() {
