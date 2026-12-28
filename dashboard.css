@@ -2126,3 +2126,14 @@ body[data-theme="pink"] .super-krynt-avatar .krynt-bot-svg:not(.super-krynt-male
 .super-krynt-avatar .super-krynt-male-svg .hero-leg{stroke:#9b7ad8}
 .super-krynt-avatar .super-krynt-male-svg .hero-cape{fill:#7e22ce;stroke:#c4b5fd}
 body[data-theme="pink"] .super-krynt-avatar .krynt-bot-svg:not(.super-krynt-male-svg){display:block}
+
+
+/* Account profile picture customization */
+.profile-picture-controls{display:flex;align-items:center;gap:18px;margin-top:14px;flex-wrap:wrap}
+.profile-picture-preview{width:88px;height:88px;flex:0 0 88px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#7e22ce,#c084fc);color:#fff;font-size:30px;font-weight:800;border:3px solid rgba(192,132,252,.35)}
+.profile-picture-preview img{width:100%;height:100%;object-fit:cover}
+.profile-picture-actions{display:flex;align-items:flex-start;flex-direction:column;gap:9px}
+.profile-upload-button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
+.profile-picture-actions .text-button{padding:0}
+.profile-picture-panel .backup-status{margin-top:10px}
+body[data-theme="pink"] .profile-picture-preview{background:linear-gradient(135deg,#b52d6b,#f9a8d4);border-color:#e8bfd1}
