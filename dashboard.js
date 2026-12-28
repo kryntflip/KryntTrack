@@ -35,12 +35,6 @@ let goals = readStorage("kryntTrackGoals");
    ACCOUNT DISPLAY
 ===================================== */
 
-if ($("displayUsername")) $("displayUsername").textContent = username;
-if ($("settingsUsername")) $("settingsUsername").textContent = username;
-if ($("user-avatar")) $("user-avatar").textContent = username.charAt(0).toUpperCase();
-
-const avatar = document.querySelector(".user-avatar");
-if (avatar) avatar.textContent = username.charAt(0).toUpperCase();
 
 if ($("currentDate")) {
     $("currentDate").textContent = new Date().toLocaleDateString("en-PH", {
