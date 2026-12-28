@@ -127,7 +127,6 @@ document.addEventListener("click", event => {
     const tutorialToggle = $("ktTutorialEnabled");
     const greeting = $("welcomeName");
     let spotlight = null;
-    let finger = null;
     let highlighted = null;
     const steps = [
         { page: "overview", target: "#overview .stats-grid", title: "Your Overview", text: "This is your financial snapshot. Check your total balance, income, expenses, savings goals, and debt summaries here." },
@@ -151,9 +150,7 @@ document.addEventListener("click", event => {
         if (highlighted) highlighted.classList.remove("kt-tour-target");
         highlighted = null;
         if (spotlight) spotlight.remove();
-        if (finger) finger.remove();
         spotlight = null;
-        finger = null;
     }
     function closeTutorial() {
         clearHighlight();
@@ -162,15 +159,13 @@ document.addEventListener("click", event => {
         document.body.classList.remove("kt-tour-active");
     }
     function positionHighlight() {
-        if (!highlighted || !spotlight || !finger) return;
+        if (!highlighted || !spotlight) return;
         const rect = highlighted.getBoundingClientRect();
         const pad = 7;
         spotlight.style.top = Math.max(8, rect.top - pad) + "px";
         spotlight.style.left = Math.max(8, rect.left - pad) + "px";
         spotlight.style.width = Math.min(window.innerWidth - 16, rect.width + pad * 2) + "px";
         spotlight.style.height = Math.min(window.innerHeight - 16, rect.height + pad * 2) + "px";
-        finger.style.top = Math.max(8, rect.top - 32) + "px";
-        finger.style.left = Math.min(window.innerWidth - 48, Math.max(8, rect.left + rect.width / 2 - 12)) + "px";
     }
     function highlightCurrentStep() {
         clearHighlight();
@@ -184,13 +179,10 @@ document.addEventListener("click", event => {
         spotlight = document.createElement("div");
         spotlight.className = "kt-tour-spotlight";
         spotlight.setAttribute("aria-hidden", "true");
-        finger = document.createElement("div");
-        finger.className = "kt-tour-finger";
-        finger.textContent = "👆";
-        finger.setAttribute("aria-hidden", "true");
-        document.body.append(spotlight, finger);
+        document.body.append(spotlight);
         positionHighlight();
-        window.setTimeout(positionHighlight, 120);
+        window.setTimeout(positionHighlight, 180);
+        window.setTimeout(positionHighlight, 420);
     }
     function startTutorial() {
         if (!tutorial || !tutorialIsEnabled()) return;
