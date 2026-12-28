@@ -2004,3 +2004,7 @@ body[data-theme="pink"] .backup-upload-button {
 @media (max-width: 480px) {
     .backup-actions > * { width: 100%; }
 }
+
+
+/* No account/admin identity is shown in the no-login workspace header. */
+.topbar-user,.topbar .user-avatar,.topbar .user-info,.topbar .account-info,.topbar .user-details{display:none!important;visibility:hidden!important}
