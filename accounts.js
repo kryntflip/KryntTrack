@@ -418,7 +418,25 @@
           return alert('This account type is already added.');
         }
 
-        accounts.push({ id: Date.now(), type, nickname, balance });
+        const newAccount = { id: Date.now(), type, nickname, balance };
+        accounts.push(newAccount);
+
+        // Record the starting balance as an opening deposit so it appears
+        // in both this wallet's history and the overall transaction history.
+        if (balance > 0) {
+          const history = txRead();
+          history.unshift({
+            id: Date.now() + 1,
+            type: 'income',
+            description: 'Initial Deposit',
+            amount: round2(balance),
+            accountId: newAccount.id,
+            accountName: nickname || services[type].name,
+            date: new Date().toISOString(),
+            isInitialDeposit: true
+          });
+          txSave(history);
+        }
       }
 
       save();
