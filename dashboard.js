@@ -1036,7 +1036,7 @@ function initializeProfilePicture() {
     renderUsername(localStorage.getItem("kryntTrackProfileUsername") || "");
     if (usernameInput) usernameInput.value = localStorage.getItem("kryntTrackProfileUsername") || "";
     if (saveUsername) saveUsername.addEventListener("click", () => {
-        const value = usernameInput ? usernameInput.value.trim().replace(/\\s+/g, " ") : "";
+        const value = usernameInput ? usernameInput.value.trim() : "";
         if (!value) {
             if (usernameStatus) usernameStatus.textContent = "Enter a username before saving.";
             return;
