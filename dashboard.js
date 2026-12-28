@@ -814,17 +814,17 @@ function initializeDashboardTheme() {
             const bloom = document.createElement("div");
             bloom.id = "pinkBloomTransition";
             bloom.setAttribute("aria-hidden", "true");
-            const particleCount = 72;
+            const particleCount = 110;
             for (let index = 0; index < particleCount; index += 1) {
                 const particle = document.createElement("span");
-                const angle = (Math.PI * 2 * index / particleCount) + (Math.random() - 0.5) * 0.22;
-                const distance = 28 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.72;
-                const size = 3 + Math.random() * 7;
+                const angle = (Math.PI * 2 * index / particleCount) + (Math.random() - 0.5) * 0.34;
+                const distance = 36 + Math.random() * Math.hypot(window.innerWidth, window.innerHeight) * 0.88;
+                const size = 2 + Math.random() * 3.5;
                 particle.className = "krynt-pink-particle";
                 particle.style.setProperty("--particle-x", Math.cos(angle) * distance + "px");
                 particle.style.setProperty("--particle-y", Math.sin(angle) * distance + "px");
                 particle.style.setProperty("--particle-size", size + "px");
-                particle.style.setProperty("--particle-delay", (Math.random() * 0.12) + "s");
+                particle.style.setProperty("--particle-delay", (Math.random() * 0.08) + "s");
                 particle.style.setProperty("--particle-rotate", (Math.random() * 240 - 120) + "deg");
                 particle.style.setProperty("--particle-radius", Math.random() > 0.25 ? "50%" : "2px");
                 particle.style.setProperty("--particle-color", ["rgba(235,112,163,.76)", "rgba(255,190,214,.88)", "rgba(208,91,145,.66)"][index % 3]);
