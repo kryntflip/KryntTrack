@@ -1034,38 +1034,3 @@ initializeDashboardTheme();
 
 renderDashboard();
 showPage("overview");
-
-
-/* SUPER KRYNT: FIVE-SECOND CHEERS + PAGE-AWARE CHAT */
-(function initializeKryntBot() {
-    const messageElement = $("kryntBotMessage");
-    const botCard = $("kryntBotCard");
-    if (!messageElement || !botCard) return;
-    const cheers = [
-        "Small steps today build a stronger financial future.","Every peso you save is a win. Keep going!",
-        "A budget gives every peso a purpose.","Track it today, thank yourself tomorrow.",
-        "You are in control of your money, one choice at a time.","Saving a little consistently can grow into something big.",
-        "Before you spend, ask: does this support my goals?","Your future self will appreciate today's smart choices.",
-        "Progress matters more than perfection. Keep showing up!","Know where your money goes, and tell it where to grow.",
-        "A thoughtful plan can make payday last longer.","Celebrate every debt payment. You're moving forward!",
-        "Needs first, wants planned, goals protected.","A little emergency fund can bring a lot of peace.",
-        "Compare prices. Give your hard-earned money more value.","Review your transactions and stay one step ahead.",
-        "You don't need to save big. You need to start.","Make your money choices match what matters most.",
-        "One less impulse purchase can mean one step closer to a goal.","Keep your goals visible and your progress steady!"
-    ];
-    let queue = [], last = null;
-    function refill() {
-        queue = cheers.slice();
-        for (let i=queue.length-1;i>0;i--) { const k=Math.floor(Math.random()*(i+1)); [queue[i],queue[k]]=[queue[k],queue[i]]; }
-        if (queue.length>1 && queue[0]===last) [queue[0],queue[1]]=[queue[1],queue[0]];
-    }
-    function nextCheer() {
-        if (!queue.length) refill();
-        last = queue.shift(); messageElement.textContent = last;
-        botCard.classList.remove("is-talking"); void botCard.offsetWidth; botCard.classList.add("is-talking");
-        window.setTimeout(()=>botCard.classList.remove("is-talking"),900);
-    }
-    botCard.addEventListener("click",nextCheer);
-    botCard.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();nextCheer();}});
-    nextCheer(); window.setInterval(nextCheer,5000);
-})();
