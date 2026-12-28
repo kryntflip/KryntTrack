@@ -26,9 +26,9 @@
       ),
       color: '#166534'
     },
-    shopeepay: { name: 'ShopeePay', logo: badge('SP', '#ee4d2d'), color: '#ee4d2d' },
-    lazada: { name: 'Lazada Wallet', logo: badge('LZ', '#0f146d'), color: '#0f146d' },
-    tiktok: { name: 'TikTok Wallet', logo: badge('TT', '#111111'), color: '#111111' },
+    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/QqWQeYePb4rdV_aPUwj7VlOl4OsAiKJL3uE3_IKxSudihDGxQ85BORXeEsoNsElyEw', color: '#ee4d2d' },
+    lazada: { name: 'Lazada Wallet', logo: 'https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA', color: '#0f146d' },
+    tiktok: { name: 'TikTok Wallet', logo: 'https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg', color: '#111111' },
     gcash: {
       name: 'GCash',
       logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc',
@@ -36,7 +36,7 @@
     },
     gotyme: {
       name: 'GoTyme',
-      logo: 'https://play-lh.googleusercontent.com/GBPOVqoZ256NhQ8s1Ncc5ZzJuMP9ztdUusPznzS-pyvMatnq_IBm1UYUGMZdsPLPEpzp',
+      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphay4oCERH2S9fLNnLGrZbNQWxW7P9cf8m--NNii0aIKi3dg2i51VhpWrTJyI2qThez-wbx3lOpIPagy8vfADLoNolA7bF0',
       color: '#00d9d9'
     },
     maya: {
@@ -56,7 +56,7 @@
     },
     maribank: {
       name: 'MariBank',
-      logo: 'https://play-lh.googleusercontent.com/YS6-5LOAs0jGFFHS8vg1n9WyMQhb3riYO9cwM8gu_T_Ld_LKXDQmZxNw6d3-sSnPy_HK0u_cHF6PbiCbY5r3AA',
+      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphYFMjtagVOwv6J0T37pe66zBgWr9zbJaYgoPgWJfMP4Ycejf2A19T-vDpWCu5tb3mGFXkDYFeaOhsvkUPYQlpiXfhdJOVI',
       color: '#f28b22'
     }
   };
