@@ -494,15 +494,6 @@ function renderGoals() {
         details.className = "goal-expanded-details";
         details.hidden = true;
 
-        if (goal.photo) {
-            const photo = document.createElement("img");
-            photo.className = "goal-photo";
-            photo.src = goal.photo;
-            photo.alt = goal.name + " goal photo";
-            photo.loading = "lazy";
-            details.appendChild(photo);
-        }
-
         if (goal.targetDate) {
             const deadline = new Date(goal.targetDate + "T00:00:00");
             const dateLabel = deadline.toLocaleDateString("en-PH", {year:"numeric",month:"short",day:"numeric"});
