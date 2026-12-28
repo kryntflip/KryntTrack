@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="dashboard.css?v=wallet-only-transactions-20261228f">
+    <link rel="stylesheet" href="dashboard.css?v=goal-photo-business-theme-20261228">
     <style>
         .business-brand-tag { color:#c084fc; font-size:9.2px; letter-spacing:1.4px; font-weight:700; margin-top:4px; }
         .business-premium-note { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid rgba(168,85,247,.25); border-radius:8px; color:#d8b4fe; background:rgba(168,85,247,.09); font-size:11.5px; font-weight:700; }
@@ -84,6 +84,24 @@
         <footer class="app-footer"><span>© 2026 KryntTrack</span><span>Business Workspace</span></footer>
     </main>
 </div>
+<script>
+(function () {
+    const selected = localStorage.getItem("kryntTrackTheme") === "pink" ? "pink" : "default";
+    document.body.dataset.theme = selected;
+    const logo = document.querySelector(".sidebar-logo img");
+    if (logo && selected === "pink") {
+        logo.src = "assets/logos/krynttrack-pink.svg";
+        logo.alt = "KryntTrack pink logo";
+    }
+    window.addEventListener("storage", event => {
+        if (event.key === "kryntTrackTheme") {
+            const theme = event.newValue === "pink" ? "pink" : "default";
+            document.body.dataset.theme = theme;
+            if (logo) logo.src = theme === "pink" ? "assets/logos/krynttrack-pink.svg" : "assets/logos/krynttrack.svg";
+        }
+    });
+})();
+</script>
 <script src="business.js?v=separate-mode-data-reset-20261228"></script>
 </body>
 </html>
