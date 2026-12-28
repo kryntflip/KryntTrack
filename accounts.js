@@ -85,6 +85,20 @@
   }
 
   const txRead = () => read(txKey);
+  const transactionBelongsToAccount = (tx, item) => {
+    const id = String(item.id);
+    const name = String(label(item)).trim().toLowerCase();
+    return String(tx.accountId ?? '') === id ||
+      String(tx.fromAccountId ?? '') === id ||
+      String(tx.toAccountId ?? '') === id ||
+      (!tx.accountId && String(tx.accountName || '').trim().toLowerCase() === name) ||
+      (!tx.fromAccountId && String(tx.fromAccountName || '').trim().toLowerCase() === name) ||
+      (!tx.toAccountId && String(tx.toAccountName || '').trim().toLowerCase() === name);
+  };
+  const announceTransactionsChanged = () => {
+    window.dispatchEvent(new CustomEvent('krynttrack:transactions-updated'));
+    if (typeof window.renderDashboard === 'function') window.renderDashboard();
+  };
   const txSave = list => localStorage.setItem(txKey, JSON.stringify(list));
   const save = () => localStorage.setItem(accountKey, JSON.stringify(accounts));
 
@@ -440,11 +454,8 @@
     const item = account(id);
     if (!item) return;
 
-    const entries = txRead().filter(tx =>
-      String(tx.accountId) === String(id) ||
-      String(tx.fromAccountId) === String(id) ||
-      String(tx.toAccountId) === String(id)
-    ).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const entries = txRead().filter(tx => transactionBelongsToAccount(tx, item))
+      .sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
 
     const box = document.createElement('div');
     box.className = 'kt-modal open';
@@ -481,7 +492,7 @@
         const title = document.createElement('strong');
         title.textContent = description;
         const date = document.createElement('small');
-        date.textContent = formatTransactionDate(tx.date);
+        date.textContent = formatTransactionDate(tx.date || tx.createdAt);
         main.append(title, date);
         const value = document.createElement('span');
         value.className = 'record-amount ' + amountClass;
@@ -807,8 +818,7 @@
           if (item.type !== 'transfer') {
             const owner = account(item.accountId);
             main.append(make('small', 'kt-transaction-account',
-              'Account: ' + (owner ? label(owner) :
-                item.accountName || 'Previously recorded')));
+              'Account: ' + (owner ? label(owner) : item.accountName || 'Unassigned')));
           }
 
           const style = item.type === 'income' ? ['income-amount', '+']
@@ -833,7 +843,8 @@
         });
       }
 
-      renderList('transactionHistory', transactions, true);
+      renderList('transactionHistory', transactions.slice().sort((a, b) =>
+        new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)), true);
       renderList('recentTransactions', transactions.slice(0, 5), false);
       window.renderGoals?.();
     };
@@ -878,6 +889,7 @@
     if (!changeBalances(item, null)) return;
 
     txSave(list.filter(t => t !== item));
+    announceTransactionsChanged();
     renderAccounts();
   }
 
@@ -960,6 +972,7 @@
       if (!changeBalances(item, next)) return;
       txSave(list.map(t => t === item ? next : t));
       box.remove();
+      announceTransactionsChanged();
       renderAccounts();
     };
   }
