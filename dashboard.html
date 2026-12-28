@@ -327,8 +327,27 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="debtPerson">Person / Company</label>
-                                <input id="debtPerson" type="text" placeholder="Who is involved?" required>
+                                <label for="debtProvider">Lender / Platform</label>
+                                <select id="debtProvider" required>
+                                    <option value="">Choose a lender or platform</option>
+                                    <option value="BillEase">BillEase</option>
+                                    <option value="GCash">GCash</option>
+                                    <option value="GoTyme Bank">GoTyme Bank</option>
+                                    <option value="Home Credit">Home Credit</option>
+                                    <option value="MariBank">MariBank</option>
+                                    <option value="Maya">Maya</option>
+                                    <option value="Pag-IBIG Fund">Pag-IBIG Fund</option>
+                                    <option value="Salmon">Salmon</option>
+                                    <option value="Shopee">Shopee</option>
+                                    <option value="Skyro">Skyro</option>
+                                    <option value="Tala">Tala</option>
+                                    <option value="TikTok">TikTok</option>
+                                    <option value="Other">Other / Personal</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="debtOtherGroup" hidden>
+                                <label for="debtPerson">Person / Company Name</label>
+                                <input id="debtPerson" type="text" placeholder="Enter a name">
                             </div>
                             <div class="form-group">
                                 <label for="debtAmount">Total Amount (₱)</label>
@@ -400,7 +419,7 @@
         </main>
     </div>
 
-    <script src="dashboard.js?v=wallet-history-sync-fix-20261228"></script>
+    <script src="dashboard.js?v=debt-provider-list-20261228"></script>
     <script src="accounts.js?v=accounts-delete-only-20261228"></script>
 </body>
 </html>
