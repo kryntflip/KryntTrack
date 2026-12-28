@@ -604,6 +604,8 @@ function renderDebts() {
         .reduce((sum, item) => sum + debtRemaining(item), 0);
     if ($("debtOwedTotal")) $("debtOwedTotal").textContent = money(owedTotal);
     if ($("debtReceivableTotal")) $("debtReceivableTotal").textContent = money(receivableTotal);
+    if ($("overviewDebtOwed")) $("overviewDebtOwed").textContent = money(owedTotal);
+    if ($("overviewDebtReceivable")) $("overviewDebtReceivable").textContent = money(receivableTotal);
     if (!list) return;
     list.replaceChildren();
     if (!debts.length) {
@@ -708,6 +710,13 @@ function renderDashboard() {
     if ($("totalIncome")) $("totalIncome").textContent = money(income);
     if ($("totalExpenses")) $("totalExpenses").textContent = money(expenses);
     if ($("totalGoals")) $("totalGoals").textContent = goals.length;
+
+    const overviewOwed = debts.filter(item => item.direction === "owe")
+        .reduce((sum, item) => sum + debtRemaining(item), 0);
+    const overviewReceivable = debts.filter(item => item.direction === "owed")
+        .reduce((sum, item) => sum + debtRemaining(item), 0);
+    if ($("overviewDebtOwed")) $("overviewDebtOwed").textContent = money(overviewOwed);
+    if ($("overviewDebtReceivable")) $("overviewDebtReceivable").textContent = money(overviewReceivable);
 
     renderTransactions();
     renderGoals();
