@@ -1681,3 +1681,152 @@ body[data-theme="pink"] .krynt-chat-form input { background:#fff; color:#482638;
     0%,60%,100% { transform:translateY(0); opacity:.35; }
     30% { transform:translateY(-4px); opacity:1; }
 }
+
+
+/* MOBILE TYPOGRAPHY REFINEMENT — keep desktop sizing unchanged */
+@media (max-width: 600px) {
+    body {
+        font-size: 14px;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    .topbar h1 {
+        font-size: clamp(16px, 4.8vw, 19px);
+        line-height: 1.2;
+        letter-spacing: -0.35px;
+    }
+
+    .topbar-label {
+        font-size: 7.5px;
+        letter-spacing: 1px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .welcome-heading h2,
+    .section-heading h2 {
+        font-size: clamp(18px, 5.2vw, 21px);
+        line-height: 1.25;
+        letter-spacing: -0.45px;
+        overflow-wrap: anywhere;
+    }
+
+    .welcome-heading p,
+    .section-heading p,
+    .settings-description,
+    .placeholder-panel p {
+        font-size: 12.5px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    .panel h3,
+    .placeholder-panel h3 {
+        font-size: 14.5px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-heading {
+        font-size: 10.5px;
+        line-height: 1.35;
+    }
+
+    .stat-card h3 {
+        font-size: clamp(17px, 5vw, 21px);
+        line-height: 1.2;
+        letter-spacing: -0.45px;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-card p,
+    .panel-heading p,
+    .empty-state {
+        font-size: 11.5px;
+        line-height: 1.45;
+    }
+
+    .form-group label,
+    .form-group input,
+    .form-group select,
+    .primary-button,
+    .danger-button {
+        font-size: 12.5px;
+    }
+
+    .record-main strong,
+    .record-amount,
+    .settings-row,
+    .nav-item {
+        font-size: 12.5px;
+        line-height: 1.4;
+    }
+
+    .record-main small,
+    .settings-row span,
+    .settings-row strong,
+    .app-footer {
+        font-size: 10.5px;
+        line-height: 1.45;
+    }
+
+    .panel,
+    .stat-card,
+    .record-item,
+    .settings-row {
+        min-width: 0;
+    }
+
+    .panel *,
+    .stat-card *,
+    .record-item *,
+    .settings-row * {
+        max-width: 100%;
+    }
+
+    .app-footer {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 380px) {
+    .topbar {
+        padding-inline: 11px;
+        gap: 8px;
+    }
+
+    .topbar-left {
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .topbar-left > div {
+        min-width: 0;
+    }
+
+    .topbar-user {
+        flex: 0 0 auto;
+    }
+
+    .page-container {
+        padding-inline: 12px;
+    }
+
+    .welcome-heading h2,
+    .section-heading h2 {
+        font-size: 18px;
+    }
+
+    .stat-card {
+        padding: 13px 10px;
+    }
+
+    .stat-card h3 {
+        font-size: 17px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+}
