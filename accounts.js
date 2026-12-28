@@ -979,19 +979,7 @@
   }
 
 
-  function registerOfflineLogoCache() {
-    if (!('serviceWorker' in navigator) || !/^https?:$/.test(window.location.protocol)) {
-      return;
-    }
-
-    const workerUrl = new URL('sw.js', new URL('.', accountsScriptUrl)).href;
-    navigator.serviceWorker.register(workerUrl).catch(error => {
-      console.warn('KryntTrack offline logo cache could not be registered:', error);
-    });
-  }
-
   function init() {
-    registerOfflineLogoCache();
     styles();
 
     const blue = document.createElement('style');
