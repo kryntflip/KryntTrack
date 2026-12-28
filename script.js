@@ -6,12 +6,28 @@ const agreeTerms = document.getElementById("agreeTerms");
 const proceedButton = document.getElementById("proceedButton");
 const startLoader = document.getElementById("ktStartLoader");
 const transitionLoader = document.getElementById("ktTransitionLoader");
+const loaderPercent = document.getElementById("ktLoaderPercent");
+const loaderProgress = document.getElementById("ktLoaderProgress");
+const loaderStatus = document.getElementById("ktLoaderStatus");
 
 // Keep the original branded startup loading screen before showing Welcome.
 window.addEventListener("load", () => {
-  window.setTimeout(() => {
-    if (startLoader) startLoader.classList.add("is-hidden");
-  }, 1100);
+  const duration = 1100;
+  const startedAt = performance.now();
+  const updateLoading = (now) => {
+    const progress = Math.min(100, Math.floor(((now - startedAt) / duration) * 100));
+    if (loaderPercent) loaderPercent.textContent = `${progress}%`;
+    if (loaderProgress) loaderProgress.style.width = `${progress}%`;
+    if (progress < 100) {
+      requestAnimationFrame(updateLoading);
+    } else {
+      if (loaderStatus) loaderStatus.textContent = "Ready";
+      window.setTimeout(() => {
+        if (startLoader) startLoader.classList.add("is-hidden");
+      }, 120);
+    }
+  };
+  requestAnimationFrame(updateLoading);
 });
 
 if (showTermsButton && welcomeStep && termsStep) {
