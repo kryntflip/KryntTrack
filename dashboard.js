@@ -153,6 +153,10 @@ document.addEventListener("click", event => {
         spotlight = null;
     }
     function closeTutorial() {
+        if (window.visualViewport) {
+            window.visualViewport.removeEventListener("resize", positionHighlight);
+            window.visualViewport.removeEventListener("scroll", positionHighlight);
+        }
         clearHighlight();
         if (tutorial) { tutorial.hidden = true; tutorial.style.display = "none"; }
         if (sidebar) sidebar.classList.remove("open");
@@ -161,17 +165,22 @@ document.addEventListener("click", event => {
     function positionHighlight() {
         if (!highlighted || !spotlight) return;
         const rect = highlighted.getBoundingClientRect();
-        const pad = 7;
-        spotlight.style.top = Math.max(8, rect.top - pad) + "px";
-        spotlight.style.left = Math.max(8, rect.left - pad) + "px";
-        spotlight.style.width = Math.min(window.innerWidth - 16, rect.width + pad * 2) + "px";
-        spotlight.style.height = Math.min(window.innerHeight - 16, rect.height + pad * 2) + "px";
+        const pad = 8;
+        const left = Math.max(8, Math.min(window.innerWidth - 8, rect.left - pad));
+        const top = Math.max(8, Math.min(window.innerHeight - 8, rect.top - pad));
+        const right = Math.max(left + 1, Math.min(window.innerWidth - 8, rect.right + pad));
+        const bottom = Math.max(top + 1, Math.min(window.innerHeight - 8, rect.bottom + pad));
+        spotlight.style.left = left + "px";
+        spotlight.style.top = top + "px";
+        spotlight.style.width = (right - left) + "px";
+        spotlight.style.height = (bottom - top) + "px";
     }
     function highlightCurrentStep() {
         clearHighlight();
         const step = steps[currentStep];
         if (typeof showPage === "function") showPage(step.page);
-        if (step.sidebar && sidebar && window.innerWidth <= 900) sidebar.classList.add("open");
+        const touchLayout = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 900;
+        if (step.sidebar && sidebar && touchLayout) sidebar.classList.add("open");
         const target = document.querySelector(step.target);
         if (!target) return;
         highlighted = target;
@@ -181,8 +190,13 @@ document.addEventListener("click", event => {
         spotlight.setAttribute("aria-hidden", "true");
         document.body.append(spotlight);
         positionHighlight();
-        window.setTimeout(positionHighlight, 180);
-        window.setTimeout(positionHighlight, 420);
+        window.setTimeout(positionHighlight, 100);
+        window.setTimeout(positionHighlight, 280);
+        window.setTimeout(positionHighlight, 560);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", positionHighlight);
+            window.visualViewport.addEventListener("scroll", positionHighlight);
+        }
     }
     function startTutorial() {
         if (!tutorial || !tutorialIsEnabled()) return;
