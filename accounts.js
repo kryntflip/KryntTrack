@@ -922,6 +922,45 @@
       put('totalExpenses', money(sum(transactions.filter(t => t.type === 'expense'), 'amount')));
       put('totalGoals', read('kryntTrackGoals').length);
 
+      const monthSelect = document.getElementById('historyMonth');
+      const yearSelect = document.getElementById('historyYear');
+      if (monthSelect && yearSelect && !yearSelect.dataset.initialized) {
+        const now = new Date();
+        monthSelect.value = String(now.getMonth());
+        const years = new Set([now.getFullYear()]);
+        transactions.forEach(tx => {
+          const d = new Date(tx.date || tx.createdAt || 0);
+          if (!Number.isNaN(d.getTime())) years.add(d.getFullYear());
+        });
+        [...years].sort((x, y) => y - x).forEach(year => {
+          const option = document.createElement('option');
+          option.value = String(year);
+          option.textContent = String(year);
+          yearSelect.append(option);
+        });
+        yearSelect.value = String(now.getFullYear());
+        yearSelect.dataset.initialized = 'true';
+        monthSelect.addEventListener('change', () => window.renderDashboard());
+        yearSelect.addEventListener('change', () => window.renderDashboard());
+      }
+
+      const selectedMonth = monthSelect ? Number(monthSelect.value) : new Date().getMonth();
+      const selectedYear = yearSelect ? Number(yearSelect.value) : new Date().getFullYear();
+      const periodTransactions = transactions.filter(tx => {
+        const d = new Date(tx.date || tx.createdAt || 0);
+        return !Number.isNaN(d.getTime()) && d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
+      });
+      const monthlyIncome = periodTransactions.filter(tx => tx.type === 'income')
+        .reduce((total, tx) => total + Number(tx.amount || 0), 0);
+      const monthlyExpenses = periodTransactions.filter(tx => tx.type === 'expense')
+        .reduce((total, tx) => total + Number(tx.amount || 0), 0);
+      put('historyMonthIncome', money(monthlyIncome));
+      put('historyMonthExpenses', money(monthlyExpenses));
+      put('historyMonthNet', money(monthlyIncome - monthlyExpenses));
+      const periodLabel = document.getElementById('historyPeriodLabel');
+      if (periodLabel) periodLabel.textContent = new Date(selectedYear, selectedMonth, 1)
+        .toLocaleDateString('en-PH', { month: 'long', year: 'numeric' }) + ' transactions';
+
       function renderList(id, items, editable) {
         const element = document.getElementById(id);
         if (!element) return;
@@ -977,7 +1016,7 @@
         });
       }
 
-      renderList('transactionHistory', transactions.slice().sort((a, b) =>
+      renderList('transactionHistory', periodTransactions.slice().sort((a, b) =>
         new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)), true);
       renderList('recentTransactions', transactions.slice(0, 5), false);
       window.renderGoals?.();
