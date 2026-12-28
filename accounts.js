@@ -581,8 +581,8 @@
     document.getElementById('ktTransactionAccountField').style.display =
       isTransfer ? 'none' : '';
 
-    description.required = !isTransfer;
-    description.placeholder = isTransfer ? 'e.g. Move savings' : 'e.g. Salary';
+    description.required = false;
+    description.placeholder = isTransfer ? 'Note (optional), e.g. Move savings' : 'Description (optional), e.g. Salary';
     const caption = document.querySelector('label[for="transactionDescription"]');
     if (caption) caption.textContent = isTransfer ? 'Note (optional)' : 'Description';
     if (button) button.textContent = isTransfer ? 'Transfer Money' : 'Add Transaction';
@@ -599,13 +599,14 @@
     const type = document.getElementById('transactionType').value;
     if (type === 'transfer') return submitTransfer(event.target);
 
-    const description = document.getElementById('transactionDescription').value.trim();
+    const enteredDescription = document.getElementById('transactionDescription').value.trim();
+    const description = enteredDescription || (type === 'income' ? 'Income' : 'Expense');
     const amount = round2(document.getElementById('transactionAmount').value);
     const selected = account(document.getElementById('transactionAccount').value);
 
     if (!selected) return alert('Please select an account.');
-    if (!description || !(amount > 0)) {
-      return alert('Enter a valid description and amount.');
+    if (!(amount > 0)) {
+      return alert('Enter a valid amount.');
     }
     if (type === 'expense' && amount > round2(selected.balance)) {
       return alert('Invalid: insufficient balance in ' + label(selected) + '.');
