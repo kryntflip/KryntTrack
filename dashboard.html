@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=profile-confirm-crop-20261228">
+    <link rel="stylesheet" href="dashboard.css?v=profile-drag-crop-fix-20261228">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
@@ -517,12 +517,7 @@
                             </div>
                         </div>
                         <div class="profile-crop-editor" id="profileCropEditor" hidden>
-                            <p class="settings-description">Adjust which part of your photo appears inside the circle.</p>
-                            <label for="profileCropX">Horizontal position</label>
-                            <input id="profileCropX" type="range" min="0" max="100" value="50">
-                            <label for="profileCropY">Vertical position</label>
-                            <input id="profileCropY" type="range" min="0" max="100" value="50">
-                            <button class="primary-button" id="saveProfileCropButton" type="button">Save Picture Position</button>
+                            <p class="settings-description">Drag your photo inside the circle to position it. Your changes save automatically.</p>
                         </div>
                         <p id="profilePictureStatus" class="backup-status" role="status" aria-live="polite"></p>
                     </div>
@@ -646,7 +641,7 @@
 
 
     <!-- Optional profile settings are managed from Settings. -->
-\n    <script src="dashboard.js?v=profile-confirm-crop-20261228"></script>
+\n    <script src="dashboard.js?v=profile-drag-crop-fix-20261228"></script>
     <script src="krynt-chat.js?v=super-krynt-chat-natural-replies-20261228-3"></script>
     <script src="accounts.js?v=account-card-longpress-20261228-4"></script>
 </body>
