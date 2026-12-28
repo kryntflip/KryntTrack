@@ -70,6 +70,22 @@
 
   let accounts = read(accountKey).filter(item => services[item.type]).slice(0, 4);
 
+  function transactionTimestamp(tx) {
+    const value = tx?.date || tx?.createdAt;
+    if (!value) return 0;
+    const parsed = new Date(value).getTime();
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function newestFirst(list) {
+    return list.slice().sort((a, b) => {
+      const difference = transactionTimestamp(b) - transactionTimestamp(a);
+      if (difference) return difference;
+      // If two entries share the same minute, the one added later stays first.
+      return Number(b.id || 0) - Number(a.id || 0);
+    });
+  }
+
   function formatTransactionDate(value) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return 'Date/time unavailable';
@@ -78,7 +94,7 @@
     }).format(date);
     const timeText = new Intl.DateTimeFormat('en-PH', {
       timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit',
-      second: '2-digit', hour12: true
+      hour12: true
     }).format(date);
     return 'Date: ' + dateText + ' · Time: ' + timeText;
   }
@@ -463,8 +479,9 @@
     const item = account(id);
     if (!item) return;
 
-    const entries = txRead().filter(tx => transactionBelongsToAccount(tx, item))
-      .sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
+    const entries = newestFirst(
+      txRead().filter(tx => transactionBelongsToAccount(tx, item))
+    );
 
     const box = document.createElement('div');
     box.className = 'kt-modal open';
@@ -1052,19 +1069,6 @@
           element.append(row);
         });
       }
-
-      // Always display transactions by their actual transaction date/time,
-      // not by the order in which they were entered or saved.
-      const newestFirst = list => list.slice().sort((a, b) => {
-        const dateA = new Date(a.date || a.createdAt || 0).getTime();
-        const dateB = new Date(b.date || b.createdAt || 0).getTime();
-        const validA = Number.isFinite(dateA);
-        const validB = Number.isFinite(dateB);
-        if (validA && validB) return dateB - dateA;
-        if (validA) return -1;
-        if (validB) return 1;
-        return 0;
-      });
 
       renderList('transactionHistory', newestFirst(periodTransactions), true);
       renderList('recentTransactions', newestFirst(transactions).slice(0, 5), false);
