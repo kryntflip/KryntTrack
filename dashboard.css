@@ -2097,3 +2097,21 @@ body[data-theme="pink"] .super-krynt-avatar .hero-hair{fill:#8d315c;stroke:#ffc0
 body[data-theme="pink"] .super-krynt-avatar .hero-bow{fill:#ff83b5;stroke:#fff0f6}
 body[data-theme="pink"] .super-krynt-avatar .hero-skirt{fill:#c83f7d;stroke:#ffe0ec}
 body[data-theme="pink"] .super-krynt-avatar .hero-cheek{stroke:#e96d9c}
+
+/* Super Krynt: sleek, feminine adult superhero armor */
+.super-krynt-avatar .hero-hair{fill:#71334f;stroke:#f7c1d8;stroke-width:1.5;stroke-linejoin:round}
+.super-krynt-avatar .hero-bow{fill:#ff8fbd;stroke:#ffe7f1;stroke-width:1.4}
+.super-krynt-avatar .hero-lash{fill:none;stroke:#68213f;stroke-width:1.7;stroke-linecap:round}
+.super-krynt-avatar .hero-cheek{fill:none;stroke:#f28caf;stroke-width:2.2;stroke-linecap:round}
+.super-krynt-avatar .hero-chest-plate{fill:#ffd5e6;stroke:#fff0f6;stroke-width:1}
+.super-krynt-avatar .hero-waist{fill:#b83d76;stroke:#ffd8e8;stroke-width:1}
+.super-krynt-avatar .hero-skirt{fill:url(#girlArmor);stroke:#ffe0ec;stroke-width:1.5;stroke-linejoin:round}
+.super-krynt-avatar .hero-boot{fill:url(#girlBoots);stroke:#ffe0ec;stroke-width:1.3;stroke-linejoin:round}
+body[data-theme="pink"] .super-krynt-avatar .hero-head{fill:#ffd8e8;stroke:#fff3f8;stroke-width:2}
+body[data-theme="pink"] .super-krynt-avatar .hero-hair{fill:#873052;stroke:#ffc0d9}
+body[data-theme="pink"] .super-krynt-avatar .hero-bow{fill:#ff83b5;stroke:#fff0f6}
+body[data-theme="pink"] .super-krynt-avatar .hero-chest-plate{fill:#ffeaf2;stroke:#fff}
+body[data-theme="pink"] .super-krynt-avatar .hero-waist{fill:#a92f68;stroke:#ffd8e8}
+body[data-theme="pink"] .super-krynt-avatar .hero-skirt{fill:#d84f91;stroke:#ffe0ec}
+body[data-theme="pink"] .super-krynt-avatar .hero-boot{fill:#b93773;stroke:#ffe0ec}
+body[data-theme="pink"] .super-krynt-avatar .hero-cheek{stroke:#e96d9c}
