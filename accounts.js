@@ -20,7 +20,7 @@
   const services = {
     cash: {
       name: 'Cash on Hand',
-      logo: '',
+      logo: 'cash.svg',
       color: '#166534'
     },
     shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/MlQZQlr1omKvtbYDvXwFxsGoG806YvcaBC79Yz6rmvjebwPZraG-KJI_U2xvJ48AGyVCCVq7yk8lJ0MPQql6Iw=w240-h480', color: '#ee4d2d' },
