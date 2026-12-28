@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=profile-drag-ui-20261228">
+    <link rel="stylesheet" href="dashboard.css?v=profile-clean-username-20261228">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; margin-bottom:10px; }
@@ -501,24 +501,6 @@
                             </div>
                             <p id="profileUsernameStatus" class="backup-status" role="status" aria-live="polite"></p>
                         </div>
-                        <h3 class="profile-picture-title">Profile Picture</h3>
-                        <p class="settings-description">Choose a photo to personalize your account on this device.</p>
-                        <div class="profile-picture-controls">
-                            <div class="profile-picture-preview" id="profilePicturePreview" aria-label="Profile picture preview. Drag the photo to reposition it." title="Drag the photo to reposition it">
-                                <span id="profilePictureInitial">A</span>
-                                <img id="profilePictureImage" alt="Your profile picture" hidden>
-                            </div>
-                            <div class="profile-picture-actions">
-                                <label class="primary-button profile-upload-button" for="profilePictureInput">Choose Picture</label>
-                                <input id="profilePictureInput" type="file" accept="image/*" hidden>
-                                <button class="text-button" id="removeProfilePictureButton" type="button">Remove Picture</button>
-                                <small class="settings-description">JPG, PNG or WebP · up to 5 MB</small>
-                            </div>
-                        </div>
-                        <div class="profile-crop-editor" id="profileCropEditor" hidden>
-                            <p class="settings-description">Drag your photo inside the circle to position it. Your changes save automatically.</p>
-                        </div>
-                        <p id="profilePictureStatus" class="backup-status" role="status" aria-live="polite"></p>
                     </div>
 
                     <div class="panel settings-panel">
