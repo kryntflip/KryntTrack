@@ -157,15 +157,15 @@
     style.id = 'ktAccountStyles';
 
     style.textContent = `
-      .kt-transaction-type-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:8px; margin:0 0 4px; padding:5px; background:#0b0811; border:1px solid rgba(168,85,247,.18); border-radius:11px; }
-      .kt-transaction-type-tab { display:flex; align-items:center; justify-content:center; width:100%; min-width:0; min-height:44px; padding:10px 4px; border:0; border-radius:8px; background:transparent; color:#b9a9c7; font:600 13px Inter,sans-serif; white-space:nowrap; cursor:pointer; transition:background .18s,color .18s; }
+      .kt-transaction-type-tabs { display:flex; align-items:stretch; width:100%; gap:8px; margin:0 0 4px; padding:5px; background:#0b0811; border:1px solid rgba(168,85,247,.18); border-radius:11px; }
+      .kt-transaction-type-tab { display:flex; flex:1 1 0; align-items:center; justify-content:center; box-sizing:border-box; width:0; min-width:0; min-height:44px; padding:10px 4px; border:0; border-radius:8px; background:transparent; color:#b9a9c7; font:600 13px Inter,sans-serif; white-space:nowrap; cursor:pointer; transition:background .18s,color .18s; }
       .kt-transaction-type-tab.active { color:#fff; background:linear-gradient(110deg,#7e22ce,#a855f7); box-shadow:0 3px 12px rgba(168,85,247,.2); }
-      #transactionDateTime { color-scheme:dark; }
+      #transactionDate, #transactionTime { color-scheme:dark; }
       #ktTransactionModal .kt-modal-box { width:min(100%,480px); max-height:calc(100dvh - 24px); overflow-y:auto; padding:clamp(14px,3.5vw,22px); }
       #ktTransactionModal #transactionForm { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; width:100%; }
       #ktTransactionModal #transactionForm .form-group { width:100%; min-width:0; margin:0; }
       #ktTransactionModal #transactionForm .primary-button { width:100%; min-height:46px; }
-      @media(max-width:360px) { .kt-transaction-type-tabs { gap:4px; padding:4px; } .kt-transaction-type-tab { font-size:12px; min-height:42px; } }
+      @media(max-width:360px) { .kt-transaction-type-tabs { gap:4px; padding:4px; } .kt-transaction-type-tab { font-size:12px; min-height:44px; } }
       .kt-accounts-panel { margin:0 0 22px; padding:21px; background:rgba(19,14,28,.94); border:1px solid rgba(168,85,247,.2); border-radius:13px; }
       .kt-accounts-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:17px; }
       .kt-accounts-heading h3 { font-size:17.25px; margin:0 0 5px; }
@@ -786,18 +786,24 @@
   }
 
   function transactionDateValue() {
-    const field = document.getElementById('transactionDateTime');
-    if (!field) return new Date().toISOString();
-    const chosen = field.value ? new Date(field.value) : new Date();
-    return Number.isNaN(chosen.getTime()) ? new Date().toISOString() : chosen.toISOString();
+    const dateField = document.getElementById('transactionDate');
+    const timeField = document.getElementById('transactionTime');
+    const now = new Date();
+    const datePart = dateField && dateField.value ? dateField.value : now.toISOString().slice(0, 10);
+    const timePart = timeField && timeField.value ? timeField.value : now.toTimeString().slice(0, 5);
+    const chosen = new Date(datePart + 'T' + timePart);
+    return Number.isNaN(chosen.getTime()) ? now.toISOString() : chosen.toISOString();
   }
 
   function resetTransactionDateTime() {
-    const field = document.getElementById('transactionDateTime');
-    if (!field) return;
+    const dateField = document.getElementById('transactionDate');
+    const timeField = document.getElementById('transactionTime');
+    if (!dateField || !timeField) return;
     const now = new Date();
     const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-    field.value = local.toISOString().slice(0, 16);
+    const localValue = local.toISOString();
+    dateField.value = localValue.slice(0, 10);
+    timeField.value = localValue.slice(11, 16);
   }
 
   function round2(value) {
