@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=overview-stat-grid-professional-responsive-20261228">
+    <link rel="stylesheet" href="dashboard.css?v=profile-greeting-username-avatar-20261228">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
@@ -115,9 +115,15 @@
                 <section class="page-section active" id="overview">
 
                     <div class="welcome-heading">
-                        <div>
-                            <h2 id="welcomeName">Welcome to KryntTrack.</h2>
-                            
+                        <div class="welcome-user">
+                            <div class="welcome-avatar" id="welcomeAvatar" aria-label="Profile picture">
+                                <span id="welcomeAvatarInitial">K</span>
+                                <img id="welcomeAvatarImage" alt="Your profile picture" hidden>
+                            </div>
+                            <div class="welcome-copy">
+                                <p class="welcome-eyebrow">YOUR PERSONAL WORKSPACE</p>
+                                <h2 id="welcomeName">Welcome to KryntTrack.</h2>
+                            </div>
                         </div>
                         <span class="date-display" id="currentDate"></span>
                     </div>
@@ -486,7 +492,17 @@
                     </div>
 
                     <div class="panel settings-panel profile-picture-panel">
-                        <h3>Profile Picture</h3>
+                        <h3>Personal Profile</h3>
+                        <p class="settings-description">Set the name shown in your dashboard greeting.</p>
+                        <div class="profile-name-form">
+                            <label for="profileUsernameInput">Your username</label>
+                            <div class="profile-name-controls">
+                                <input id="profileUsernameInput" type="text" maxlength="32" autocomplete="nickname" placeholder="Enter your username">
+                                <button class="primary-button" id="saveProfileUsernameButton" type="button">Save Username</button>
+                            </div>
+                            <p id="profileUsernameStatus" class="backup-status" role="status" aria-live="polite"></p>
+                        </div>
+                        <h3 class="profile-picture-title">Profile Picture</h3>
                         <p class="settings-description">Choose a photo to personalize your account on this device.</p>
                         <div class="profile-picture-controls">
                             <div class="profile-picture-preview" id="profilePicturePreview" aria-label="Profile picture preview">
@@ -622,14 +638,8 @@
         </section>
 
 
-    <!-- First-time profile setup and required dashboard walkthrough -->
-    <div class="kt-onboarding-overlay" id="ktNameSetup" role="dialog" aria-modal="true" aria-labelledby="ktNameTitle" hidden>
-      <div class="kt-onboarding-card"><div class="kt-onboarding-mark">K</div><p class="kt-onboarding-eyebrow">PERSONALIZE YOUR WORKSPACE</p><h2 id="ktNameTitle">What should we call you?</h2><p>Enter your name or preferred username. It will appear in your Overview greeting.</p><form id="ktNameForm"><label for="ktNameInput">Your username</label><input id="ktNameInput" type="text" maxlength="32" autocomplete="name" placeholder="Enter your name" required><button class="primary-button" type="submit">Continue</button></form></div>
-    </div>
-    <div class="kt-onboarding-overlay" id="ktTutorial" role="dialog" aria-modal="true" aria-labelledby="ktTutorialTitle" hidden>
-      <div class="kt-onboarding-card kt-tutorial-card"><div class="kt-onboarding-mark">K</div><p class="kt-onboarding-eyebrow" id="ktTutorialStep">GETTING STARTED · 1 OF 4</p><h2 id="ktTutorialTitle">Welcome to your Overview</h2><p id="ktTutorialText">Your Overview gives you a quick summary of your money, income, expenses, savings goals, and debts.</p><div class="kt-tutorial-progress"><span id="ktTutorialProgress"></span></div><div class="kt-tutorial-actions"><button class="text-button kt-tutorial-skip" id="ktTutorialSkip" type="button">Skip tutorial</button><button class="primary-button" id="ktTutorialNext" type="button">Next</button></div></div>
-    </div>
-\n    <script src="dashboard.js?v=no-onboarding-no-tutorial-20261228"></script>
+    <!-- Optional profile settings are managed from Settings. -->
+\n    <script src="dashboard.js?v=profile-greeting-username-avatar-20261228"></script>
     <script src="krynt-chat.js?v=super-krynt-chat-natural-replies-20261228-3"></script>
     <script src="accounts.js?v=account-card-longpress-20261228-4"></script>
 </body>
