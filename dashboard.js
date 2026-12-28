@@ -71,6 +71,7 @@ const pageNames = {
     history: "Transaction History",
     goals: "Savings Goals",
     debts: "Debt Tracker",
+    support: "Support the Creator",
     faq: "Frequently Asked Questions",
     settings: "Settings"
 };
@@ -116,6 +117,21 @@ document.addEventListener("click", event => {
     }
 });
 
+
+/* SUPPORT THE CREATOR */
+const copyGcashButton = $("copyGcashNumber");
+if (copyGcashButton) {
+    copyGcashButton.addEventListener("click", async () => {
+        const number = "09939891747";
+        try {
+            await navigator.clipboard.writeText(number);
+            copyGcashButton.textContent = "Copied!";
+            window.setTimeout(() => { copyGcashButton.textContent = "Copy GCash Number"; }, 1800);
+        } catch (error) {
+            window.prompt("Copy this GCash number:", number);
+        }
+    });
+}
 
 /* =====================================
    LOG OUT
