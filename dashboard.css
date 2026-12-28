@@ -759,3 +759,54 @@ button {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* DEBT TRACKER */
+.debt-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 18px;
+}
+.debt-card {
+    padding: 16px;
+    border: 1px solid rgba(168,85,247,.18);
+    border-radius: 11px;
+    background: rgba(255,255,255,.025);
+}
+.debt-card-top, .debt-amounts {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.debt-status {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.debt-status.pending { color: #fbbf24; background: rgba(251,191,36,.1); }
+.debt-status.settled { color: #4ade80; background: rgba(74,222,128,.1); }
+.debt-amounts {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    color: #e9d5ff;
+    font-size: 12px;
+    margin-top: 14px;
+}
+.debt-note {
+    display: block;
+    color: var(--muted);
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+.debt-actions { margin-top: 14px; flex-wrap: wrap; }
+.debt-history-title { display: block; margin-top: 18px; }
+.debt-payment-list { margin-top: 8px; }
+.debt-full-width { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+    .debt-summary-grid { grid-template-columns: 1fr; }
+    .debt-card-top { align-items: flex-start; }
+}
