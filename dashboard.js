@@ -114,18 +114,51 @@ document.addEventListener("keydown", event => {
 });
 
 
-/* SUPPORT THE CREATOR */
+/* SUPPORT THE CREATOR — reliable clipboard with a mobile-friendly fallback */
 const copyGcashButton = $("copyGcashNumber");
 if (copyGcashButton) {
     copyGcashButton.addEventListener("click", async () => {
         const number = "09939891747";
+        const status = $("gcashCopyStatus");
+        const originalLabel = "Copy GCash Number";
+        const legacyCopy = () => {
+            const field = document.createElement("textarea");
+            field.value = number;
+            field.setAttribute("readonly", "");
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            field.style.pointerEvents = "none";
+            document.body.appendChild(field);
+            field.select();
+            field.setSelectionRange(0, field.value.length);
+            let copied = false;
+            try { copied = document.execCommand("copy"); } catch (_) {}
+            field.remove();
+            return copied;
+        };
+        let copied = false;
         try {
-            await navigator.clipboard.writeText(number);
-            copyGcashButton.textContent = "Copied!";
-            window.setTimeout(() => { copyGcashButton.textContent = "Copy GCash Number"; }, 1800);
-        } catch (error) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(number);
+                copied = true;
+            } else {
+                copied = legacyCopy();
+            }
+        } catch (_) {
+            copied = legacyCopy();
+        }
+        if (copied) {
+            copyGcashButton.textContent = "✓ Copied";
+            copyGcashButton.classList.add("is-copied");
+            if (status) status.textContent = "GCash number copied. Open your payment app and paste it.";
+        } else {
+            if (status) status.textContent = "Copy was blocked by this browser. Select and copy the number: " + number;
             window.prompt("Copy this GCash number:", number);
         }
+        window.setTimeout(() => {
+            copyGcashButton.textContent = originalLabel;
+            copyGcashButton.classList.remove("is-copied");
+        }, 2200);
     });
 }
 
@@ -168,6 +201,23 @@ if (resetPersonalButton) {
 ===================================== */
 
 const goalForm = $("goalForm");
+const goalFormPanel = $("goalFormPanel");
+const openGoalFormButton = $("openGoalForm");
+const cancelGoalFormButton = $("cancelGoalForm");
+function setGoalFormOpen(open) {
+    if (goalFormPanel) goalFormPanel.hidden = !open;
+    if (open && goalForm) {
+        goalForm.scrollIntoView({ behavior: "smooth", block: "start" });
+        $("goalName")?.focus({ preventScroll: true });
+    }
+}
+openGoalFormButton?.addEventListener("click", () => setGoalFormOpen(true));
+cancelGoalFormButton?.addEventListener("click", () => {
+    goalForm?.reset();
+    selectedGoalPhoto = "";
+    if (goalPhotoPreview) { goalPhotoPreview.src = ""; goalPhotoPreview.hidden = true; }
+    setGoalFormOpen(false);
+});
 const goalPhotoInput = $("goalPhoto");
 const goalPhotoPreview = $("goalPhotoPreview");
 let selectedGoalPhoto = "";
@@ -293,6 +343,7 @@ if (goalForm) {
             goalPhotoPreview.hidden = true;
         }
         $("goalSaved").value = "0";
+        setGoalFormOpen(false);
         renderDashboard();
     });
 }
@@ -638,6 +689,24 @@ function debtRemaining(debt) {
 }
 
 const debtForm = $("debtForm");
+const debtFormPanel = $("debtFormPanel");
+const openDebtFormButton = $("openDebtForm");
+const cancelDebtFormButton = $("cancelDebtForm");
+function setDebtFormOpen(open) {
+    if (debtFormPanel) debtFormPanel.hidden = !open;
+    if (open && debtForm) {
+        debtForm.scrollIntoView({ behavior: "smooth", block: "start" });
+        $("debtDirection")?.focus({ preventScroll: true });
+    }
+}
+openDebtFormButton?.addEventListener("click", () => setDebtFormOpen(true));
+cancelDebtFormButton?.addEventListener("click", () => {
+    debtForm?.reset();
+    if (debtOtherGroup) debtOtherGroup.hidden = true;
+    if ($("debtPerson")) $("debtPerson").required = false;
+    updateDebtPaymentFields();
+    setDebtFormOpen(false);
+});
 const debtProvider = $("debtProvider");
 const debtOtherGroup = $("debtOtherGroup");
 const debtPaymentType = $("debtPaymentType");
@@ -696,6 +765,7 @@ if (debtForm) {
         if (debtOtherGroup) debtOtherGroup.hidden = true;
         updateDebtPaymentFields();
         if ($("debtPerson")) $("debtPerson").required = false;
+        setDebtFormOpen(false);
         renderDebts();
     });
 }
@@ -743,7 +813,7 @@ function renderDebts() {
     list.replaceChildren();
     if (!debts.length) {
         list.className = "empty-state";
-        list.textContent = "No debt records yet. Add a record above to get started.";
+        list.textContent = "No debt records yet. Tap + to add your first record.";
         return;
     }
     list.className = "record-list";
