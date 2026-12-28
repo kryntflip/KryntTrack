@@ -2008,3 +2008,45 @@ body[data-theme="pink"] .backup-upload-button {
 
 /* No account/admin identity is shown in the no-login workspace header. */
 .topbar-user,.topbar .user-avatar,.topbar .user-info,.topbar .account-info,.topbar .user-details{display:none!important;visibility:hidden!important}
+
+
+/* Super Krynt is now an open mascot area, not a boxed card, leaving room for future sidebar features. */
+.sidebar-bottom { margin-top:10px !important; padding-top:8px !important; gap:9px !important; }
+.krynt-bot-card {
+  flex:0 0 auto !important;
+  min-height:0 !important;
+  height:auto !important;
+  max-height:none !important;
+  padding:0 !important;
+  margin:0 auto !important;
+  overflow:visible !important;
+  border:0 !important;
+  outline:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  justify-content:center !important;
+  gap:3px !important;
+}
+.krynt-bot-visual {
+  flex:0 0 auto !important;
+  height:clamp(125px,19vh,175px) !important;
+  min-height:0 !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+}
+.krynt-bot-visual .krynt-bot-svg {
+  min-height:0 !important;
+  max-height:175px !important;
+  max-width:190px !important;
+}
+.krynt-bot-copy { background:transparent !important; padding:0 !important; }
+.krynt-bot-copy strong { font-size:13px !important; }
+@media (max-width:900px) {
+  .sidebar-bottom { margin-top:8px !important; padding-top:6px !important; }
+  .krynt-bot-visual { height:145px !important; }
+}
+@media (max-height:700px) {
+  .krynt-bot-visual { height:105px !important; }
+}
