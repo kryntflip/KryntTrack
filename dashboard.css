@@ -1222,7 +1222,7 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
 }
 
 
-/* Pink Mode transition: 60 FPS particle scatter, then gradual reveal */
+/* Pink Mode transition: centered particle burst with a soft, gradual reveal */
 #pinkBloomTransition {
     position:fixed;
     inset:0;
@@ -1230,35 +1230,37 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
     pointer-events:none;
     overflow:hidden;
     contain:strict;
-    transform:translateZ(0);
-    animation:kryntParticleReveal 4s linear forwards;
+    isolation:isolate;
+    transform:translate3d(0,0,0);
+    animation:kryntParticleReveal 4s ease-out forwards;
 }
 .krynt-pink-particle {
     position:absolute;
     left:50%;
     top:50%;
-    width:var(--particle-size,7px);
-    height:var(--particle-size,7px);
+    width:var(--particle-size,4px);
+    height:var(--particle-size,4px);
     border-radius:var(--particle-radius,50%);
-    background:var(--particle-color,rgba(235,112,163,.72));
-    box-shadow:0 0 9px rgba(232,119,166,.16);
+    background:var(--particle-color,rgba(235,112,163,.78));
     opacity:0;
-    transform:translate3d(-50%,-50%,0) scale(.2);
+    transform:translate3d(-50%,-50%,0) scale(.35);
+    backface-visibility:hidden;
     will-change:transform,opacity;
-    animation:kryntParticleScatter 4s linear forwards;
+    animation:kryntParticleScatter 4s cubic-bezier(.16,.72,.22,1) forwards;
     animation-delay:var(--particle-delay,0s);
 }
 @keyframes kryntParticleReveal {
-    0% { background:rgba(247,174,204,0); }
-    18% { background:rgba(247,174,204,.22); }
-    38% { background:rgba(247,174,204,.13); }
-    100% { background:rgba(247,174,204,0); }
+    0% { background:radial-gradient(circle at 50% 50%,rgba(247,174,204,.26) 0,rgba(247,174,204,.12) 9%,transparent 28%); }
+    24% { background:radial-gradient(circle at 50% 50%,rgba(247,174,204,.19) 0,rgba(247,174,204,.09) 18%,transparent 58%); }
+    58% { background:radial-gradient(circle at 50% 50%,rgba(247,174,204,.08) 0,rgba(247,174,204,.035) 24%,transparent 68%); }
+    100% { background:transparent; }
 }
 @keyframes kryntParticleScatter {
-    0% { opacity:0; transform:translate3d(-50%,-50%,0) scale(.2); }
-    12% { opacity:.9; }
-    34% { opacity:.72; }
-    100% { opacity:0; transform:translate3d(calc(-50% + var(--particle-x)),calc(-50% + var(--particle-y)),0) scale(.65) rotate(var(--particle-rotate,90deg)); }
+    0% { opacity:0; transform:translate3d(-50%,-50%,0) scale(.3); }
+    10% { opacity:.92; transform:translate3d(-50%,-50%,0) scale(1); }
+    42% { opacity:.78; }
+    68% { opacity:.42; }
+    100% { opacity:0; transform:translate3d(calc(-50% + var(--particle-x)),calc(-50% + var(--particle-y)),0) scale(.55) rotate(var(--particle-rotate,90deg)); }
 }
 @media (prefers-reduced-motion:reduce) {
     #pinkBloomTransition, .krynt-pink-particle { animation-duration:1ms; animation-delay:0ms; }
