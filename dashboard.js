@@ -199,6 +199,10 @@ if (goalForm) {
         const name = $("goalName").value.trim();
         const target = Number($("goalTarget").value);
         const saved = Number($("goalSaved").value);
+        const targetDate = $("goalTargetDate").value;
+        const targetDay = targetDate ? new Date(targetDate + "T00:00:00") : null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
         if (
             !name ||
@@ -206,9 +210,10 @@ if (goalForm) {
             !Number.isFinite(saved) ||
             target <= 0 ||
             saved < 0 ||
-            saved > target
+            saved > target ||
+            !targetDay || Number.isNaN(targetDay.getTime()) || targetDay <= today
         ) {
-            alert("Enter a valid goal. Initial savings cannot exceed the target.");
+            alert("Enter a valid goal, initial savings, and a target date in the future.");
             return;
         }
 
@@ -216,6 +221,7 @@ if (goalForm) {
             id: Date.now(),
             name,
             target,
+            targetDate,
             saved: 0,
             history: []
         };
@@ -376,7 +382,31 @@ function renderGoals() {
         title.textContent = goal.name;
 
         const detail = document.createElement("small");
+        const remaining = Math.max(0, Number(goal.target || 0) - Number(goal.saved || 0));
         detail.textContent = money(goal.saved) + " saved of " + money(goal.target);
+
+        const targetPlan = document.createElement("div");
+        targetPlan.className = "goal-target-plan";
+        if (goal.targetDate) {
+            const deadline = new Date(goal.targetDate + "T00:00:00");
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const daysLeft = Math.ceil((deadline.getTime() - today.getTime()) / 86400000);
+            const dateLabel = deadline.toLocaleDateString("en-PH", { year:"numeric", month:"short", day:"numeric" });
+            if (remaining <= 0) {
+                targetPlan.textContent = "Target date: " + dateLabel + " • Goal achieved!";
+            } else if (daysLeft <= 0) {
+                targetPlan.textContent = "Target date: " + dateLabel + " • Deadline reached. " + money(remaining) + " still needed.";
+            } else {
+                const daily = remaining / daysLeft;
+                const weekly = daily * 7;
+                const monthly = daily * (365.2425 / 12);
+                targetPlan.textContent = "Target date: " + dateLabel + " (" + daysLeft + " days left) • Save " +
+                    money(daily) + " / day • " + money(weekly) + " / week • " + money(monthly) + " / month";
+            }
+        } else {
+            targetPlan.textContent = "No target date set. Edit this goal's target date to see a savings plan.";
+        }
 
         const progress = document.createElement("div");
         progress.className = "goal-progress";
@@ -402,7 +432,7 @@ function renderGoals() {
         cheer.textContent = goalCheerMessages[Math.floor(Math.random() * goalCheerMessages.length)];
 
         progressAndCheer.append(progressGroup, cheer);
-        content.append(title, detail, progressAndCheer);
+        content.append(title, detail, targetPlan, progressAndCheer);
 
         if (allowActions) {
             const controls = document.createElement("div");
