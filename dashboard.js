@@ -527,26 +527,41 @@ function debtRemaining(debt) {
 }
 
 const debtForm = $("debtForm");
+const debtProvider = $("debtProvider");
+const debtOtherGroup = $("debtOtherGroup");
+if (debtProvider && debtOtherGroup) {
+    debtProvider.addEventListener("change", () => {
+        const isOther = debtProvider.value === "Other";
+        debtOtherGroup.hidden = !isOther;
+        const customName = $("debtPerson");
+        if (customName) customName.required = isOther;
+        if (!isOther && customName) customName.value = "";
+    });
+}
 if (debtForm) {
     debtForm.addEventListener("submit", event => {
         event.preventDefault();
         const direction = $("debtDirection").value;
-        const person = $("debtPerson").value.trim();
+        const provider = debtProvider ? debtProvider.value : "";
+        const customName = $("debtPerson") ? $("debtPerson").value.trim() : "";
+        const person = provider === "Other" ? customName : provider;
         const amount = Number($("debtAmount").value);
         const dueDate = $("debtDueDate").value;
         const note = $("debtNote").value.trim();
-        if (!person || !Number.isFinite(amount) || amount <= 0) {
-            alert("Please enter a person or company and a valid amount.");
+        if (!provider || (provider === "Other" && !customName) || !Number.isFinite(amount) || amount <= 0) {
+            alert("Choose a lender or platform, enter a name for Other / Personal, and provide a valid amount.");
             return;
         }
         debts.unshift({
             id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-            direction, person, amount, dueDate, note,
+            direction, provider, person, amount, dueDate, note,
             createdAt: new Date().toISOString(),
             payments: []
         });
         saveDebts();
         debtForm.reset();
+        if (debtOtherGroup) debtOtherGroup.hidden = true;
+        if ($("debtPerson")) $("debtPerson").required = false;
         renderDebts();
     });
 }
