@@ -6,6 +6,10 @@
   const accountKey = 'kryntTrackAccounts_' + username;
   const txKey = 'kryntTrackTransactions';
 
+  // Resolve bundled logos from this script's own location, not the page URL.
+  const accountsScriptUrl = document.currentScript?.src || window.location.href;
+  const logoAssetBase = new URL('assets/logos/', new URL('.', accountsScriptUrl)).href;
+
   // Placeholder badge. To use a real logo, replace badge(...) with 'image address'
   const badge = (text, color) => 'data:image/svg+xml,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">' +
@@ -16,40 +20,40 @@
   const services = {
     cash: {
       name: 'Cash on Hand',
-      logo: './assets/logos/cash.svg',
+      logo: 'cash.svg',
       color: '#166534'
     },
-    shopeepay: { name: 'ShopeePay', logo: './assets/logos/shopeepay.svg', color: '#ee4d2d' },
-    lazada: { name: 'Lazada Wallet', logo: './assets/logos/lazada.svg', color: '#0f146d' },
-    tiktok: { name: 'TikTok Wallet', logo: './assets/logos/tiktok.svg', color: '#111111' },
+    shopeepay: { name: 'ShopeePay', logo: 'shopeepay.svg', color: '#ee4d2d' },
+    lazada: { name: 'Lazada Wallet', logo: 'lazada.svg', color: '#0f146d' },
+    tiktok: { name: 'TikTok Wallet', logo: 'tiktok.svg', color: '#111111' },
     gcash: {
       name: 'GCash',
-      logo: './assets/logos/gcash.svg',
+      logo: 'gcash.svg',
       color: '#007dff'
     },
     gotyme: {
       name: 'GoTyme',
-      logo: './assets/logos/gotyme.svg',
+      logo: 'gotyme.svg',
       color: '#00d9d9'
     },
     maya: {
       name: 'Maya',
-      logo: './assets/logos/maya.svg',
+      logo: 'maya.svg',
       color: '#00a86b'
     },
     palawan: {
       name: 'PalawanPay',
-      logo: './assets/logos/palawanpay.svg',
+      logo: 'palawanpay.svg',
       color: '#f5c400'
     },
     paypal: {
       name: 'PayPal',
-      logo: './assets/logos/paypal.svg',
+      logo: 'paypal.svg',
       color: '#0066a1'
     },
     maribank: {
       name: 'MariBank',
-      logo: './assets/logos/maribank.svg',
+      logo: 'maribank.svg',
       color: '#f28b22'
     }
   };
@@ -98,12 +102,13 @@
       : 'kt-picker-logo';
 
     if (service?.logo) {
+      const logoSrc = new URL(service.logo, logoAssetBase).href;
       return `<img class="${logoClass}"
-        src="${service.logo}"
+        src="${logoSrc}"
         alt="${safe(service.name)}"
         loading="eager"
-        referrerpolicy="no-referrer"
-        onerror="this.outerHTML='<span class=\\'kt-picker-fallback\\'>${safe(service.name[0])}</span>'">`;
+        decoding="async"
+        onerror="this.onerror=null;this.outerHTML='<span class=\\'kt-picker-fallback\\' title=\\'Logo file could not be loaded\\'>${safe(service.name[0])}</span>'">`;
     }
 
     return `<span class="kt-picker-fallback"
