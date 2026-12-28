@@ -811,6 +811,10 @@ function initializeDashboardTheme() {
     function applyTheme(theme, save = true) {
         const selected = theme === "pink" ? "pink" : "default";
         const isChangingToPink = selected === "pink" && document.body.dataset.theme !== "pink";
+
+        // Apply the complete theme immediately so the dashboard stays visible.
+        finishThemeChange(selected, save);
+
         if (isChangingToPink && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             const wave = document.createElement("div");
             wave.id = "pinkBotWave";
@@ -819,28 +823,19 @@ function initializeDashboardTheme() {
             const bot = document.createElement("div");
             bot.className = "pink-wave-bot";
             const botVisual = document.querySelector("#kryntBotCard .krynt-bot-visual");
-            if (botVisual) {
-                const botSvg = botVisual.querySelector("svg");
-                if (botSvg) bot.appendChild(botSvg.cloneNode(true));
-            }
+            const botSvg = botVisual && botVisual.querySelector("svg");
+            if (botSvg) bot.appendChild(botSvg.cloneNode(true));
+            else bot.textContent = "🤖";
+
             wave.appendChild(bot);
             document.body.appendChild(wave);
 
-            let completed = false;
-            const finish = () => {
-                if (completed) return;
-                completed = true;
-                finishThemeChange(selected, save);
-                wave.remove();
-            };
+            const cleanup = () => wave.remove();
             wave.addEventListener("animationend", event => {
-                if (event.target === wave && event.animationName === "kryntBotColorSweep") finish();
+                if (event.target === bot && event.animationName === "kryntBotTravel") cleanup();
             });
-            window.setTimeout(finish, 4400);
-            choices.forEach(choice => { choice.checked = choice.value === selected; });
-            return;
+            window.setTimeout(cleanup, 4500);
         }
-        finishThemeChange(selected, save);
     }
 
     choices.forEach(choice => {
