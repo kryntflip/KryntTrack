@@ -117,7 +117,8 @@
       : 'kt-picker-logo';
 
     if (service?.logo) {
-      const logoSrc = /^https?:\\/\\//i.test(service.logo)
+      const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
+      const logoSrc = isRemoteLogo ? service.logo : new URL(service.logo, logoAssetBase).href;
         ? service.logo
         : new URL(service.logo, logoAssetBase).href;
       const fallbackFile = localLogoFallbacks[item.type];
