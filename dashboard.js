@@ -735,6 +735,11 @@ function initializeDashboardTheme() {
     function applyTheme(theme, save = true) {
         const selected = theme === "pink" ? "pink" : "default";
         document.body.dataset.theme = selected;
+        const logo = document.querySelector(".sidebar-logo img");
+        if (logo) {
+            logo.src = selected === "pink" ? "assets/logos/krynttrack-pink.svg" : "assets/logos/krynttrack.svg";
+            logo.alt = selected === "pink" ? "KryntTrack pink logo" : "KryntTrack logo";
+        }
         choices.forEach(choice => { choice.checked = choice.value === selected; });
         if (save) {
             try { localStorage.setItem(storageKey, selected); } catch (error) {}
