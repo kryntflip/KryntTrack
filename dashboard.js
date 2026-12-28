@@ -929,7 +929,7 @@ function renderDashboard() {
                 const link = document.createElement("a");
                 const date = new Date().toISOString().slice(0, 10);
                 link.href = url;
-                link.download = "KryntTrack-Backup-" + date + ".json";
+                link.download = "KryntTrack-Personal-Backup-" + date + ".json";
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
