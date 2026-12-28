@@ -1073,3 +1073,7 @@ body[data-theme="pink"] .kt-transfer-badge {
 
 /* Debt installment plan details */
 .debt-installment-plan { display:block; margin-top:8px; color:var(--muted, #9b91aa); }
+
+
+/* Savings goal deadline and automatic savings plan */
+.goal-target-plan { display:block; margin-top:8px; padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:var(--panel); color:var(--muted); font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
