@@ -416,6 +416,12 @@
                                 <label for="goalTargetDate">Target Date</label>
                                 <input type="date" id="goalTargetDate" required>
                             </div>
+                            <div class="form-group goal-photo-field">
+                                <label for="goalPhoto">Goal Photo (optional)</label>
+                                <input type="file" id="goalPhoto" accept="image/*">
+                                <small>Choose a photo to personalize this savings goal.</small>
+                                <img id="goalPhotoPreview" alt="Savings goal photo preview" hidden>
+                            </div>
 
                             <button type="submit" class="primary-button">Create Goal</button>
                         </form>
