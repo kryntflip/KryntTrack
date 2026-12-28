@@ -522,25 +522,39 @@
     const item = account(id);
     if (!item) return;
 
-    const linked = txRead().some(transaction =>
+    const history = txRead();
+    const linked = history.filter(transaction =>
       String(transaction.accountId) === String(id) ||
       String(transaction.fromAccountId) === String(id) ||
       String(transaction.toAccountId) === String(id)
     );
+    const nonOpeningTransactions = linked.filter(transaction =>
+      !transaction.isInitialDeposit
+    );
 
-    if (linked) {
+    if (nonOpeningTransactions.length) {
       return alert(
-        'This account has transaction history. Delete or reassign its transactions first.'
+        'This account has transaction history. To protect other account balances and avoid ghost balances, its transaction history must be resolved before deletion.'
       );
     }
 
-    if (!confirm(`Delete ${label(item)}?`)) return;
+    if (!confirm(`Delete ${label(item)} and its initial deposit record?`)) return;
+
+    // Remove only this wallet's opening-balance record. Never remove
+    // transactions involving other wallets or alter their balances.
+    if (linked.length) {
+      txSave(history.filter(transaction =>
+        !(transaction.isInitialDeposit &&
+          String(transaction.accountId) === String(id))
+      ));
+    }
 
     accounts = accounts.filter(item =>
       String(item.id) !== String(id)
     );
 
     save();
+    announceTransactionsChanged();
     renderAccounts();
   }
 
