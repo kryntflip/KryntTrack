@@ -142,7 +142,9 @@ if (resetPersonalButton) {
         localStorage.removeItem("kryntTrackTransactions");
         localStorage.removeItem("kryntTrackGoals");
         localStorage.removeItem("kryntTrackDebts");
-        alert("Personal Mode data has been reset. Business Mode data was not changed.");
+        localStorage.removeItem("kryntTrackProfileName");
+        localStorage.removeItem("kryntTrackProfilePicture");
+        alert("Personal Mode data has been reset. Your username and first-time tutorial will be requested again. Business Mode data was not changed.");
         window.location.reload();
     });
 }
