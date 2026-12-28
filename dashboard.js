@@ -1071,7 +1071,7 @@ function initializeProfilePicture() {
         }
     });
 
-    if (!input || !image || !initial || !remove) return;
+    return; // Profile picture editing has been retired from the Settings page.
 
     function readPosition() {
         try {
