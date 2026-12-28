@@ -766,11 +766,12 @@ showPage("overview");
 
 
 /* =====================================
-   KRYNT BOT FINANCIAL CHEERS
+   KRYNT BOT FINANCIAL CHEERS + INTERACTIONS
 ===================================== */
 (function initializeKryntBot() {
     const messageElement = $("kryntBotMessage");
-    if (!messageElement) return;
+    const botCard = $("kryntBotCard");
+    if (!messageElement || !botCard) return;
 
     const cheers = [
         "Small steps today build a stronger financial future.",
@@ -796,19 +797,28 @@ showPage("overview");
     ];
 
     let lastIndex = -1;
+    let talkingTimer;
     function showNextCheer() {
         let nextIndex = Math.floor(Math.random() * cheers.length);
-        if (cheers.length > 1) {
-            while (nextIndex === lastIndex) {
-                nextIndex = Math.floor(Math.random() * cheers.length);
-            }
+        while (cheers.length > 1 && nextIndex === lastIndex) {
+            nextIndex = Math.floor(Math.random() * cheers.length);
         }
         lastIndex = nextIndex;
         messageElement.textContent = cheers[nextIndex];
-        messageElement.style.animation = "none";
-        void messageElement.offsetWidth;
-        messageElement.style.animation = "";
+        botCard.classList.remove("is-talking");
+        void botCard.offsetWidth;
+        botCard.classList.add("is-talking");
+        window.clearTimeout(talkingTimer);
+        talkingTimer = window.setTimeout(() => botCard.classList.remove("is-talking"), 1500);
     }
+
+    botCard.addEventListener("click", showNextCheer);
+    botCard.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            showNextCheer();
+        }
+    });
 
     showNextCheer();
     window.setInterval(showNextCheer, 10000);
