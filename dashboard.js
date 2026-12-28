@@ -373,6 +373,71 @@ function deleteGoal(id) {
     renderDashboard();
 }
 
+const goalCheerMessages = [
+    "You're doing amazing. Keep going!",
+    "Every peso brings you closer!",
+    "Small steps, big dreams!",
+    "Your future self will thank you.",
+    "Stay consistent. You've got this!",
+    "Look at you building your dreams!",
+    "Progress is progress, no matter how small.",
+    "Keep saving. You're stronger than your excuses!",
+    "One deposit closer to your goal!",
+    "Believe in your goal and keep moving!"
+];
+
+let goalCheerTimerStarted = false;
+
+function startGoalCheerRotation() {
+    if (goalCheerTimerStarted) return;
+    goalCheerTimerStarted = true;
+
+    window.setInterval(() => {
+        document.querySelectorAll("[data-goal-cheer]").forEach(element => {
+            const current = element.textContent;
+            let next = current;
+            while (goalCheerMessages.length > 1 && next === current) {
+                next = goalCheerMessages[Math.floor(Math.random() * goalCheerMessages.length)];
+            }
+            element.textContent = next;
+        });
+    }, 5000);
+}
+
+const goalCheerStyle = document.createElement("style");
+goalCheerStyle.textContent = `
+    .goal-progress-cheer-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+    .goal-progress-group {
+        flex: 1 1 220px;
+        min-width: 0;
+    }
+    .goal-progress-group .goal-progress { margin-top: 0; }
+    .goal-cheer-message {
+        flex: 0 1 220px;
+        padding: 10px 13px;
+        border: 1px solid rgba(168,85,247,.28);
+        border-radius: 12px;
+        background: rgba(126,34,206,.12);
+        color: #e9d5ff;
+        font-size: 12.5px;
+        line-height: 1.45;
+        text-align: center;
+        transition: opacity .2s ease;
+    }
+    @media (max-width: 600px) {
+        .goal-cheer-message { flex-basis: 100%; text-align: left; }
+    }
+`;
+document.head.appendChild(goalCheerStyle);
+startGoalCheerRotation();
+
 function renderGoals() {
     const list = $("goalsList");
     const overview = $("overviewGoals");
@@ -408,7 +473,20 @@ function renderGoals() {
         percent.className = "goal-percentage";
         percent.textContent = percentage + "% completed";
 
-        content.append(title, detail, progress, percent);
+        const progressAndCheer = document.createElement("div");
+        progressAndCheer.className = "goal-progress-cheer-row";
+
+        const progressGroup = document.createElement("div");
+        progressGroup.className = "goal-progress-group";
+        progressGroup.append(progress, percent);
+
+        const cheer = document.createElement("div");
+        cheer.className = "goal-cheer-message";
+        cheer.dataset.goalCheer = String(goal.id);
+        cheer.textContent = goalCheerMessages[Math.floor(Math.random() * goalCheerMessages.length)];
+
+        progressAndCheer.append(progressGroup, cheer);
+        content.append(title, detail, progressAndCheer);
 
         if (allowActions) {
             const controls = document.createElement("div");
