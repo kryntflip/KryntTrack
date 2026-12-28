@@ -1053,9 +1053,21 @@
         });
       }
 
-      renderList('transactionHistory', periodTransactions.slice().sort((a, b) =>
-        new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)), true);
-      renderList('recentTransactions', transactions.slice(0, 5), false);
+      // Always display transactions by their actual transaction date/time,
+      // not by the order in which they were entered or saved.
+      const newestFirst = list => list.slice().sort((a, b) => {
+        const dateA = new Date(a.date || a.createdAt || 0).getTime();
+        const dateB = new Date(b.date || b.createdAt || 0).getTime();
+        const validA = Number.isFinite(dateA);
+        const validB = Number.isFinite(dateB);
+        if (validA && validB) return dateB - dateA;
+        if (validA) return -1;
+        if (validB) return 1;
+        return 0;
+      });
+
+      renderList('transactionHistory', newestFirst(periodTransactions), true);
+      renderList('recentTransactions', newestFirst(transactions).slice(0, 5), false);
       window.renderGoals?.();
     };
   }
