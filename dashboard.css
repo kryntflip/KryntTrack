@@ -1646,3 +1646,14 @@ body[data-theme="pink"] .krynt-chat-header { background:#f8e4ed; }
 body[data-theme="pink"] .krynt-chat-message.bot { background:#faedf2; border-color:#ecc8d8; }
 body[data-theme="pink"] .krynt-chat-form input { background:#fff; color:#482638; border-color:#e5bfd0; }
 @media(max-width:540px) { .krynt-chat-panel { right:10px; bottom:10px; width:calc(100vw - 20px); height:min(75vh,560px); } }
+
+
+/* SUPER KRYNT SHIRT: clean fabric and a compact chest emblem */
+.krynt-bot-svg .hero-torso {
+    fill:#48206f !important;
+    stroke:#c9a9ff !important;
+    stroke-width:2.5 !important;
+}
+.krynt-bot-svg .hero-logo {
+    stroke:none !important;
+}
