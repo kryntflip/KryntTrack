@@ -6,8 +6,29 @@
   const accountKey = 'kryntTrackAccounts_' + username;
   const txKey = 'kryntTrackTransactions';
 
+  // Placeholder badge. To use a real logo, replace badge(...) with 'image address'
+  const badge = (text, color) => 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">' +
+    '<rect width="48" height="48" fill="' + color + '"/>' +
+    '<text x="24" y="31" font-family="sans-serif" font-size="19" font-weight="bold" ' +
+    'fill="white" text-anchor="middle">' + text + '</text></svg>');
+
   const services = {
-    cash: { name: 'Cash on Hand', logo: '', color: '#a855f7' },
+    cash: {
+      name: 'Cash on Hand',
+      logo: 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">' +
+        '<rect width="48" height="48" fill="#166534"/>' +
+        '<rect x="6" y="13" width="36" height="22" rx="3" fill="#bbf7d0"/>' +
+        '<circle cx="24" cy="24" r="7" fill="#166534"/>' +
+        '<circle cx="12" cy="24" r="2" fill="#166534"/>' +
+        '<circle cx="36" cy="24" r="2" fill="#166534"/></svg>'
+      ),
+      color: '#166534'
+    },
+    shopeepay: { name: 'ShopeePay', logo: badge('SP', '#ee4d2d'), color: '#ee4d2d' },
+    lazada: { name: 'Lazada Wallet', logo: badge('LZ', '#0f146d'), color: '#0f146d' },
+    tiktok: { name: 'TikTok Wallet', logo: badge('TT', '#111111'), color: '#111111' },
     gcash: {
       name: 'GCash',
       logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc',
@@ -195,11 +216,6 @@
 
         grid.appendChild(card);
       });
-    });
-
-    ['ktAddAccount', 'ktAddAccountBank'].forEach(id => {
-      const button = document.getElementById(id);
-      if (button) button.disabled = accounts.length >= 4;
     });
 
     refreshAccountPickers();
@@ -532,59 +548,40 @@
     }
   }
 
-  function addTransferForm() {
-    const page = document.getElementById('transactions');
+  // Adds "Transfer" to the Transaction Type list, after Expense
+  function addTransferOption() {
+    const type = document.getElementById('transactionType');
+    const accountField = document.getElementById('ktTransactionAccountField');
+    if (!type || !accountField || document.getElementById('ktTransferFields')) return;
 
-    if (!page || document.getElementById('ktTransferPanel')) return;
+    type.add(new Option('Transfer', 'transfer'));
 
-    const panel = document.createElement('div');
-    panel.id = 'ktTransferPanel';
-    panel.className = 'panel kt-accounts-panel kt-transfer-panel';
+    const fields = document.createElement('div');
+    fields.id = 'ktTransferFields';
+    accountField.after(fields);
+    addPicker(fields, 'From account *', 'transferFrom');
+    addPicker(fields, 'To account *', 'transferTo');
 
-    panel.innerHTML = `
-      <h3>Transfer Between Accounts</h3>
+    type.addEventListener('change', syncTransferFields);
+    syncTransferFields();
+  }
 
-      <p style="color:#95899f;font-size:11px">
-        Move money between your own accounts.
-        Transfers don't count as income or expenses.
-      </p>
+  function syncTransferFields() {
+    const isTransfer =
+      document.getElementById('transactionType').value === 'transfer';
+    const description = document.getElementById('transactionDescription');
+    const button = document.getElementById('transactionSubmit');
 
-      <form id="ktTransferForm" class="data-form">
-        <div id="ktTransferFromField"></div>
-        <div id="ktTransferToField"></div>
+    document.getElementById('ktTransferFields').style.display =
+      isTransfer ? '' : 'none';
+    document.getElementById('ktTransactionAccountField').style.display =
+      isTransfer ? 'none' : '';
 
-        <div class="form-group">
-          <label for="transferAmount">Amount (₱)</label>
-          <input id="transferAmount" type="number"
-            min="0.01" step="0.01" placeholder="0.00" required>
-        </div>
-
-        <div class="form-group">
-          <label for="transferNote">Note (optional)</label>
-          <input id="transferNote" maxlength="80"
-            placeholder="e.g. Move savings">
-        </div>
-
-        <button id="transferSubmit" type="submit"
-          class="primary-button"
-          style="background:#0f766e">
-          Transfer Money
-        </button>
-      </form>`;
-
-    const history = document.getElementById('transactionHistory')
-      ?.closest('.panel');
-
-    if (history) {
-      history.insertAdjacentElement('beforebegin', panel);
-    } else {
-      page.appendChild(panel);
-    }
-
-    addPicker(document.getElementById('ktTransferFromField'), 'From account *', 'transferFrom');
-    addPicker(document.getElementById('ktTransferToField'), 'To account *', 'transferTo');
-
-    document.getElementById('ktTransferForm').onsubmit = submitTransfer;
+    description.required = !isTransfer;
+    description.placeholder = isTransfer ? 'e.g. Move savings' : 'e.g. Salary';
+    const caption = document.querySelector('label[for="transactionDescription"]');
+    if (caption) caption.textContent = isTransfer ? 'Note (optional)' : 'Description';
+    if (button) button.textContent = isTransfer ? 'Transfer Money' : 'Add Transaction';
   }
 
   function round2(value) {
@@ -596,6 +593,8 @@
     event.stopImmediatePropagation();
 
     const type = document.getElementById('transactionType').value;
+    if (type === 'transfer') return submitTransfer(event.target);
+
     const description = document.getElementById('transactionDescription').value.trim();
     const amount = round2(document.getElementById('transactionAmount').value);
     const selected = account(document.getElementById('transactionAccount').value);
@@ -622,6 +621,7 @@
     txSave(list);
 
     event.target.reset();
+    syncTransferFields();
     setPicker('transactionAccount', '');
     renderAccounts();
   }
@@ -631,13 +631,11 @@
       (note ? ' — ' + note : '');
   }
 
-  function submitTransfer(event) {
-    event.preventDefault();
-
+  function submitTransfer(form) {
     const from = account(document.getElementById('transferFrom').value);
     const to = account(document.getElementById('transferTo').value);
-    const amount = round2(document.getElementById('transferAmount').value);
-    const note = document.getElementById('transferNote').value.trim();
+    const amount = round2(document.getElementById('transactionAmount').value);
+    const note = document.getElementById('transactionDescription').value.trim();
 
     if (!from || !to) return alert('Select both accounts.');
     if (from === to) return alert('Choose two different accounts.');
@@ -663,7 +661,8 @@
     });
     txSave(list);
 
-    event.target.reset();
+    form.reset();
+    syncTransferFields();
     setPicker('transferFrom', '');
     setPicker('transferTo', '');
     renderAccounts();
@@ -872,35 +871,96 @@
     };
   }
 
-  // Account types with logos in the Add/Edit Account window
+  // Add/Edit Account window: tabs, with a list of wallets and logos
   function showTypeLogos() {
     const select = document.getElementById('ktAccountType');
     select.style.display = 'none';
     select.required = false;
-
-    let list = document.getElementById('ktTypeList');
-    if (!list) {
-      list = document.createElement('div');
-      list.id = 'ktTypeList';
-      select.after(list);
+    if (select.previousElementSibling) {
+      select.previousElementSibling.style.display = 'none';
     }
-    list.replaceChildren();
 
-    Array.from(select.options).forEach(option => {
-      if (!option.value || (select.disabled && option.value !== select.value)) return;
+    let box = document.getElementById('ktTypeList');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ktTypeList';
+      select.after(box);
+    }
 
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'kt-picker-option';
-      button.innerHTML = logoHTML({ type: option.value }) +
-        `<span>${safe(option.text)}</span>`;
-      const mark = () => list.querySelectorAll('button').forEach(other => {
-        other.style.background = other === button ? '#352044' : '';
+    const tabs = document.createElement('div');
+    tabs.style.cssText = 'display:flex;gap:4px;overflow-x:auto;padding:4px;' +
+      'background:#0b0811;border-radius:10px';
+    const list = document.createElement('div');
+    list.style.cssText = 'max-height:240px;overflow-y:auto;margin-top:8px';
+    box.replaceChildren(tabs, list);
+
+    const values = Array.from(select.options).map(o => o.value)
+      .filter(value => value && (!select.disabled || value === select.value))
+      .sort((x, y) => x === 'cash' ? -1 : y === 'cash' ? 1 :
+        services[x].name.localeCompare(services[y].name));
+
+    function showWallets() {
+      list.replaceChildren();
+      values.forEach(value => {
+        const name = services[value].name +
+          (value === 'cash' || services[value].name.endsWith('Wallet') ? '' : ' – Wallet');
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'kt-picker-option';
+        row.style.borderBottom = '1px solid #352743';
+        row.style.background = value === select.value ? '#352044' : '';
+        row.innerHTML = logoHTML({ type: value }) + `<span>${safe(name)}</span>`;
+        row.onclick = () => {
+          select.value = value;
+          list.querySelectorAll('button').forEach(other => {
+            other.style.background = other === row ? '#352044' : '';
+          });
+        };
+        list.appendChild(row);
       });
-      button.onclick = () => { select.value = option.value; mark(); };
-      list.appendChild(button);
-      if (option.value === select.value) mark();
+    }
+
+    ['Wallet', 'Savings', 'Credit', 'Loans', 'Investments'].forEach((text, index) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.textContent = text;
+      tab.style.cssText = 'flex:1;border:0;border-radius:7px;padding:9px 10px;' +
+        'font-size:11px;color:white;background:' + (index ? 'transparent' : '#7e22ce');
+      tab.onclick = () => {
+        tabs.querySelectorAll('button').forEach(other => {
+          other.style.background = other === tab ? '#7e22ce' : 'transparent';
+        });
+        if (index === 0) return showWallets();
+        if (!select.disabled) select.value = '';
+        list.innerHTML = `<div class="kt-empty">${text} coming soon.</div>`;
+      };
+      tabs.appendChild(tab);
     });
+
+    showWallets();
+  }
+
+  // Round + button at the bottom center: goes straight to Add Transaction
+  function addPlusButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '+';
+    button.setAttribute('aria-label', 'Add transaction');
+    button.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' +
+      'bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:90;' +
+      'width:58px;height:58px;border:0;border-radius:50%;color:white;' +
+      'font-size:30px;line-height:1;cursor:pointer;' +
+      'background:linear-gradient(110deg,#7e22ce,#a855f7);' +
+      'box-shadow:0 8px 24px #0009';
+
+    button.onclick = () => {
+      document.querySelector('.nav-item[data-page="transactions"]')?.click();
+      document.getElementById('transactionType')?.focus({ preventScroll: true });
+    };
+
+    document.body.appendChild(button);
+    // Space so the button doesn't cover the bottom of the page
+    document.body.style.paddingBottom = '90px';
   }
 
   function init() {
@@ -915,8 +975,9 @@
     createBankPanel();
     modal();
     addTransactionAccountField();
-    addTransferForm();
+    addTransferOption();
     patchDashboard();
+    addPlusButton();
 
     document.addEventListener('click', event => {
       const edit = event.target.closest('[data-edit]');
@@ -924,8 +985,13 @@
       const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
       if (edit) openAccountModal(edit.dataset.edit);
-      if (add) openAccountModal();
-      if (edit || add) showTypeLogos();
+      if (add && accounts.length >= 4) {
+        alert('Maximum accounts reached. Buy Premium to get unlimited accounts and other perks.');
+      } else if (add) {
+        openAccountModal();
+        showTypeLogos();
+      }
+      if (edit) showTypeLogos();
       if (remove) removeAccount(remove.dataset.remove);
     });
 
