@@ -44,3 +44,27 @@ function logout() {
     window.location.replace("index.html");
 }
 $("logoutButton")?.addEventListener("click", logout);
+
+/* =====================================
+   RESET BUSINESS MODE DATA
+===================================== */
+$("resetBusinessDataButton")?.addEventListener("click", () => {
+    const first = confirm("Reset ALL Business Mode data? This permanently deletes Business Mode records only. Personal Mode data will stay untouched.");
+    if (!first) return;
+    const second = prompt('To confirm, type RESET BUSINESS');
+    if (second !== "RESET BUSINESS") {
+        if (second !== null) alert("Reset cancelled. The confirmation text did not match.");
+        return;
+    }
+
+    const businessKeys = [];
+    for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key && (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_"))) {
+            businessKeys.push(key);
+        }
+    }
+    businessKeys.forEach(key => localStorage.removeItem(key));
+    alert("Business Mode data has been reset. Personal Mode data was not changed.");
+    window.location.reload();
+});
