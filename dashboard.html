@@ -202,8 +202,12 @@
                     <input type="number" id="transactionAmount" min="0.01" step="0.01" placeholder="0.00" required>
                 </div>
                 <div class="form-group">
-                    <label for="transactionDateTime">Date and time</label>
-                    <input type="datetime-local" id="transactionDateTime" required>
+                    <label for="transactionDate">Date</label>
+                    <input type="date" id="transactionDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="transactionTime">Time</label>
+                    <input type="time" id="transactionTime" required>
                 </div>
                 <button type="submit" class="primary-button">Add Transaction</button>
             </form>
@@ -308,6 +312,6 @@
     </div>
 
     <script src="dashboard.js?v=transaction-history-nav-fix-20261228"></script>
-    <script src="accounts.js?v=responsive-transaction-tabs-20261228"></script>
+    <script src="accounts.js?v=separate-date-time-equal-tabs-20261228"></script>
 </body>
 </html>
