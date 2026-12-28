@@ -157,6 +157,11 @@
     style.id = 'ktAccountStyles';
 
     style.textContent = `
+      .kt-transaction-type-tabs { display:flex; width:100%; gap:8px; margin-top:8px; padding:5px; background:#0b0811; border:1px solid rgba(168,85,247,.18); border-radius:11px; }
+      .kt-transaction-type-tab { flex:1; min-width:0; padding:11px 8px; border:0; border-radius:8px; background:transparent; color:#b9a9c7; font:600 13px Inter,sans-serif; cursor:pointer; transition:background .18s,color .18s; }
+      .kt-transaction-type-tab.active { color:#fff; background:linear-gradient(110deg,#7e22ce,#a855f7); box-shadow:0 3px 12px rgba(168,85,247,.2); }
+      #transactionDateTime { color-scheme:dark; }
+      @media(max-width:380px) { .kt-transaction-type-tabs { gap:4px; } .kt-transaction-type-tab { padding:10px 4px; font-size:12px; } }
       .kt-accounts-panel { margin:0 0 22px; padding:21px; background:rgba(19,14,28,.94); border:1px solid rgba(168,85,247,.2); border-radius:13px; }
       .kt-accounts-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:17px; }
       .kt-accounts-heading h3 { font-size:17.25px; margin:0 0 5px; }
@@ -663,6 +668,7 @@
     const form = document.getElementById('transactionForm');
     if (!modal || !form) return;
     form.reset();
+    resetTransactionDateTime();
     setPicker('transactionAccount', item.id);
     setPicker('transferFrom', item.id);
     const accountButton = document.getElementById('transactionAccountButton');
@@ -710,6 +716,31 @@
       type.add(new Option('Transfer', 'transfer'));
     }
 
+    // LeMoneyD-style horizontal transaction type selector.
+    let tabs = document.getElementById('ktTransactionTypeTabs');
+    if (!tabs) {
+      tabs = document.createElement('div');
+      tabs.id = 'ktTransactionTypeTabs';
+      tabs.className = 'kt-transaction-type-tabs';
+      tabs.setAttribute('role', 'group');
+      tabs.setAttribute('aria-label', 'Transaction type');
+      type.parentElement.appendChild(tabs);
+      type.style.display = 'none';
+      [['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']].forEach(([value, title]) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'kt-transaction-type-tab';
+        tab.dataset.type = value;
+        tab.textContent = title;
+        tab.setAttribute('aria-pressed', value === type.value ? 'true' : 'false');
+        tab.addEventListener('click', () => {
+          type.value = value;
+          syncTransferFields();
+        });
+        tabs.appendChild(tab);
+      });
+    }
+
     let fields = document.getElementById('ktTransferFields');
     if (!fields) {
       fields = document.createElement('div');
@@ -727,8 +758,13 @@
   }
 
   function syncTransferFields() {
-    const isTransfer =
-      document.getElementById('transactionType').value === 'transfer';
+    const selectedType = document.getElementById('transactionType').value;
+    const isTransfer = selectedType === 'transfer';
+    document.querySelectorAll('.kt-transaction-type-tab').forEach(tab => {
+      const active = tab.dataset.type === selectedType;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     const description = document.getElementById('transactionDescription');
     const button = document.getElementById('transactionSubmit');
 
@@ -742,6 +778,21 @@
     const caption = document.querySelector('label[for="transactionDescription"]');
     if (caption) caption.textContent = isTransfer ? 'Note (optional)' : 'Description';
     if (button) button.textContent = isTransfer ? 'Transfer Money' : 'Add Transaction';
+  }
+
+  function transactionDateValue() {
+    const field = document.getElementById('transactionDateTime');
+    if (!field) return new Date().toISOString();
+    const chosen = field.value ? new Date(field.value) : new Date();
+    return Number.isNaN(chosen.getTime()) ? new Date().toISOString() : chosen.toISOString();
+  }
+
+  function resetTransactionDateTime() {
+    const field = document.getElementById('transactionDateTime');
+    if (!field) return;
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    field.value = local.toISOString().slice(0, 16);
   }
 
   function round2(value) {
@@ -776,7 +827,7 @@
       id: Date.now(), type, description, amount,
       accountId: selected.id,
       accountName: label(selected),
-      date: new Date().toISOString()
+      date: transactionDateValue()
     });
     txSave(list);
     announceTransactionsChanged();
@@ -819,7 +870,7 @@
       toAccountId: to.id,
       fromAccountName: label(from),
       toAccountName: label(to),
-      date: new Date().toISOString()
+      date: transactionDateValue()
     });
     txSave(list);
     announceTransactionsChanged();
@@ -1144,6 +1195,7 @@
     addTransferOption();
     patchDashboard();
     addTransactionModal();
+    resetTransactionDateTime();
 
     document.addEventListener('click', event => {
       const edit = event.target.closest('[data-edit]');
