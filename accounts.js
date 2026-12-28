@@ -104,7 +104,7 @@
       ? 'kt-account-logo'
       : 'kt-picker-logo';
     const size = variant === 'account' ? 40 : 32;
-    const isRemoteLogo = /^https?:\\/\\//i.test(service.logo);
+    const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
     const logoSrc = isRemoteLogo
       ? service.logo
       : new URL(service.logo, logoAssetBase).href;
