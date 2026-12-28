@@ -76,6 +76,17 @@
             <section class="page-section" id="purchases"><div class="section-heading"><h2>Purchases</h2></div><div class="placeholder-panel"><div class="placeholder-icon">＋</div><h3>Purchases</h3><span class="business-coming">Coming soon</span></div></section>
             <section class="page-section" id="reports"><div class="section-heading"><h2>Business Reports</h2></div><div class="placeholder-panel"><div class="placeholder-icon">▥</div><h3>Business Reports</h3><span class="business-coming">Coming soon</span></div></section>
             <section class="page-section" id="businessSettings"><div class="section-heading"><h2>Business Settings</h2></div>            <section class="panel settings-panel">
+                <h3>Backup &amp; Restore</h3>
+                <p class="settings-description">Download a separate copy of your Business Mode data or restore it on this device or another device.</p>
+                <div class="backup-actions">
+                    <button class="primary-button" id="downloadBusinessBackupButton" type="button">Download Business Backup</button>
+                    <label class="backup-upload-button" for="restoreBusinessBackupInput">Restore Business Backup</label>
+                    <input id="restoreBusinessBackupInput" type="file" accept=".json,application/json" hidden>
+                </div>
+                <small class="settings-description">This file contains Business Mode data only. Personal Mode data will not be included or changed.</small>
+                <p id="businessBackupStatus" class="backup-status" role="status" aria-live="polite"></p>
+            </section>
+            <section class="panel settings-panel">
                 <h3>Reset Business Mode</h3>
                 <p class="settings-description">Permanently delete data saved by Business Mode only. Your Personal Mode wallets, transactions, and savings goals will not be affected.</p>
                 <button class="danger-button" id="resetBusinessDataButton" type="button">Reset Business Mode Data</button>
@@ -102,6 +113,6 @@
     });
 })();
 </script>
-<script src="business.js?v=separate-mode-data-reset-20261228"></script>
+<script src="business.js?v=business-backup-restore-20261228"></script>
 </body>
 </html>
