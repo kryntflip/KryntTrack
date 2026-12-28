@@ -58,6 +58,11 @@
                     <span class="nav-icon">◎</span>
                     <span>Savings Goals</span>
                 </button>
+
+                <button class="nav-item" data-page="debts">
+                    <span class="nav-icon">₱</span>
+                    <span>Debt Tracker</span>
+                </button>
             </nav>
 
             <div class="sidebar-bottom">
@@ -289,6 +294,66 @@
                     </div>
                 </section>
 
+                <!-- DEBT TRACKER -->
+                <section class="page-section" id="debts">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Debt Tracker</h2>
+                            <p>Keep track of money you owe and money others owe you.</p>
+                        </div>
+                    </div>
+
+                    <div class="debt-summary-grid">
+                        <article class="stat-card">
+                            <div class="stat-heading"><span>You Owe</span><span class="stat-icon red">↗</span></div>
+                            <h3 id="debtOwedTotal">₱0.00</h3>
+                            <p>Remaining balance to pay</p>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-heading"><span>Owed to You</span><span class="stat-icon green">↙</span></div>
+                            <h3 id="debtReceivableTotal">₱0.00</h3>
+                            <p>Remaining balance to collect</p>
+                        </article>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Add a Debt Record</h3>
+                        <form id="debtForm" class="data-form">
+                            <div class="form-group">
+                                <label for="debtDirection">Debt Type</label>
+                                <select id="debtDirection" required>
+                                    <option value="owe">I Owe Someone</option>
+                                    <option value="owed">Someone Owes Me</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="debtPerson">Person / Company</label>
+                                <input id="debtPerson" type="text" placeholder="Who is involved?" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="debtAmount">Total Amount (₱)</label>
+                                <input id="debtAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="debtDueDate">Due Date (optional)</label>
+                                <input id="debtDueDate" type="date">
+                            </div>
+                            <div class="form-group debt-full-width">
+                                <label for="debtNote">Note (optional)</label>
+                                <input id="debtNote" type="text" placeholder="Reason or additional details">
+                            </div>
+                            <button type="submit" class="primary-button">Save Debt</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div><h3>Your Debt Records</h3><p>Record partial or full payments to keep balances updated.</p></div>
+                        </div>
+                        <div id="debtsList" class="empty-state">No debt records yet.</div>
+                    </div>
+                </section>
+
                 <!-- SETTINGS -->
                 <section class="page-section" id="settings">
                     <div class="section-heading">
@@ -335,7 +400,7 @@
         </main>
     </div>
 
-    <script src="dashboard.js?v=separate-mode-data-reset-20261228"></script>
+    <script src="dashboard.js?v=personal-debt-tracker-20261228"></script>
     <script src="accounts.js?v=reverted-transaction-tabs-20261228"></script>
 </body>
 </html>
