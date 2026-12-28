@@ -2220,3 +2220,17 @@ body[data-theme="pink"] .kt-tour-target{outline-color:rgba(232,121,168,.95)!impo
   .welcome-heading { align-items:flex-start; }
   .goal-target-plan { grid-template-columns:1fr 1fr; }
 }
+
+/* QUICK TUTORIAL: fit the full visible screen on phones, including forced desktop-site mode */
+@media (pointer: coarse) and (hover: none) {
+  #ktTutorial.kt-onboarding-overlay { position:fixed; inset:0; width:100%; min-width:0; box-sizing:border-box; align-items:flex-end; justify-content:center; padding:10px 10px calc(10px + env(safe-area-inset-bottom)); }
+  #ktTutorial .kt-tutorial-card { box-sizing:border-box; width:100%; max-width:560px; max-height: min(42dvh, 340px); overflow-y:auto; overscroll-behavior:contain; margin:0 auto; padding:16px; }
+  #ktTutorial .kt-tutorial-card h2 { font-size:clamp(18px, 5vw, 22px); line-height:1.25; }
+  #ktTutorial .kt-tutorial-card p { font-size:clamp(12px, 3.4vw, 14px); line-height:1.5; }
+  #ktTutorial .kt-tutorial-actions { position:sticky; bottom:0; padding-top:10px; background:inherit; }
+  .kt-tour-spotlight { box-sizing:border-box; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+}
+@media (pointer: coarse) and (hover: none) and (orientation:landscape) {
+  #ktTutorial .kt-tutorial-card { max-height: min(48dvh, 220px); padding:12px 16px; }
+  #ktTutorial .kt-tutorial-card p { margin-bottom:10px; }
+}
