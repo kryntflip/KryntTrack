@@ -1222,71 +1222,44 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
 }
 
 
-/* Pink Mode transition: soft, transparent petals bloom without hiding the dashboard */
+/* Pink Mode transition: 60 FPS particle scatter, then gradual reveal */
 #pinkBloomTransition {
     position:fixed;
     inset:0;
     z-index:45;
     pointer-events:none;
     overflow:hidden;
-    background:radial-gradient(circle at center, rgba(255,190,218,.18) 0%, rgba(255,190,218,.10) 22%, transparent 58%);
-    will-change:opacity;
+    contain:strict;
     transform:translateZ(0);
-    animation:kryntPinkBloomGlow 2s ease-out forwards;
+    animation:kryntParticleReveal 4s linear forwards;
 }
-#pinkBloomTransition::before {
-    content:"";
+.krynt-pink-particle {
     position:absolute;
-    width:min(48vmin,420px);
-    aspect-ratio:1;
     left:50%;
     top:50%;
-    border-radius:50%;
-    transform:translate3d(-50%,-50%,0) scale(.08) rotate(-18deg);
-    will-change:transform,opacity;
-    backface-visibility:hidden;
+    width:var(--particle-size,7px);
+    height:var(--particle-size,7px);
+    border-radius:var(--particle-radius,50%);
+    background:var(--particle-color,rgba(235,112,163,.72));
+    box-shadow:0 0 9px rgba(232,119,166,.16);
     opacity:0;
-    background:
-        radial-gradient(ellipse 24% 48% at 50% 7%, rgba(246,145,187,.32) 0 95%, transparent 100%),
-        radial-gradient(ellipse 24% 48% at 50% 93%, rgba(246,145,187,.32) 0 95%, transparent 100%),
-        radial-gradient(ellipse 24% 48% at 7% 50%, rgba(246,145,187,.32) 0 95%, transparent 100%),
-        radial-gradient(ellipse 24% 48% at 93% 50%, rgba(246,145,187,.32) 0 95%, transparent 100%),
-        radial-gradient(ellipse 24% 48% at 19% 19%, rgba(255,183,211,.34) 0 95%, transparent 100%),
-        radial-gradient(ellipse 24% 48% at 81% 81%, rgba(255,183,211,.34) 0 95%, transparent 100%);
-    animation:kryntPinkPetals 2s cubic-bezier(.18,.72,.22,1) forwards;
-}
-#pinkBloomTransition::after {
-    content:"";
-    position:absolute;
-    width:16px;
-    height:16px;
-    left:50%;
-    top:50%;
-    border-radius:50%;
-    background:rgba(255,255,255,.65);
-    box-shadow:0 0 0 12px rgba(245,160,194,.12), 0 0 42px 22px rgba(231,111,160,.20);
     transform:translate3d(-50%,-50%,0) scale(.2);
     will-change:transform,opacity;
-    backface-visibility:hidden;
-    opacity:0;
-    animation:kryntPinkBloomSpark 1.8s ease-out forwards;
+    animation:kryntParticleScatter 4s linear forwards;
+    animation-delay:var(--particle-delay,0s);
 }
-@keyframes kryntPinkPetals {
-    0% { opacity:0; transform:translate3d(-50%,-50%,0) scale(.08) rotate(-18deg); }
-    18% { opacity:.95; }
-    72% { opacity:.58; }
-    100% { opacity:0; transform:translate3d(-50%,-50%,0) scale(5.2) rotate(22deg); }
+@keyframes kryntParticleReveal {
+    0% { background:rgba(247,174,204,0); }
+    18% { background:rgba(247,174,204,.22); }
+    38% { background:rgba(247,174,204,.13); }
+    100% { background:rgba(247,174,204,0); }
 }
-@keyframes kryntPinkBloomGlow {
-    0% { opacity:0; }
-    25% { opacity:1; }
-    100% { opacity:0; }
-}
-@keyframes kryntPinkBloomSpark {
+@keyframes kryntParticleScatter {
     0% { opacity:0; transform:translate3d(-50%,-50%,0) scale(.2); }
-    20% { opacity:.9; }
-    100% { opacity:0; transform:translate3d(-50%,-50%,0) scale(5); }
+    12% { opacity:.9; }
+    34% { opacity:.72; }
+    100% { opacity:0; transform:translate3d(calc(-50% + var(--particle-x)),calc(-50% + var(--particle-y)),0) scale(.65) rotate(var(--particle-rotate,90deg)); }
 }
 @media (prefers-reduced-motion:reduce) {
-    #pinkBloomTransition, #pinkBloomTransition::before, #pinkBloomTransition::after { animation-duration:1ms; }
+    #pinkBloomTransition, .krynt-pink-particle { animation-duration:1ms; animation-delay:0ms; }
 }
