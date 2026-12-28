@@ -248,19 +248,15 @@
   }
 
   function createAccountPanel() {
-    const overview = document.getElementById('overview');
-    const stats = overview?.querySelector('.stats-grid');
-    if (!stats) return;
-
+    const mount = document.getElementById('ktAccountsFront');
+    if (!mount) return;
     let panel = document.getElementById('ktAccountsPanel');
-
     if (!panel) {
       panel = document.createElement('section');
       panel.id = 'ktAccountsPanel';
       panel.className = 'kt-accounts-panel';
-      stats.insertAdjacentElement('afterend', panel);
+      mount.appendChild(panel);
     }
-
     panel.innerHTML = panelHTML();
   }
 
@@ -955,7 +951,8 @@
       'width:58px;height:58px;border:0;border-radius:50%;color:white;' +
       'font-size:30px;line-height:1;cursor:pointer;' +
       'background:linear-gradient(110deg,#7e22ce,#a855f7);' +
-      'box-shadow:0 8px 24px #0009';
+      'box-shadow:0 8px 24px #0009;' +
+      'display:' + (document.getElementById('overview')?.classList.contains('active') ? 'grid' : 'none') + ';'
 
     button.onclick = () => {
       document.querySelector('.nav-item[data-page="transactions"]')?.click();
@@ -963,6 +960,11 @@
     };
 
     document.body.appendChild(button);
+    document.querySelectorAll('[data-page]').forEach(nav => {
+      nav.addEventListener('click', () => {
+        button.style.display = nav.dataset.page === 'overview' ? 'grid' : 'none';
+      });
+    });
     // Space so the button doesn't cover the bottom of the page
     document.body.style.paddingBottom = '90px';
   }
