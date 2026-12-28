@@ -24,8 +24,8 @@
       color: '#166534'
     },
     shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/ckdU95ZSFk569Al2dICUj024-NR6RFdqNs0PDL7f-lHOjqRKijEMAemdHUAOwMT7VL2ptWz2wEOvxeKqHdye=w240-h480', color: '#ee4d2d' },
-    lazada: { name: 'Lazada Wallet', logo: 'https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA=w240-h480', color: '#0f146d' },
-    tiktok: { name: 'TikTok Wallet', logo: 'https://play-lh.googleusercontent.com/U07AzIaLq2iMqMCMtnM5iiSrzy7__SmOkD5qeH1vWy745-0rCv6LbSRuyjlDN-4s8EDW1UkHJPrrpd5jYNNkgA=w240-h480', color: '#111111' },
+    lazada: { name: 'Lazada', logo: 'https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA=w240-h480', color: '#0f146d' },
+    tiktok: { name: 'TikTok', logo: 'https://play-lh.googleusercontent.com/U07AzIaLq2iMqMCMtnM5iiSrzy7__SmOkD5qeH1vWy745-0rCv6LbSRuyjlDN-4s8EDW1UkHJPrrpd5jYNNkgA=w240-h480', color: '#111111' },
     gcash: {
       name: 'GCash',
       logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc=w240-h480',
@@ -98,21 +98,28 @@
 
   function logoHTML(item, variant = 'picker') {
     const service = services[item.type];
+    if (!service?.logo) return '';
+
     const logoClass = variant === 'account'
       ? 'kt-account-logo'
       : 'kt-picker-logo';
+    const size = variant === 'account' ? 40 : 32;
+    const isRemoteLogo = /^https?:\\/\\//i.test(service.logo);
+    const logoSrc = isRemoteLogo
+      ? service.logo
+      : new URL(service.logo, logoAssetBase).href;
 
-    if (!service?.logo) return '';
-
-    const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
-    const logoSrc = isRemoteLogo ? service.logo : new URL(service.logo, logoAssetBase).href;
-
-    return `<img class="${logoClass}"
+    return `<img
+      class="${logoClass}"
       src="${logoSrc}"
       alt="${safe(service.name)}"
+      width="${size}"
+      height="${size}"
       loading="eager"
-      decoding="async"
-      onerror="this.onerror=null;this.style.display='none';">`;
+      decoding="sync"
+      referrerpolicy="no-referrer"
+      style="display:block;width:${size}px;height:${size}px;min-width:${size}px;min-height:${size}px;object-fit:contain;flex-shrink:0;"
+    >`;
   }
 
   function styles() {
@@ -130,8 +137,9 @@
       .kt-account-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
       .kt-account-card { min-width:0; padding:15px; background:linear-gradient(145deg,#21152d,#100b18); border:1px solid rgba(168,85,247,.17); border-radius:11px; }
       .kt-account-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
-      .kt-account-logo, .kt-picker-logo, .kt-picker-fallback { display:block; width:39px; height:39px; flex-shrink:0; border-radius:10px; object-fit:cover; background:#21152d; }
-      .kt-picker-logo { width:28px; height:28px; }
+      .kt-account-logo, .kt-picker-logo { display:block; flex-shrink:0; border-radius:10px; object-fit:contain; background:transparent; }
+      .kt-account-logo { width:40px; height:40px; }
+      .kt-picker-logo { width:32px; height:32px; }
       .kt-picker-fallback { display:inline-grid; place-items:center; color:white; font-weight:800; background:#a855f7; }
       .kt-account-name { font-size:11px; font-weight:700; }
       .kt-account-balance { font-size:17px; font-weight:800; }
@@ -202,12 +210,17 @@
         const card = document.createElement('article');
         card.className = 'kt-account-card';
 
+        const accountTitle = item.nickname || service.name;
+        const serviceSubtitle = item.nickname && item.nickname !== service.name
+          ? `<div class="kt-account-label">${safe(service.name)}</div>`
+          : '';
+
         card.innerHTML = `
           <div class="kt-account-top">
             ${logoHTML(item, 'account')}
             <div>
-              <div class="kt-account-name">${safe(label(item))}</div>
-              <div class="kt-account-label">${safe(service.name)}</div>
+              <div class="kt-account-name">${safe(accountTitle)}</div>
+              ${serviceSubtitle}
             </div>
           </div>
           <div class="kt-account-balance">${money(item.balance)}</div>
@@ -905,8 +918,7 @@
     function showWallets() {
       list.replaceChildren();
       values.forEach(value => {
-        const name = services[value].name +
-          (value === 'cash' || services[value].name.endsWith('Wallet') ? '' : ' – Wallet');
+        const name = services[value].name;
         const row = document.createElement('button');
         row.type = 'button';
         row.className = 'kt-picker-option';
