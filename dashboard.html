@@ -233,6 +233,57 @@
                         </article>
                     </div>
 
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Monthly Overview</h3>
+                                <p>Track your totals for a selected month and year.</p>
+                            </div>
+                        </div>
+                        <div class="data-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px;">
+                            <div class="form-group">
+                                <label for="historyMonth">Month</label>
+                                <select id="historyMonth">
+                                    <option value="0">January</option><option value="1">February</option>
+                                    <option value="2">March</option><option value="3">April</option>
+                                    <option value="4">May</option><option value="5">June</option>
+                                    <option value="6">July</option><option value="7">August</option>
+                                    <option value="8">September</option><option value="9">October</option>
+                                    <option value="10">November</option><option value="11">December</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="historyYear">Year</label>
+                                <select id="historyYear"></select>
+                            </div>
+                        </div>
+                        <div class="stats-grid" style="margin-bottom:18px;">
+                            <article class="stat-card"><div class="stat-heading"><span>Total Income</span><span class="stat-icon green">↗</span></div><h3 id="historyMonthIncome">₱0.00</h3><p>Selected month</p></article>
+                            <article class="stat-card"><div class="stat-heading"><span>Total Expenses</span><span class="stat-icon red">↘</span></div><h3 id="historyMonthExpenses">₱0.00</h3><p>Selected month</p></article>
+                            <article class="stat-card"><div class="stat-heading"><span>Net Total</span><span class="stat-icon purple">₱</span></div><h3 id="historyMonthNet">₱0.00</h3><p>Income minus expenses</p></article>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Year Overview</h3>
+                                <p>Full-year totals and a January–December breakdown for the selected year.</p>
+                            </div>
+                        </div>
+                        <div class="stats-grid" style="margin-bottom:18px;">
+                            <article class="stat-card"><div class="stat-heading"><span>Total Income</span><span class="stat-icon green">↗</span></div><h3 id="historyYearIncome">₱0.00</h3><p>Selected year</p></article>
+                            <article class="stat-card"><div class="stat-heading"><span>Total Expenses</span><span class="stat-icon red">↘</span></div><h3 id="historyYearExpenses">₱0.00</h3><p>Selected year</p></article>
+                            <article class="stat-card"><div class="stat-heading"><span>Net Total</span><span class="stat-icon purple">₱</span></div><h3 id="historyYearNet">₱0.00</h3><p>Income minus expenses</p></article>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table style="width:100%;border-collapse:collapse;min-width:560px;text-align:left;">
+                                <thead><tr><th style="padding:12px;">Month</th><th style="padding:12px;">Income</th><th style="padding:12px;">Expenses</th><th style="padding:12px;">Net Total</th></tr></thead>
+                                <tbody id="historyYearBreakdown"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
                 </section>
 
                 <!-- DIGITAL BANKS -->
@@ -286,55 +337,6 @@
                         <p>Review all your recorded transactions.</p>
                     </div>
 
-                    <div class="panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Monthly Overview</h3>
-                                <p>Track your totals for a selected month and year.</p>
-                            </div>
-                        </div>
-                        <div class="data-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px;">
-                            <div class="form-group">
-                                <label for="historyMonth">Month</label>
-                                <select id="historyMonth">
-                                    <option value="0">January</option><option value="1">February</option>
-                                    <option value="2">March</option><option value="3">April</option>
-                                    <option value="4">May</option><option value="5">June</option>
-                                    <option value="6">July</option><option value="7">August</option>
-                                    <option value="8">September</option><option value="9">October</option>
-                                    <option value="10">November</option><option value="11">December</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="historyYear">Year</label>
-                                <select id="historyYear"></select>
-                            </div>
-                        </div>
-                        <div class="stats-grid" style="margin-bottom:18px;">
-                            <article class="stat-card"><div class="stat-heading"><span>Total Income</span><span class="stat-icon green">↗</span></div><h3 id="historyMonthIncome">₱0.00</h3><p>Selected month</p></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Total Expenses</span><span class="stat-icon red">↘</span></div><h3 id="historyMonthExpenses">₱0.00</h3><p>Selected month</p></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Net Total</span><span class="stat-icon purple">₱</span></div><h3 id="historyMonthNet">₱0.00</h3><p>Income minus expenses</p></article>
-                        </div>
-                    </div>
-                    <div class="panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Year Overview</h3>
-                                <p>Full-year totals and a January–December breakdown for the selected year.</p>
-                            </div>
-                        </div>
-                        <div class="stats-grid" style="margin-bottom:18px;">
-                            <article class="stat-card"><div class="stat-heading"><span>Total Income</span><span class="stat-icon green">↗</span></div><h3 id="historyYearIncome">₱0.00</h3><p>Selected year</p></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Total Expenses</span><span class="stat-icon red">↘</span></div><h3 id="historyYearExpenses">₱0.00</h3><p>Selected year</p></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Net Total</span><span class="stat-icon purple">₱</span></div><h3 id="historyYearNet">₱0.00</h3><p>Income minus expenses</p></article>
-                        </div>
-                        <div style="overflow-x:auto;">
-                            <table style="width:100%;border-collapse:collapse;min-width:560px;text-align:left;">
-                                <thead><tr><th style="padding:12px;">Month</th><th style="padding:12px;">Income</th><th style="padding:12px;">Expenses</th><th style="padding:12px;">Net Total</th></tr></thead>
-                                <tbody id="historyYearBreakdown"></tbody>
-                            </table>
-                        </div>
-                    </div>
                     <div class="panel">
                         <div class="panel-heading">
                             <div>
