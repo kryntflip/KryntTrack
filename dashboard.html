@@ -615,13 +615,13 @@
 
                     <div class="panel settings-panel">
                         <h3>Backup &amp; Restore</h3>
-                        <p class="settings-description">Download a copy of your Personal Mode data or restore it on this device or another device.</p>
+                        <p class="settings-description">Download a separate copy of your Personal Mode data or restore it on this device or another device.</p>
                         <div class="backup-actions">
-                            <button class="primary-button" id="downloadBackupButton" type="button">Download Backup</button>
-                            <label class="backup-upload-button" for="restoreBackupInput">Restore from File</label>
+                            <button class="primary-button" id="downloadBackupButton" type="button">Download Personal Backup</button>
+                            <label class="backup-upload-button" for="restoreBackupInput">Restore Personal Backup</label>
                             <input id="restoreBackupInput" type="file" accept=".json,application/json" hidden>
                         </div>
-                        <small class="settings-description">Your backup is a JSON file. Keep it somewhere safe. Restoring replaces the current Personal Mode records on this device.</small>
+                        <small class="settings-description">Personal Mode backups contain only Personal Mode records. Business Mode has its own separate backup in Business Settings.</small>
                         <p id="backupStatus" class="backup-status" role="status" aria-live="polite"></p>
                     </div>
 
