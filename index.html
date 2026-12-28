@@ -19,8 +19,14 @@
 @keyframes ktFloat{50%{transform:translateY(-5px)}}
 @keyframes ktLoadProgress{to{width:100%}}
 
-.welcome-container{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:32px 18px;background:radial-gradient(ellipse at 50% 0%,rgba(126,58,242,.2),transparent 48%),#08060d;color:#f8f5ff;font-family:Inter,sans-serif}
+.welcome-container{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:32px 18px;background:transparent;color:#f8f5ff;font-family:Inter,sans-serif}
 .welcome-card{width:min(100%,600px);margin:auto;padding:clamp(24px,5vw,44px);border:1px solid rgba(168,85,247,.25);border-radius:24px;background:rgba(20,15,31,.97);box-shadow:0 24px 80px rgba(0,0,0,.4)}
+.welcome-super-krynt{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 20px;max-width:390px}
+.welcome-super-krynt svg{display:block;flex:0 0 auto;width:112px;height:132px;overflow:visible}
+.welcome-bot-bubble{position:relative;padding:13px 16px;border:1px solid rgba(192,132,252,.55);border-radius:17px 17px 17px 5px;background:linear-gradient(145deg,#fff,#f1e7ff);color:#382052;font-size:12px;font-weight:700;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.welcome-bot-bubble:before{content:"";position:absolute;left:-7px;bottom:13px;width:12px;height:12px;background:#fff;border-left:1px solid rgba(192,132,252,.55);border-bottom:1px solid rgba(192,132,252,.55);transform:rotate(45deg)}
+.welcome-super-krynt .hero-head{fill:#b9a0ff;stroke:#e9d5ff;stroke-width:2}.welcome-super-krynt .hero-cape{fill:#7e22ce;stroke:#c4b5fd;stroke-width:1.5}.welcome-super-krynt .hero-antenna,.welcome-super-krynt .hero-arm,.welcome-super-krynt .hero-leg{fill:none;stroke:#9b7ad8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.welcome-super-krynt .hero-antenna-tip{fill:#c084fc}.welcome-super-krynt .hero-ear,.welcome-super-krynt .hero-fist{fill:#8b5cf6;stroke:#e9d5ff;stroke-width:1.5}.welcome-super-krynt .hero-eye,.welcome-super-krynt .hero-brow,.welcome-super-krynt .hero-smile{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}.welcome-super-krynt .hero-torso{fill:#8b5cf6;stroke:#e9d5ff;stroke-width:2}.welcome-super-krynt .hero-logo{fill:#fff}.welcome-super-krynt .hero-belt{fill:#40205f;stroke:#c4b5fd;stroke-width:1}.welcome-super-krynt .hero-buckle,.welcome-super-krynt .hero-boot{fill:#4a286f;stroke:#d8b4fe;stroke-width:1}
+@media(max-width:480px){.welcome-super-krynt{gap:8px;margin-bottom:18px}.welcome-super-krynt svg{width:92px;height:112px}.welcome-bot-bubble{font-size:11px;padding:11px 13px}}
 .welcome-brand{text-align:center;margin:0 auto 30px}.welcome-logo{width:68px;height:58px;margin:0 auto 12px}.welcome-brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.5px}.welcome-brand p{font-size:9px;letter-spacing:1.8px;color:#a99bbd;font-weight:700;margin:7px 0 0}
 #welcomeStep,#termsStep{width:100%;max-width:480px;margin:0 auto}.welcome-copy{text-align:center;max-width:450px;margin:0 auto 22px}.welcome-copy h2{font-size:clamp(34px,7vw,44px);line-height:1.1;letter-spacing:-1.5px;margin:0 0 13px;font-weight:800}.welcome-copy p{color:#b9afc8;line-height:1.7;font-size:13px;margin:0}
 .welcome-points{display:grid;gap:10px;margin:24px auto;padding:0;list-style:none;text-align:left}.welcome-points li{padding:14px 16px;border:1px solid rgba(255,255,255,.055);border-radius:12px;background:rgba(255,255,255,.035);color:#d8d0e2;font-size:12.5px;line-height:1.6}.welcome-points li strong{color:#eadcff}
@@ -44,6 +50,20 @@
 <main class="welcome-container"><section class="welcome-card">
 <div class="welcome-brand"><div class="welcome-logo"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"><polygon points="12,10 43,0 43,42 12,72" fill="#a855f7"/><polygon points="43,42 87,0 118,0 53,58" fill="#fff"/><polygon points="43,58 53,58 118,100 77,100" fill="#888"/><polygon points="12,72 43,42 53,58 12,88" fill="#fff"/></svg></div><h1>Krynt<span>Track</span></h1><p>YOUR PERSONAL FINANCE WORKSPACE</p></div>
 <section id="welcomeStep">
+<div class="welcome-super-krynt" aria-label="Super Krynt greeting">
+<svg viewBox="0 0 100 112" role="img" aria-label="Super Krynt robot">
+<path class="hero-cape" d="M31 48 12 58 5 91 27 82 37 61Z"/><path class="hero-cape" d="M69 48 88 58 95 91 73 82 63 61Z"/>
+<path class="hero-antenna" d="M50 9V16"/><circle class="hero-antenna-tip" cx="50" cy="7" r="4"/>
+<path class="hero-head" d="M27 19Q27 13 35 13H65Q73 13 73 21V42Q73 51 64 53H36Q27 51 27 42Z"/>
+<path class="hero-ear" d="M27 29H20V41H29M73 29H80V41H71"/>
+<path class="hero-eye" d="m36 31 8 2-7 5Z M64 31l-8 2 7 5Z"/><path class="hero-brow" d="m34 27 11 2M66 27l-11 2"/><path class="hero-smile" d="M42 43Q50 48 58 43"/>
+<path class="hero-arm" d="M31 57 18 47 11 35M69 57 82 47 89 35"/><path class="hero-fist" d="M5 34Q2 28 7 24L13 22 19 28 15 38 9 40Z M95 34Q98 28 93 24L87 22 81 28 85 38 91 40Z"/>
+<path class="hero-torso" d="M31 53Q50 59 69 53L78 85Q50 99 22 85Z"/>
+<g class="hero-logo" transform="translate(41 66) scale(.16 .16)"><path d="M12 10 43 0v42L12 72Z"/><path d="M43 42 87 0h31L53 58Z"/><path d="m43 58 10 0 65 42H77Z"/><path d="M12 72 43 42l10 16-41 30Z"/></g>
+<path class="hero-belt" d="M25 83Q50 91 75 83L77 91Q50 101 23 91Z"/><path class="hero-buckle" d="M44 86H56V94H44Z"/><path class="hero-leg" d="M34 94 32 103H45L48 94M52 94 55 103H68L66 94"/><path class="hero-boot" d="M30 101H46L49 108H27Z M54 101H70L73 108H51Z"/>
+</svg>
+<div class="welcome-bot-bubble">Hi, I am Super Krynt! KryntTrack Bot</div>
+</div>
 <div class="welcome-copy"><h2>Welcome!</h2><p>Welcome to KryntTrack — a simple space to organize your money, monitor transactions, manage savings goals and debts, and keep your business records in a separate workspace.</p></div>
 <ul class="welcome-points"><li><strong>Personal Mode</strong> — manage your wallets, income, expenses, savings goals, and debts.</li><li><strong>Business Mode</strong> — keep business records separate from your personal finance data.</li><li><strong>Your data stays on this device</strong> — use Backup &amp; Restore to transfer your records to another device. Backups are your responsibility.</li></ul>
 <button id="showTermsButton" type="button">Proceed</button>
