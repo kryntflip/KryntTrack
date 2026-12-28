@@ -830,12 +830,20 @@ function initializeDashboardTheme() {
                 particle.style.setProperty("--particle-color", ["rgba(235,112,163,.76)", "rgba(255,190,214,.88)", "rgba(208,91,145,.66)"][index % 3]);
                 bloom.appendChild(particle);
             }
+            const magicWash = document.createElement("div");
+            magicWash.id = "pinkMagicWash";
+            magicWash.setAttribute("aria-hidden", "true");
+            document.body.appendChild(magicWash);
             document.body.appendChild(bloom);
+            /* Apply the pink palette immediately beneath the moving purple-pink magic veil. */
+            finishThemeChange(selected, save);
             choices.forEach(choice => { choice.checked = choice.value === selected; });
             bloom.addEventListener("animationend", event => {
                 if (event.target !== bloom || event.animationName !== "kryntParticleReveal") return;
-                finishThemeChange(selected, save);
                 bloom.remove();
+            });
+            magicWash.addEventListener("animationend", event => {
+                if (event.target === magicWash && event.animationName === "kryntMagicBlend") magicWash.remove();
             });
             return;
         }
