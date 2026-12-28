@@ -838,7 +838,9 @@ showPage("overview");
 (function initializeKryntBot() {
     const messageElement = $("kryntBotMessage");
     const botCard = $("kryntBotCard");
-    if (!messageElement || !botCard) return;
+    const speechCloud = $("superKryntSpeech");
+    const sidebarElement = $("sidebar");
+    if (!messageElement || !botCard || !speechCloud || !sidebarElement) return;
 
     const cheers = [
         "Small steps today build a stronger financial future.",
@@ -886,11 +888,25 @@ showPage("overview");
         const nextCheer = cheerQueue.shift();
         lastCheer = nextCheer;
         messageElement.textContent = nextCheer;
+        speechCloud.textContent = nextCheer;
+        speechCloud.classList.add("is-visible");
+        positionSuperKryntCloud();
         botCard.classList.remove("is-talking");
         void botCard.offsetWidth;
         botCard.classList.add("is-talking");
         window.clearTimeout(talkingTimer);
         talkingTimer = window.setTimeout(() => botCard.classList.remove("is-talking"), 1500);
+    }
+
+    function positionSuperKryntCloud() {
+        const cardRect = botCard.getBoundingClientRect();
+        const sidebarRect = sidebarElement.getBoundingClientRect();
+        const cloudWidth = Math.min(260, Math.max(150, window.innerWidth - sidebarRect.right - 28));
+        const left = Math.min(window.innerWidth - cloudWidth - 8, sidebarRect.right + 12);
+        const top = Math.max(12, Math.min(window.innerHeight - 110, cardRect.top + 18));
+        speechCloud.style.width = cloudWidth + "px";
+        speechCloud.style.left = Math.max(8, left) + "px";
+        speechCloud.style.top = top + "px";
     }
 
     botCard.addEventListener("click", showNextCheer);
@@ -900,6 +916,12 @@ showPage("overview");
             showNextCheer();
         }
     });
+    window.addEventListener("resize", () => {
+        if (speechCloud.classList.contains("is-visible")) positionSuperKryntCloud();
+    });
+    window.addEventListener("scroll", () => {
+        if (speechCloud.classList.contains("is-visible")) positionSuperKryntCloud();
+    }, true);
 
     showNextCheer();
     window.setInterval(showNextCheer, 5000);
