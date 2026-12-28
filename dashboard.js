@@ -814,12 +814,29 @@ function initializeDashboardTheme() {
             const bloom = document.createElement("div");
             bloom.id = "pinkBloomTransition";
             bloom.setAttribute("aria-hidden", "true");
+            const particleCount = 72;
+            for (let index = 0; index < particleCount; index += 1) {
+                const particle = document.createElement("span");
+                const angle = (Math.PI * 2 * index / particleCount) + (Math.random() - 0.5) * 0.22;
+                const distance = 28 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.72;
+                const size = 3 + Math.random() * 7;
+                particle.className = "krynt-pink-particle";
+                particle.style.setProperty("--particle-x", Math.cos(angle) * distance + "px");
+                particle.style.setProperty("--particle-y", Math.sin(angle) * distance + "px");
+                particle.style.setProperty("--particle-size", size + "px");
+                particle.style.setProperty("--particle-delay", (Math.random() * 0.12) + "s");
+                particle.style.setProperty("--particle-rotate", (Math.random() * 240 - 120) + "deg");
+                particle.style.setProperty("--particle-radius", Math.random() > 0.25 ? "50%" : "2px");
+                particle.style.setProperty("--particle-color", ["rgba(235,112,163,.76)", "rgba(255,190,214,.88)", "rgba(208,91,145,.66)"][index % 3]);
+                bloom.appendChild(particle);
+            }
             document.body.appendChild(bloom);
             choices.forEach(choice => { choice.checked = choice.value === selected; });
-            bloom.addEventListener("animationend", () => {
+            bloom.addEventListener("animationend", event => {
+                if (event.target !== bloom || event.animationName !== "kryntParticleReveal") return;
                 finishThemeChange(selected, save);
                 bloom.remove();
-            }, { once: true });
+            });
             return;
         }
         finishThemeChange(selected, save);
