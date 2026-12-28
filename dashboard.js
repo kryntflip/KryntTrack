@@ -52,7 +52,15 @@ if ($("currentDate")) {
 
 const sidebar = $("sidebar");
 const menuButton = $("menuButton");
+const sidebarBackdrop = $("sidebarBackdrop");
 const pageTitle = $("pageTitle");
+
+function setSidebarOpen(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle("open", Boolean(open));
+    if (sidebarBackdrop) sidebarBackdrop.classList.toggle("visible", Boolean(open));
+    if (menuButton) menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+}
 
 const pageNames = {
     overview: "Overview",
@@ -79,7 +87,7 @@ function showPage(page) {
 
     if (pageTitle) pageTitle.textContent = pageNames[page];
 
-    if (sidebar) sidebar.classList.remove("open");
+    setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -90,21 +98,19 @@ document.querySelectorAll("[data-page]").forEach(button => {
 });
 
 if (menuButton && sidebar) {
-    menuButton.addEventListener("click", () => {
-        sidebar.classList.toggle("open");
+    menuButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        setSidebarOpen(!sidebar.classList.contains("open"));
     });
 }
 
-document.addEventListener("click", event => {
-    if (
-        window.innerWidth <= 900 &&
-        sidebar &&
-        !sidebar.contains(event.target) &&
-        menuButton &&
-        !menuButton.contains(event.target)
-    ) {
-        sidebar.classList.remove("open");
-    }
+if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setSidebarOpen(false);
 });
 
 
