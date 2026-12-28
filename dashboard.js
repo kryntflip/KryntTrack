@@ -8,6 +8,106 @@ const username = "Admin";
 
 const $ = (id) => document.getElementById(id);
 
+const money = (amount) =>
+    "₱" + Number(amount || 0).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+function readStorage(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(value) ? value : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveStorage(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+let transactions = readStorage("kryntTrackTransactions");
+let goals = readStorage("kryntTrackGoals");
+
+
+/* =====================================
+   ACCOUNT DISPLAY
+===================================== */
+
+
+if ($("currentDate")) {
+    $("currentDate").textContent = new Date().toLocaleDateString("en-PH", {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+    });
+}
+
+
+/* =====================================
+   SIDEBAR NAVIGATION
+===================================== */
+
+const sidebar = $("sidebar");
+const menuButton = $("menuButton");
+const pageTitle = $("pageTitle");
+
+const pageNames = {
+    overview: "Overview",
+
+    banks: "Digital Banks",
+    history: "Transaction History",
+    goals: "Savings Goals",
+    debts: "Debt Tracker",
+    support: "Support the Creator",
+    faq: "Frequently Asked Questions",
+    settings: "Settings"
+};
+
+function showPage(page) {
+    if (!pageNames[page]) return;
+
+    document.querySelectorAll(".page-section").forEach(section => {
+        section.classList.toggle("active", section.id === page);
+    });
+
+    document.querySelectorAll(".nav-item[data-page]").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+    });
+
+    if (pageTitle) pageTitle.textContent = pageNames[page];
+
+    if (sidebar) sidebar.classList.remove("open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+        showPage(button.dataset.page);
+    });
+});
+
+if (menuButton && sidebar) {
+    menuButton.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+
+document.addEventListener("click", event => {
+    if (
+        window.innerWidth <= 900 &&
+        sidebar &&
+        !sidebar.contains(event.target) &&
+        menuButton &&
+        !menuButton.contains(event.target)
+    ) {
+        sidebar.classList.remove("open");
+    }
+});
+
+
 /* =====================================
    PROFILE NAME & REQUIRED WALKTHROUGH
 ===================================== */
@@ -157,106 +257,6 @@ const $ = (id) => document.getElementById(id);
     });
     if (skipButton) skipButton.addEventListener("click", closeTutorial);
 })();
-
-
-const money = (amount) =>
-    "₱" + Number(amount || 0).toLocaleString("en-PH", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
-
-function readStorage(key) {
-    try {
-        const value = JSON.parse(localStorage.getItem(key));
-        return Array.isArray(value) ? value : [];
-    } catch {
-        return [];
-    }
-}
-
-function saveStorage(key, data) {
-    localStorage.setItem(key, JSON.stringify(data));
-}
-
-let transactions = readStorage("kryntTrackTransactions");
-let goals = readStorage("kryntTrackGoals");
-
-
-/* =====================================
-   ACCOUNT DISPLAY
-===================================== */
-
-
-if ($("currentDate")) {
-    $("currentDate").textContent = new Date().toLocaleDateString("en-PH", {
-        weekday: "short",
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-    });
-}
-
-
-/* =====================================
-   SIDEBAR NAVIGATION
-===================================== */
-
-const sidebar = $("sidebar");
-const menuButton = $("menuButton");
-const pageTitle = $("pageTitle");
-
-const pageNames = {
-    overview: "Overview",
-
-    banks: "Digital Banks",
-    history: "Transaction History",
-    goals: "Savings Goals",
-    debts: "Debt Tracker",
-    support: "Support the Creator",
-    faq: "Frequently Asked Questions",
-    settings: "Settings"
-};
-
-function showPage(page) {
-    if (!pageNames[page]) return;
-
-    document.querySelectorAll(".page-section").forEach(section => {
-        section.classList.toggle("active", section.id === page);
-    });
-
-    document.querySelectorAll(".nav-item[data-page]").forEach(button => {
-        button.classList.toggle("active", button.dataset.page === page);
-    });
-
-    if (pageTitle) pageTitle.textContent = pageNames[page];
-
-    if (sidebar) sidebar.classList.remove("open");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-document.querySelectorAll("[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
-});
-
-if (menuButton && sidebar) {
-    menuButton.addEventListener("click", () => {
-        sidebar.classList.toggle("open");
-    });
-}
-
-document.addEventListener("click", event => {
-    if (
-        window.innerWidth <= 900 &&
-        sidebar &&
-        !sidebar.contains(event.target) &&
-        menuButton &&
-        !menuButton.contains(event.target)
-    ) {
-        sidebar.classList.remove("open");
-    }
-});
 
 
 /* SUPPORT THE CREATOR */
