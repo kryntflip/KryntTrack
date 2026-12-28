@@ -1,11 +1,8 @@
 /* =====================================
    KRYNTTRACK - BUSINESS MODE
 ===================================== */
-if (sessionStorage.getItem("kryntTrackLoggedIn") !== "true") {
-    window.location.replace("index.html");
-}
 const $ = id => document.getElementById(id);
-const username = sessionStorage.getItem("kryntTrackUsername") || "User";
+const username = "Admin";
 if ($("displayUsername")) $("displayUsername").textContent = username;
 if ($("userAvatar")) $("userAvatar").textContent = username.charAt(0).toUpperCase();
 const pageNames = {
@@ -38,13 +35,6 @@ document.addEventListener("click", event => {
         $("sidebar").classList.remove("open");
     }
 });
-function logout() {
-    sessionStorage.removeItem("kryntTrackLoggedIn");
-    sessionStorage.removeItem("kryntTrackUsername");
-    window.location.replace("index.html");
-}
-$("logoutButton")?.addEventListener("click", logout);
-
 /* =====================================
    BUSINESS MODE BACKUP & RESTORE
 ===================================== */
