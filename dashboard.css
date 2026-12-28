@@ -1222,6 +1222,43 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
 }
 
 
+/* Magical purple-to-pink color transformation */
+#pinkMagicWash {
+    position:fixed;
+    inset:0;
+    z-index:44;
+    pointer-events:none;
+    overflow:hidden;
+    contain:strict;
+    background:
+        radial-gradient(ellipse at 50% 48%, rgba(249,168,212,.48) 0%, rgba(192,38,112,.24) 24%, rgba(126,34,206,.54) 62%, rgba(62,25,105,.72) 100%);
+    opacity:1;
+    transform:translateZ(0);
+    animation:kryntMagicBlend 4s ease-in-out forwards;
+}
+#pinkMagicWash::before {
+    content:"";
+    position:absolute;
+    inset:-30%;
+    background:
+        radial-gradient(circle at 28% 34%, rgba(249,168,212,.52), transparent 34%),
+        radial-gradient(circle at 72% 62%, rgba(168,85,247,.58), transparent 38%),
+        radial-gradient(circle at 52% 82%, rgba(236,118,177,.42), transparent 32%);
+    mix-blend-mode:screen;
+    animation:kryntMagicDrift 4s ease-in-out forwards;
+}
+@keyframes kryntMagicBlend {
+    0% { opacity:.94; filter:saturate(1.12); }
+    22% { opacity:.88; }
+    58% { opacity:.62; }
+    82% { opacity:.28; }
+    100% { opacity:0; }
+}
+@keyframes kryntMagicDrift {
+    0% { transform:translate3d(-2%,1%,0) scale(.92) rotate(0deg); }
+    50% { transform:translate3d(2%,-1%,0) scale(1.06) rotate(7deg); }
+    100% { transform:translate3d(0,0,0) scale(1.14) rotate(0deg); }
+}
 /* Pink Mode transition: centered particle burst with a soft, gradual reveal */
 #pinkBloomTransition {
     position:fixed;
@@ -1263,5 +1300,5 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
     100% { opacity:0; transform:translate3d(calc(-50% + var(--particle-x)),calc(-50% + var(--particle-y)),0) scale(.55) rotate(var(--particle-rotate,90deg)); }
 }
 @media (prefers-reduced-motion:reduce) {
-    #pinkBloomTransition, .krynt-pink-particle { animation-duration:1ms; animation-delay:0ms; }
+    #pinkMagicWash, #pinkMagicWash::before, #pinkBloomTransition, .krynt-pink-particle { animation-duration:1ms; animation-delay:0ms; }
 }
