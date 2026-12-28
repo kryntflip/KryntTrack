@@ -69,7 +69,6 @@
   };
 
   let accounts = read(accountKey).filter(item => services[item.type]).slice(0, 4);
-  let editing = null;
 
   function formatTransactionDate(value) {
     const date = new Date(value);
@@ -265,7 +264,6 @@
           <div class="kt-account-actions">
             <button type="button" data-transact="${item.id}">Transact</button>
             <button type="button" data-history="${item.id}">History</button>
-            <button type="button" data-edit="${item.id}">Edit</button>
             <button type="button" class="kt-remove"
               data-remove="${item.id}">Delete</button>
           </div>`;
@@ -402,61 +400,48 @@
         return alert('Enter a valid account and balance.');
       }
 
-      if (editing) {
-        const existing = account(editing);
+      if (accounts.length >= 4) {
+        return alert('All available account types have been added.');
+      }
 
-        if (existing) {
-          existing.balance = balance;
-          existing.nickname = nickname;
-        }
-      } else {
-        if (accounts.length >= 4) {
-          return alert('All available account types have been added.');
-        }
+      if (accounts.some(item => item.type === type)) {
+        return alert('This account type is already added.');
+      }
 
-        if (accounts.some(item => item.type === type)) {
-          return alert('This account type is already added.');
-        }
+      const newAccount = { id: Date.now(), type, nickname, balance };
+      accounts.push(newAccount);
 
-        const newAccount = { id: Date.now(), type, nickname, balance };
-        accounts.push(newAccount);
-
-        // Record the starting balance as an opening deposit so it appears
-        // in both this wallet's history and the overall transaction history.
-        if (balance > 0) {
-          const history = txRead();
-          history.unshift({
-            id: Date.now() + 1,
-            type: 'income',
-            description: 'Initial Deposit',
-            amount: round2(balance),
-            accountId: newAccount.id,
-            accountName: nickname || services[type].name,
-            date: new Date().toISOString(),
-            isInitialDeposit: true
-          });
-          txSave(history);
-        }
+      // Record the starting balance as an opening deposit so it appears
+      // in both this wallet's history and the overall transaction history.
+      if (balance > 0) {
+        const history = txRead();
+        history.unshift({
+          id: Date.now() + 1,
+          type: 'income',
+          description: 'Initial Deposit',
+          amount: round2(balance),
+          accountId: newAccount.id,
+          accountName: nickname || services[type].name,
+          date: new Date().toISOString(),
+          isInitialDeposit: true
+        });
+        txSave(history);
       }
 
       save();
       element.classList.remove('open');
-      editing = null;
       renderAccounts();
     };
   }
 
-  function openAccountModal(id = null) {
-    editing = id;
-
-    const existing = account(id);
+  function openAccountModal() {
     const select = document.getElementById('ktAccountType');
 
     select.innerHTML = '<option value="">Choose account</option>';
 
     Object.entries(services).forEach(([key, service]) => {
       const alreadyUsed = accounts.some(item =>
-        item.type === key && String(item.id) !== String(id)
+        item.type === key
       );
 
       if (alreadyUsed) return;
@@ -464,17 +449,12 @@
       select.add(new Option(service.name, key));
     });
 
-    select.value = existing?.type || '';
-    select.disabled = Boolean(existing);
+    select.value = '';
+    select.disabled = false;
 
-    document.getElementById('ktAccountNickname').value =
-      existing?.nickname || '';
-
-    document.getElementById('ktAccountBalance').value =
-      existing?.balance ?? '';
-
-    document.getElementById('ktAccountModalTitle').textContent =
-      existing ? 'Edit Account' : 'Add Account';
+    document.getElementById('ktAccountNickname').value = '';
+    document.getElementById('ktAccountBalance').value = '';
+    document.getElementById('ktAccountModalTitle').textContent = 'Add Account';
 
     document.getElementById('ktAccountModal').classList.add('open');
   }
@@ -1227,7 +1207,6 @@
     resetTransactionDateTime();
 
     document.addEventListener('click', event => {
-      const edit = event.target.closest('[data-edit]');
       const remove = event.target.closest('[data-remove]');
       const history = event.target.closest('[data-history]');
       const transact = event.target.closest('[data-transact]');
@@ -1235,14 +1214,12 @@
       const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
       if (history) openAccountHistory(history.dataset.history);
-      if (edit) openAccountModal(edit.dataset.edit);
       if (add && accounts.length >= 4) {
         alert('All available account types have already been added.');
       } else if (add) {
         openAccountModal();
         showTypeLogos();
       }
-      if (edit) showTypeLogos();
       if (remove) removeAccount(remove.dataset.remove);
     });
 
