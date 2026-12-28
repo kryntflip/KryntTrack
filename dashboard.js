@@ -69,6 +69,7 @@ const pageNames = {
     banks: "Digital Banks",
     history: "Transaction History",
     goals: "Savings Goals",
+    debts: "Debt Tracker",
     settings: "Settings"
 };
 
@@ -152,6 +153,7 @@ if (resetPersonalButton) {
         localStorage.removeItem(accountKey);
         localStorage.removeItem("kryntTrackTransactions");
         localStorage.removeItem("kryntTrackGoals");
+        localStorage.removeItem("kryntTrackDebts");
         alert("Personal Mode data has been reset. Business Mode data was not changed.");
         window.location.reload();
     });
