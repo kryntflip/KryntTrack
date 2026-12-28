@@ -795,8 +795,7 @@ function initializeDashboardTheme() {
     const savedTheme = storedTheme === "pink" ? "pink" : "default";
     const choices = document.querySelectorAll('input[name="dashboardTheme"]');
 
-    function applyTheme(theme, save = true) {
-        const selected = theme === "pink" ? "pink" : "default";
+    function finishThemeChange(selected, save) {
         document.body.dataset.theme = selected;
         const logo = document.querySelector(".sidebar-logo img");
         if (logo) {
@@ -807,6 +806,23 @@ function initializeDashboardTheme() {
         if (save) {
             try { localStorage.setItem(storageKey, selected); } catch (error) {}
         }
+    }
+
+    function applyTheme(theme, save = true) {
+        const selected = theme === "pink" ? "pink" : "default";
+        if (selected === "pink" && document.body.dataset.theme !== "pink" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const bloom = document.createElement("div");
+            bloom.id = "pinkBloomTransition";
+            bloom.setAttribute("aria-hidden", "true");
+            document.body.appendChild(bloom);
+            choices.forEach(choice => { choice.checked = choice.value === selected; });
+            bloom.addEventListener("animationend", () => {
+                finishThemeChange(selected, save);
+                bloom.remove();
+            }, { once: true });
+            return;
+        }
+        finishThemeChange(selected, save);
     }
 
     choices.forEach(choice => {
