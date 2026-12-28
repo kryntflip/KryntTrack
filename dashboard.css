@@ -1871,3 +1871,87 @@ body[data-theme="pink"] .goal-plan-cell {
     .goal-photo { width:82px; height:82px; flex-basis:82px; }
     .goal-plan-cell { padding:8px 6px; }
 }
+
+
+/* Super Krynt theme identities: clearly different hero palettes */
+body:not([data-theme="pink"]) .krynt-bot-card {
+    background:linear-gradient(145deg,#17112d,#24134a) !important;
+    border-color:#6844a8 !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-visual {
+    background:linear-gradient(145deg,#30205d,#171b3d) !important;
+    border:1px solid #7254c2;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-cape {
+    fill:#45208e !important; stroke:#a78bfa !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-head,
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-torso,
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-fist {
+    fill:#7650c9 !important; stroke:#d9ccff !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-arm {
+    stroke:#a78bfa !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-antenna,
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-ear {
+    stroke:#67e8f9 !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-antenna-tip {
+    fill:#67e8f9 !important; filter:drop-shadow(0 0 4px #67e8f9);
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-belt {
+    fill:#21123f !important; stroke:#b8a4f5 !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-buckle {
+    fill:#67e8f9 !important; stroke:#d9fbff !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-leg {
+    stroke:#7959bd !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-svg .hero-boot {
+    fill:#21123f !important; stroke:#b8a4f5 !important;
+}
+body:not([data-theme="pink"]) .krynt-bot-copy strong { color:#e9ddff !important; }
+body:not([data-theme="pink"]) .krynt-bot-copy p { color:#c7b9ed !important; }
+
+body[data-theme="pink"] .krynt-bot-card {
+    background:linear-gradient(145deg,#fff0f6,#f5d4e2) !important;
+    border-color:#d78aa9 !important;
+}
+body[data-theme="pink"] .krynt-bot-visual {
+    background:linear-gradient(145deg,#f8d8e7,#edb6ce) !important;
+    border:1px solid #d78aa9;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-cape {
+    fill:#8f174e !important; stroke:#ffd5e5 !important;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-head,
+body[data-theme="pink"] .krynt-bot-svg .hero-torso,
+body[data-theme="pink"] .krynt-bot-svg .hero-fist {
+    fill:#e58eae !important; stroke:#fff0f5 !important;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-arm {
+    stroke:#c65d87 !important;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-antenna,
+body[data-theme="pink"] .krynt-bot-svg .hero-ear {
+    stroke:#9b285b !important;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-antenna-tip {
+    fill:#f5c451 !important; filter:drop-shadow(0 0 4px #f5c451);
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-belt {
+    fill:#742044 !important; stroke:#ffd5e5 !important;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-buckle {
+    fill:#f5c451 !important; stroke:#fff4d6 !important;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-leg {
+    stroke:#bd668b !important;
+}
+body[data-theme="pink"] .krynt-bot-svg .hero-boot {
+    fill:#742044 !important; stroke:#ffd5e5 !important;
+}
+body[data-theme="pink"] .krynt-bot-copy strong { color:#762044 !important; }
+body[data-theme="pink"] .krynt-bot-copy p { color:#87516a !important; }
