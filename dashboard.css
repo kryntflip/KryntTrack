@@ -1483,10 +1483,6 @@ body[data-theme="pink"] .super-krynt-speech::before {
 }
 @media (max-width:540px) {
     .super-krynt-speech {
-        left:265px !important;
-        right:8px;
-        width:auto;
-        max-width:none;
         padding:10px 12px;
         font-size:11px;
     }
