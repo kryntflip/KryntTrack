@@ -2158,3 +2158,15 @@ body[data-theme="pink"] .kt-onboarding-card>p:not(.kt-onboarding-eyebrow){color:
 body[data-theme="pink"] .kt-onboarding-card label{color:#653b53}
 body[data-theme="pink"] .kt-onboarding-card input{background:#fff4f8;border-color:#e3b8cb;color:#442238}
 @media(max-width:480px){.kt-onboarding-card{padding:24px 20px;border-radius:17px}.kt-onboarding-card h2{font-size:21px}}
+
+
+/* Quick tutorial: skip control and permanent preference */
+.kt-tutorial-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kt-tutorial-actions .primary-button{width:auto;min-width:130px}
+.kt-tutorial-skip{color:#c9b5d8;text-decoration:underline;font-size:12px}
+body[data-theme="pink"] .kt-tutorial-skip{color:#87516a}
+.tutorial-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;cursor:pointer}
+.tutorial-toggle-row span{display:flex;flex-direction:column;gap:5px}
+.tutorial-toggle-row strong{font-size:13px;color:var(--text)}
+.tutorial-toggle-row small{font-size:11px;line-height:1.5;color:var(--muted)}
+.tutorial-toggle-row input{width:20px;height:20px;flex:0 0 20px;accent-color:#9b55df}
