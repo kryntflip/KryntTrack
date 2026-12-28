@@ -1121,6 +1121,7 @@ showPage("overview");
 ===================================== */
 (function initializeFirstVisitExperience() {
     const nameKey = "kryntTrackProfileName";
+    const tutorialDisabledKey = "kryntTrackTutorialDisabled";
     const nameOverlay = $("ktNameSetup");
     const nameForm = $("ktNameForm");
     const nameInput = $("ktNameInput");
@@ -1130,6 +1131,8 @@ showPage("overview");
     const tutorialStep = $("ktTutorialStep");
     const tutorialProgress = $("ktTutorialProgress");
     const nextButton = $("ktTutorialNext");
+    const skipButton = $("ktTutorialSkip");
+    const tutorialToggle = $("ktTutorialEnabled");
     const greeting = $("welcomeName");
     const steps = [
         { title: "Welcome to your Overview", text: "Your Overview gives you a quick summary of your money, income, expenses, savings goals, and debts." },
@@ -1138,12 +1141,20 @@ showPage("overview");
         { title: "Your data and settings", text: "Your records are saved in this browser on this device. Open Settings to customize your theme, profile picture, and create backups for transferring your data." }
     ];
     let currentStep = 0;
-
     function showGreeting(name) {
         if (greeting) greeting.textContent = "Welcome, " + name + "!";
     }
+    function tutorialIsEnabled() {
+        try { return localStorage.getItem(tutorialDisabledKey) !== "true"; } catch (error) { return true; }
+    }
+    function syncTutorialToggle() {
+        if (tutorialToggle) tutorialToggle.checked = tutorialIsEnabled();
+    }
+    function closeTutorial() {
+        if (tutorial) tutorial.hidden = true;
+    }
     function startTutorial() {
-        if (!tutorial) return;
+        if (!tutorial || !tutorialIsEnabled()) return;
         currentStep = 0;
         renderStep();
         tutorial.hidden = false;
@@ -1153,11 +1164,24 @@ showPage("overview");
         const step = steps[currentStep];
         tutorialTitle.textContent = step.title;
         tutorialText.textContent = step.text;
-        tutorialStep.textContent = "GETTING STARTED · " + (currentStep + 1) + " OF " + steps.length;
+        tutorialStep.textContent = "QUICK TUTORIAL · " + (currentStep + 1) + " OF " + steps.length;
         tutorialProgress.style.width = ((currentStep + 1) / steps.length * 100) + "%";
         nextButton.textContent = currentStep === steps.length - 1 ? "Finish tutorial" : "Next";
     }
-
+    if (tutorialToggle) {
+        tutorialToggle.addEventListener("change", () => {
+            try {
+                if (tutorialToggle.checked) localStorage.removeItem(tutorialDisabledKey);
+                else localStorage.setItem(tutorialDisabledKey, "true");
+            } catch (error) {
+                alert("Unable to save this preference in your browser.");
+                syncTutorialToggle();
+                return;
+            }
+            if (!tutorialToggle.checked) closeTutorial();
+        });
+    }
+    syncTutorialToggle();
     let savedName = "";
     try { savedName = (localStorage.getItem(nameKey) || "").trim(); } catch (error) {}
     if (savedName) {
@@ -1168,7 +1192,7 @@ showPage("overview");
         nameInput.focus();
         nameForm.addEventListener("submit", event => {
             event.preventDefault();
-            const name = nameInput.value.trim().replace(/\\s+/g, " ");
+            const name = nameInput.value.trim().replace(/\s+/g, " ");
             if (!name) { nameInput.focus(); return; }
             try { localStorage.setItem(nameKey, name); } catch (error) {
                 alert("Unable to save your username in this browser. Please check your browser storage settings.");
@@ -1183,8 +1207,7 @@ showPage("overview");
         if (currentStep < steps.length - 1) {
             currentStep++;
             renderStep();
-        } else {
-            tutorial.hidden = true;
-        }
+        } else closeTutorial();
     });
-})();
+    if (skipButton) skipButton.addEventListener("click", closeTutorial);
+})();;
