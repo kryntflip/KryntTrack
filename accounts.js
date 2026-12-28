@@ -68,7 +68,7 @@
     }
   };
 
-  let accounts = read(accountKey).filter(item => services[item.type]);
+  let accounts = read(accountKey).filter(item => services[item.type]).slice(0, 4);
   let editing = null;
 
   const txRead = () => read(txKey);
@@ -372,7 +372,7 @@
           existing.nickname = nickname;
         }
       } else {
-        if (accounts.length >= Object.keys(services).length) {
+        if (accounts.length >= 4) {
           return alert('All available account types have been added.');
         }
 
@@ -1067,7 +1067,7 @@
 
       if (history) openAccountHistory(history.dataset.history);
       if (edit) openAccountModal(edit.dataset.edit);
-      if (add && accounts.length >= Object.keys(services).length) {
+      if (add && accounts.length >= 4) {
         alert('All available account types have already been added.');
       } else if (add) {
         openAccountModal();
