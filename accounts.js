@@ -187,7 +187,15 @@
       .kt-accounts-heading p, .kt-account-label { color:#95899f; font-size:11.5px; }
       .kt-account-total { font-size:25.3px; font-weight:800; margin:7px 0 18px; }
       .kt-account-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
-      .kt-account-card { min-width:0; padding:15px; background:linear-gradient(145deg,#21152d,#100b18); border:1px solid rgba(168,85,247,.17); border-radius:11px; }
+      .kt-account-card { min-width:0; padding:15px; background:linear-gradient(145deg,#21152d,#100b18); border:1px solid rgba(168,85,247,.17); border-radius:11px; cursor:pointer; touch-action:pan-y; user-select:none; -webkit-user-select:none; transition:border-color .18s,transform .18s,box-shadow .18s; }
+      .kt-account-card:active { transform:scale(.985); }
+      .kt-account-card:focus-visible { outline:2px solid #c084fc; outline-offset:3px; }
+      .kt-account-hint { margin-top:10px; color:#95899f; font-size:10.5px; line-height:1.4; }
+      .kt-account-open-indicator { display:block; margin-top:7px; color:#c084fc; font-size:11px; font-weight:700; }
+      .kt-history-actions { flex-wrap:wrap; }
+      .kt-history-actions button { min-height:42px; }
+      .kt-history-actions .kt-history-add { flex:1.3; }
+      .kt-delete-account-modal .kt-confirm-delete { background:#be3454; }
       .kt-account-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
       .kt-account-logo, .kt-picker-logo { display:block; flex-shrink:0; border-radius:10px; object-fit:contain; background:transparent; }
       .kt-account-logo { width:40px; height:40px; }
@@ -262,6 +270,10 @@
         const service = services[item.type];
         const card = document.createElement('article');
         card.className = 'kt-account-card';
+        card.dataset.accountId = String(item.id);
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', 'Open transaction history for ' + label(item));
 
         const accountTitle = item.nickname || service.name;
         const serviceSubtitle = item.nickname && item.nickname !== service.name
@@ -277,12 +289,8 @@
             </div>
           </div>
           <div class="kt-account-balance">${money(item.balance)}</div>
-          <div class="kt-account-actions">
-            <button type="button" data-transact="${item.id}">Transact</button>
-            <button type="button" data-history="${item.id}">History</button>
-            <button type="button" class="kt-remove"
-              data-remove="${item.id}">Delete</button>
-          </div>`;
+          <div class="kt-account-hint">Tap to view transaction history · Hold to delete</div>
+          <span class="kt-account-open-indicator" aria-hidden="true">View history →</span>`;
 
         grid.appendChild(card);
       });
@@ -490,8 +498,9 @@
         <h3>${safe(label(item))} History</h3>
         <p>Every income, expense, and transfer recorded for this account.</p>
         <div class="kt-account-history-list"></div>
-        <div class="kt-modal-actions">
+        <div class="kt-modal-actions kt-history-actions">
           <button type="button" class="cancel">Close</button>
+          <button type="button" class="kt-add-button kt-history-add">+ Add Transaction</button>
         </div>
       </div>`;
     const list = box.querySelector('.kt-account-history-list');
@@ -529,10 +538,40 @@
     }
 
     box.querySelector('.cancel').onclick = () => box.remove();
+    box.querySelector('.kt-history-add').onclick = () => {
+      box.remove();
+      openWalletTransaction(item.id);
+    };
     box.addEventListener('click', event => {
       if (event.target === box) box.remove();
     });
     document.body.appendChild(box);
+  }
+
+  function showDeleteAccountPrompt(id) {
+    const item = account(id);
+    if (!item) return;
+    const linkedCount = txRead().filter(tx => transactionBelongsToAccount(tx, item)).length;
+    const prompt = document.createElement('div');
+    prompt.className = 'kt-modal open kt-delete-account-modal';
+    prompt.innerHTML = `
+      <div class="kt-modal-box">
+        <h3>Delete ${safe(label(item))}?</h3>
+        <p>This will permanently remove this account and its ${linkedCount} linked transaction record(s). This action cannot be undone.</p>
+        <div class="kt-modal-actions">
+          <button type="button" class="cancel">Cancel</button>
+          <button type="button" class="kt-confirm-delete">Delete Account</button>
+        </div>
+      </div>`;
+    prompt.querySelector('.cancel').onclick = () => prompt.remove();
+    prompt.querySelector('.kt-confirm-delete').onclick = () => {
+      prompt.remove();
+      removeAccount(id);
+    };
+    prompt.addEventListener('click', event => {
+      if (event.target === prompt) prompt.remove();
+    });
+    document.body.appendChild(prompt);
   }
 
   function removeAccount(id) {
@@ -540,31 +579,9 @@
     if (!item) return;
 
     const history = txRead();
-    const linked = history.filter(transaction =>
-      String(transaction.accountId) === String(id) ||
-      String(transaction.fromAccountId) === String(id) ||
-      String(transaction.toAccountId) === String(id)
-    );
-    const nonOpeningTransactions = linked.filter(transaction =>
-      !transaction.isInitialDeposit
-    );
-
-    if (nonOpeningTransactions.length) {
-      return alert(
-        'This account has transaction history. To protect other account balances and avoid ghost balances, its transaction history must be resolved before deletion.'
-      );
-    }
-
-    if (!confirm(`Delete ${label(item)} and its initial deposit record?`)) return;
-
-    // Remove only this wallet's opening-balance record. Never remove
-    // transactions involving other wallets or alter their balances.
-    if (linked.length) {
-      txSave(history.filter(transaction =>
-        !(transaction.isInitialDeposit &&
-          String(transaction.accountId) === String(id))
-      ));
-    }
+    // Remove every transaction attached to this account, including transfers
+    // and its opening deposit, after the user confirms in the long-press prompt.
+    txSave(history.filter(transaction => !transactionBelongsToAccount(transaction, item)));
 
     accounts = accounts.filter(item =>
       String(item.id) !== String(id)
@@ -1312,14 +1329,46 @@
     addTransactionModal();
     resetTransactionDateTime();
 
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    let activePressCard = null;
+    const clearLongPress = () => {
+      if (longPressTimer) clearTimeout(longPressTimer);
+      longPressTimer = null;
+      activePressCard = null;
+    };
+
+    document.addEventListener('pointerdown', event => {
+      const card = event.target.closest('.kt-account-card');
+      if (!card || event.target.closest('button, input, select, a')) return;
+      longPressTriggered = false;
+      activePressCard = card;
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        const id = card.dataset.accountId;
+        if (id) showDeleteAccountPrompt(id);
+        if (navigator.vibrate) navigator.vibrate(35);
+      }, 650);
+    });
+    document.addEventListener('pointerup', clearLongPress);
+    document.addEventListener('pointercancel', clearLongPress);
+    document.addEventListener('pointermove', clearLongPress);
+    document.addEventListener('contextmenu', event => {
+      if (event.target.closest('.kt-account-card')) event.preventDefault();
+    });
+
     document.addEventListener('click', event => {
-      const remove = event.target.closest('[data-remove]');
-      const history = event.target.closest('[data-history]');
-      const transact = event.target.closest('[data-transact]');
-      if (transact) openWalletTransaction(transact.dataset.transact);
+      const card = event.target.closest('.kt-account-card');
+      if (card) {
+        if (longPressTriggered) {
+          longPressTriggered = false;
+          event.preventDefault();
+          return;
+        }
+        if (card.dataset.accountId) openAccountHistory(card.dataset.accountId);
+      }
       const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
-      if (history) openAccountHistory(history.dataset.history);
       if (add && accounts.length >= 4) {
         alert('All available account types have already been added.');
       } else if (add) {
