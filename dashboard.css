@@ -1157,3 +1157,29 @@ body[data-theme="pink"] .krynt-bot-svg .bot-smile { stroke:#fff4f7; }
 body[data-theme="pink"] .krynt-bot-svg .bot-eye { fill:#fff7fa; }
 body[data-theme="pink"] .krynt-bot-copy strong { color:#563347; }
 body[data-theme="pink"] .krynt-bot-copy p { color:#765568; }
+
+
+/* Krynt Bot: visible idle movement and playful interaction */
+.krynt-bot-card { cursor:pointer; position:relative; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.krynt-bot-card:hover,.krynt-bot-card:focus-visible { transform:translateY(-2px); outline:none; box-shadow:0 7px 18px rgba(20,10,30,.18); }
+.krynt-bot-visual { position:relative; overflow:visible; }
+.krynt-bot-svg { animation:kryntBotBounce 2.1s ease-in-out infinite !important; transform-origin:50% 85%; }
+.krynt-bot-svg .bot-arm { fill:none; stroke:#c084fc; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; transform-box:fill-box; transform-origin:bottom center; }
+.krynt-bot-svg .bot-arm-left { animation:kryntBotWave 1.8s ease-in-out infinite; }
+.krynt-bot-svg .bot-arm-right { animation:kryntBotWave 2.2s ease-in-out infinite reverse; }
+.krynt-bot-card.is-talking .krynt-bot-svg { animation:kryntBotGreet .65s ease-in-out 2 !important; }
+.krynt-bot-card.is-talking .bot-arm-left { animation:kryntBotBigWave .32s ease-in-out 5; }
+.krynt-bot-card.is-talking .bot-arm-right { animation:kryntBotBigWave .32s ease-in-out 5 reverse; }
+.krynt-bot-card.is-talking .bot-antenna-tip { animation:kryntBotSpark .35s ease-in-out 5; }
+.krynt-bot-card.is-talking .krynt-bot-copy p { animation:kryntBotText .4s ease; }
+@keyframes kryntBotBounce { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-5px) rotate(3deg)} }
+@keyframes kryntBotWave { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-18deg)} }
+@keyframes kryntBotBigWave { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-55deg)} }
+@keyframes kryntBotGreet { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-8px) rotate(-9deg)} 70%{transform:translateY(-3px) rotate(9deg)} }
+@keyframes kryntBotSpark { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.8);opacity:.45} }
+body[data-theme="pink"] .krynt-bot-svg .bot-arm { stroke:#8d4e6c; }
+@media (prefers-reduced-motion:reduce) {
+  .krynt-bot-svg,.krynt-bot-svg *,.krynt-bot-copy p { animation:none !important; }
+  .krynt-bot-card.is-talking .krynt-bot-svg { animation:kryntBotGreet .65s ease-in-out 2 !important; }
+  .krynt-bot-card.is-talking .bot-arm-left,.krynt-bot-card.is-talking .bot-arm-right { animation:kryntBotBigWave .32s ease-in-out 5 !important; }
+}
