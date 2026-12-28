@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08060d">
+    <title>KryntTrack - Business Mode</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css?v=wallet-only-transactions-20261228f">
+    <style>
+        .business-brand-tag { color:#c084fc; font-size:9.2px; letter-spacing:1.4px; font-weight:700; margin-top:4px; }
+        .business-premium-note { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid rgba(168,85,247,.25); border-radius:8px; color:#d8b4fe; background:rgba(168,85,247,.09); font-size:11.5px; font-weight:700; }
+        .business-nav-link { text-decoration:none; }
+        .business-overview-card { min-height:155px; }
+        .business-overview-card .stat-icon { font-size:18px; }
+        .business-coming { margin-top:12px; display:inline-block; color:#c084fc; font-size:11.5px; }
+        @media(max-width:600px) { .business-premium-note { align-self:flex-start; } }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo"><img src="assets/logos/krynttrack.svg" alt="KryntTrack logo"></div>
+            <div><h2>Krynt<span>Track</span></h2><p>BUSINESS WORKSPACE</p></div>
+        </div>
+        <div class="sidebar-label">BUSINESS MANAGEMENT</div>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-page="businessOverview"><span class="nav-icon">◈</span><span>Overview</span></button>
+            <button class="nav-item" data-page="inventory"><span class="nav-icon">▤</span><span>Inventory</span></button>
+            <button class="nav-item" data-page="sales"><span class="nav-icon">↗</span><span>Sales</span></button>
+            <button class="nav-item" data-page="purchases"><span class="nav-icon">＋</span><span>Purchases</span></button>
+            <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span><span>Business Reports</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+            <a class="nav-item business-nav-link" href="dashboard.html"><span class="nav-icon">←</span><span>Personal Mode</span></a>
+            <button class="nav-item" data-page="businessSettings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+            <button class="nav-item logout-item" id="logoutButton"><span class="nav-icon">↪</span><span>Log Out</span></button>
+        </div>
+    </aside>
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+                <div><p class="topbar-label">YOUR BUSINESS WORKSPACE</p><h1 id="pageTitle">Business Overview</h1></div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-info"><strong id="displayUsername">User</strong><span>Business Mode</span></div>
+            </div>
+        </header>
+        <div class="page-container">
+            <section class="page-section active" id="businessOverview">
+                <div class="welcome-heading">
+                    <div><h2>Welcome to Business Mode.</h2><p>Manage your products, stock, sales, and business activity in one place.</p></div>
+                    <span class="business-premium-note">✦ PREMIUM USERS ONLY</span>
+                </div>
+                <div class="stats-grid">
+                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Total Products</span><span class="stat-icon purple">▤</span></div><h3>0</h3><p>Products in your inventory</p></article>
+                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Stock Items</span><span class="stat-icon blue">▦</span></div><h3>0</h3><p>Total available stock</p></article>
+                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Total Sales</span><span class="stat-icon green">↗</span></div><h3>₱0.00</h3><p>Recorded business sales</p></article>
+                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Low Stock</span><span class="stat-icon red">!</span></div><h3>0</h3><p>Items that need restocking</p></article>
+                </div>
+                <div class="panel">
+                    <div class="panel-heading"><div><h3>Get Started</h3><p>Your business tools will be organized here.</p></div></div>
+                    <div class="content-grid">
+                        <div><h3>Inventory Management</h3><p class="settings-description">Add products, track quantities, and monitor stock levels.</p><button class="primary-button" data-page="inventory">Open Inventory</button></div>
+                        <div><h3>Sales Tracking</h3><p class="settings-description">Record sales and keep business income separate from personal transactions.</p><button class="primary-button" data-page="sales">Open Sales</button></div>
+                    </div>
+                </div>
+            </section>
+            <section class="page-section" id="inventory"><div class="section-heading"><div><h2>Inventory</h2><p>Manage products, quantities, prices, and stock levels.</p></div></div><div class="placeholder-panel"><div class="placeholder-icon">▤</div><h3>Inventory Management</h3><p>This is where you will add products and track your available stock.</p><span class="business-coming">Inventory tools will be added next</span></div></section>
+            <section class="page-section" id="sales"><div class="section-heading"><h2>Sales</h2></div><div class="placeholder-panel"><div class="placeholder-icon">↗</div><h3>Sales Tracking</h3><p>Record product sales and monitor your business revenue here.</p><span class="business-coming">Sales tools will be added next</span></div></section>
+            <section class="page-section" id="purchases"><div class="section-heading"><h2>Purchases</h2></div><div class="placeholder-panel"><div class="placeholder-icon">＋</div><h3>Purchases</h3><p>Track stock purchases and the costs of restocking your products.</p><span class="business-coming">Purchase tools will be added next</span></div></section>
+            <section class="page-section" id="reports"><div class="section-heading"><h2>Business Reports</h2></div><div class="placeholder-panel"><div class="placeholder-icon">▥</div><h3>Business Reports</h3><p>Review sales, expenses, profit, and inventory value.</p><span class="business-coming">Business reports will be added next</span></div></section>
+            <section class="page-section" id="businessSettings"><div class="section-heading"><h2>Business Settings</h2><p>Business workspace settings will be available here.</p></div></section>
+        </div>
+        <footer class="app-footer"><span>© 2026 KryntTrack</span><span>Business Workspace</span></footer>
+    </main>
+</div>
+<script src="business.js?v=business-mode-first-dashboard-20261228"></script>
+</body>
+</html>
