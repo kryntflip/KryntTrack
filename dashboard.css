@@ -2310,3 +2310,13 @@ body[data-theme="pink"] .kt-tour-target{outline-color:rgba(232,121,168,.95)!impo
 .profile-name-controls .primary-button{white-space:nowrap}
 .profile-picture-title{margin-top:8px}
 @media(max-width:600px){.welcome-heading{align-items:center}.welcome-user{gap:11px}.welcome-avatar{width:48px;height:48px;flex-basis:48px;border-radius:14px}.welcome-copy h2{font-size:19px}.welcome-eyebrow{font-size:9px}.profile-name-controls{align-items:stretch;flex-direction:column}.profile-name-controls .primary-button{width:100%}}
+
+
+/* Profile photo circle framing controls */
+.profile-crop-editor{max-width:420px;margin:18px 0 4px;padding:16px;border:1px solid rgba(168,85,247,.22);border-radius:12px;background:rgba(126,34,206,.055)}
+.profile-crop-editor[hidden]{display:none!important}
+.profile-crop-editor label{display:block;margin:12px 0 5px;color:var(--text);font-size:12px;font-weight:700}
+.profile-crop-editor input[type="range"]{display:block;width:100%;accent-color:#a855f7;margin:8px 0 14px}
+.profile-crop-editor .primary-button{margin-top:8px}
+body[data-theme="pink"] .profile-crop-editor{border-color:rgba(214,91,145,.3);background:rgba(214,91,145,.06)}
+body[data-theme="pink"] .profile-crop-editor input[type="range"]{accent-color:#d65b91}
