@@ -1012,6 +1012,7 @@ function renderDashboard() {
 ===================================== */
 function initializeProfilePicture() {
     const storageKey = "kryntTrackProfilePicture";
+    const positionKey = "kryntTrackProfilePicturePosition";
     const input = $("profilePictureInput");
     const image = $("profilePictureImage");
     const initial = $("profilePictureInitial");
@@ -1022,29 +1023,39 @@ function initializeProfilePicture() {
     const usernameInput = $("profileUsernameInput");
     const saveUsername = $("saveProfileUsernameButton");
     const usernameStatus = $("profileUsernameStatus");
+    const cropEditor = $("profileCropEditor");
+    const cropX = $("profileCropX");
+    const cropY = $("profileCropY");
+    const saveCrop = $("saveProfileCropButton");
 
     function renderUsername(value) {
         const clean = String(value || "").trim().slice(0, 32);
-        const displayName = clean || "KryntTrack";
         const heading = $("welcomeName");
-        if (heading) heading.textContent = clean ? "Welcome back, " + displayName + "!" : "Welcome to KryntTrack.";
+        if (heading) heading.textContent = clean ? "Welcome back, " + clean + "!" : "Welcome to KryntTrack.";
         if (usernameInput && usernameInput.value !== clean) usernameInput.value = clean;
         if (initial) initial.textContent = (clean || "K").charAt(0).toUpperCase();
         if (welcomeInitial) welcomeInitial.textContent = (clean || "K").charAt(0).toUpperCase();
     }
 
-    renderUsername(localStorage.getItem("kryntTrackProfileUsername") || "");
-    if (usernameInput) usernameInput.value = localStorage.getItem("kryntTrackProfileUsername") || "";
+    const currentUsername = localStorage.getItem("kryntTrackProfileUsername") || "";
+    renderUsername(currentUsername);
+    if (usernameInput) usernameInput.value = currentUsername;
     if (saveUsername) saveUsername.addEventListener("click", () => {
-        const value = usernameInput ? usernameInput.value.trim() : "";
+        const value = usernameInput ? usernameInput.value.trim().slice(0, 32) : "";
         if (!value) {
             if (usernameStatus) usernameStatus.textContent = "Enter a username before saving.";
             return;
         }
+        if (value === (localStorage.getItem("kryntTrackProfileUsername") || "")) {
+            if (usernameStatus) usernameStatus.textContent = "Your username is already up to date.";
+            return;
+        }
+        const confirmed = window.confirm('Change your dashboard username to "' + value + '"?');
+        if (!confirmed) return;
         try {
-            localStorage.setItem("kryntTrackProfileUsername", value.slice(0, 32));
+            localStorage.setItem("kryntTrackProfileUsername", value);
             renderUsername(value);
-            if (usernameStatus) usernameStatus.textContent = "Username saved. Your dashboard greeting has been updated.";
+            if (usernameStatus) usernameStatus.textContent = "Username changed successfully.";
         } catch (error) {
             if (usernameStatus) usernameStatus.textContent = "Could not save your username on this device.";
         }
@@ -1052,6 +1063,19 @@ function initializeProfilePicture() {
 
     if (!input || !image || !initial || !remove) return;
 
+    function readPosition() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(positionKey) || '{"x":50,"y":50}');
+            return { x: Math.max(0,Math.min(100,Number(saved.x)||0)), y: Math.max(0,Math.min(100,Number(saved.y)||0)) };
+        } catch (error) { return {x:50,y:50}; }
+    }
+    let position = readPosition();
+
+    function applyPosition() {
+        const value = position.x + "% " + position.y + "%";
+        image.style.objectPosition = value;
+        if (welcomeImage) welcomeImage.style.objectPosition = value;
+    }
     function render(src) {
         if (src) {
             image.src = src;
@@ -1059,15 +1083,35 @@ function initializeProfilePicture() {
             initial.hidden = true;
             if (welcomeImage) { welcomeImage.src = src; welcomeImage.hidden = false; }
             if (welcomeInitial) welcomeInitial.hidden = true;
+            if (cropEditor) cropEditor.hidden = false;
+            applyPosition();
         } else {
             image.removeAttribute("src");
             image.hidden = true;
             initial.hidden = false;
             if (welcomeImage) { welcomeImage.removeAttribute("src"); welcomeImage.hidden = true; }
             if (welcomeInitial) welcomeInitial.hidden = false;
+            if (cropEditor) cropEditor.hidden = true;
         }
     }
+    if (cropX) cropX.value = String(position.x);
+    if (cropY) cropY.value = String(position.y);
     try { render(localStorage.getItem(storageKey) || ""); } catch (error) { render(""); }
+
+    function updateCropPreview() {
+        position = {x:Number(cropX ? cropX.value : 50),y:Number(cropY ? cropY.value : 50)};
+        applyPosition();
+    }
+    if (cropX) cropX.addEventListener("input", updateCropPreview);
+    if (cropY) cropY.addEventListener("input", updateCropPreview);
+    if (saveCrop) saveCrop.addEventListener("click", () => {
+        try {
+            localStorage.setItem(positionKey, JSON.stringify(position));
+            if (status) status.textContent = "Picture framing saved. Your dashboard avatar is updated.";
+        } catch (error) {
+            if (status) status.textContent = "Could not save the picture position.";
+        }
+    });
 
     input.addEventListener("change", () => {
         const file = input.files && input.files[0];
@@ -1087,8 +1131,12 @@ function initializeProfilePicture() {
             const dataUrl = String(reader.result || "");
             try {
                 localStorage.setItem(storageKey, dataUrl);
+                position = {x:50,y:50};
+                if (cropX) cropX.value = "50";
+                if (cropY) cropY.value = "50";
+                localStorage.setItem(positionKey, JSON.stringify(position));
                 render(dataUrl);
-                if (status) status.textContent = "Profile picture saved on this device.";
+                if (status) status.textContent = "Photo added. Adjust the framing below, then save the position.";
             } catch (error) {
                 if (status) status.textContent = "Could not save this picture. Try a smaller image.";
             }
@@ -1101,6 +1149,10 @@ function initializeProfilePicture() {
     remove.addEventListener("click", () => {
         try {
             localStorage.removeItem(storageKey);
+            localStorage.removeItem(positionKey);
+            position = {x:50,y:50};
+            if (cropX) cropX.value = "50";
+            if (cropY) cropY.value = "50";
             render("");
             if (status) status.textContent = "Profile picture removed.";
         } catch (error) {
@@ -1108,7 +1160,6 @@ function initializeProfilePicture() {
         }
     });
 }
-
 initializeProfilePicture();
 
 
