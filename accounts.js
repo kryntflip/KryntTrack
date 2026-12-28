@@ -680,6 +680,7 @@
       };
 
       put('totalBalance', money(sum(accounts, 'balance')));
+      put('overviewTotalBalance', money(sum(accounts, 'balance')));
       put('totalIncome', money(sum(transactions.filter(t => t.type === 'income'), 'amount')));
       put('totalExpenses', money(sum(transactions.filter(t => t.type === 'expense'), 'amount')));
       put('totalGoals', read('kryntTrackGoals').length);
