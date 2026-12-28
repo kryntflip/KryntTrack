@@ -2342,3 +2342,22 @@ body[data-theme="pink"] .profile-crop-editor input[type="range"]{accent-color:#d
 .profile-picture-preview.is-dragging{cursor:grabbing}
 .profile-picture-preview img{pointer-events:none;-webkit-user-drag:none}
 .profile-picture-preview:has(img:not([hidden]))::after{content:"↔";position:absolute;right:4px;bottom:4px;width:22px;height:22px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(12,8,18,.68);color:#fff;font-size:13px;line-height:1}
+
+
+/* Profile image: direct touch/mouse dragging only, no crop sliders */
+.profile-picture-preview{width:190px;height:190px;flex:0 0 190px;position:relative;overflow:hidden;border-radius:50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.profile-picture-preview.is-dragging{cursor:grabbing}
+.profile-picture-preview img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.profile-crop-editor{max-width:420px;padding:10px 0;border:0;background:transparent}
+.profile-crop-editor p{margin:0}
+.profile-picture-preview:has(img:not([hidden]))::after{content:"Drag to adjust";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 9px;border-radius:20px;background:rgba(10,7,15,.7);color:#fff;font-size:10px;white-space:nowrap;pointer-events:none}
+@media(max-width:600px){.profile-picture-preview{width:170px;height:170px;flex-basis:170px}}
+/* Business Mode is a normal, unselected navigation link; no permanent purple highlight. */
+.business-mode-link{background:transparent!important;border:1px solid transparent!important}
+.business-mode-link .business-mode-copy strong{color:var(--text)!important}
+.business-mode-link .business-mode-copy small{color:var(--muted)!important}
+.business-mode-link:hover{background:var(--card-hover,rgba(255,255,255,.06))!important;border-color:var(--border)!important}
+body[data-theme="pink"] .business-mode-link{background:transparent!important;border-color:transparent!important}
+body[data-theme="pink"] .business-mode-link .business-mode-copy strong{color:var(--text)!important}
+body[data-theme="pink"] .business-mode-link .business-mode-copy small{color:var(--muted)!important}
+body[data-theme="pink"] .business-mode-link:hover{background:rgba(214,91,145,.08)!important;border-color:var(--border)!important}
