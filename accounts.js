@@ -98,296 +98,58 @@
     style.id = 'ktAccountStyles';
 
     style.textContent = `
-      .kt-accounts-panel {
-        margin: 0 0 22px;
-        padding: 21px;
-        background: rgba(19,14,28,.94);
-        border: 1px solid rgba(168,85,247,.2);
-        border-radius: 13px;
-      }
-
-      .kt-accounts-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 17px;
-      }
-
-      .kt-accounts-heading h3 {
-        font-size: 15px;
-        margin: 0 0 5px;
-      }
-
-      .kt-accounts-heading p,
-      .kt-account-label {
-        color: #95899f;
-        font-size: 10px;
-      }
-
-      .kt-account-total {
-        font-size: 22px;
-        font-weight: 800;
-        margin: 7px 0 18px;
-      }
-
-      .kt-account-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .kt-account-card {
-        min-width: 0;
-        padding: 15px;
-        background: linear-gradient(145deg,#21152d,#100b18);
-        border: 1px solid rgba(168,85,247,.17);
-        border-radius: 11px;
-      }
-
-      .kt-account-top {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 16px;
-      }
-
-      .kt-account-logo,
-      .kt-picker-logo,
-      .kt-picker-fallback {
-        width: 39px;
-        height: 39px;
-        flex-shrink: 0;
-        border-radius: 10px;
-        object-fit: cover;
-        background: #21152d;
-      }
-
-      .kt-picker-logo {
-        width: 28px;
-        height: 28px;
-      }
-
-      .kt-picker-fallback {
-        display: inline-grid;
-        place-items: center;
-        color: white;
-        font-weight: 800;
-        background: #a855f7;
-      }
-
-      .kt-account-name {
-        font-size: 11px;
-        font-weight: 700;
-      }
-
-      .kt-account-balance {
-        font-size: 17px;
-        font-weight: 800;
-      }
-
-      .kt-account-actions {
-        display: flex;
-        gap: 7px;
-        margin-top: 13px;
-      }
-
-      .kt-account-actions button,
-      .kt-add-button {
-        padding: 8px 11px;
-        border: 1px solid rgba(168,85,247,.2);
-        border-radius: 7px;
-        background: rgba(168,85,247,.1);
-        color: #d8b4fe;
-        font-size: 10px;
-      }
-
-      .kt-add-button {
-        background: linear-gradient(110deg,#7e22ce,#a855f7);
-        color: white;
-        font-weight: 700;
-      }
-
-      .kt-account-actions .kt-remove {
-        color: #fb7185;
-      }
-
-      .kt-empty {
-        padding: 20px;
-        text-align: center;
-        color: #95899f;
-        font-size: 11px;
-        border: 1px dashed rgba(168,85,247,.2);
-        border-radius: 9px;
-      }
-
-      .kt-modal {
-        position: fixed;
-        inset: 0;
-        z-index: 10000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background: #000b;
-      }
-
-      .kt-modal.open {
-        display: flex;
-      }
-
-      .kt-modal-box {
-        width: 100%;
-        max-width: 430px;
-        max-height: 90vh;
-        overflow: auto;
-        padding: 22px;
-        background: #130e1c;
-        border: 1px solid #56346d;
-        border-radius: 14px;
-      }
-
-      .kt-modal-box h3 {
-        margin: 0 0 8px;
-      }
-
-      .kt-modal-box p {
-        color: #95899f;
-        font-size: 11px;
-        margin-bottom: 16px;
-      }
-
-      .kt-modal-box label {
-        display: block;
-        margin: 12px 0 6px;
-        color: #cfc3d8;
-        font-size: 11px;
-      }
-
-      .kt-modal-box input,
-      .kt-modal-box select {
-        width: 100%;
-        height: 43px;
-        padding: 0 11px;
-        background: #0b0811;
-        color: white;
-        border: 1px solid #352743;
-        border-radius: 8px;
-      }
-
-      .kt-modal-actions {
-        display: flex;
-        gap: 9px;
-        margin-top: 18px;
-      }
-
-      .kt-modal-actions button {
-        flex: 1;
-        height: 42px;
-        border: 0;
-        border-radius: 8px;
-        color: white;
-        background: #7e22ce;
-      }
-
-      .kt-modal-actions .cancel {
-        background: #352743;
-      }
-
-      .kt-transfer-panel {
-        border: 1px solid rgba(20,184,166,.3);
-      }
-
-      .kt-transfer-panel h3 {
-        color: #5eead4;
-      }
-
-      .kt-account-picker {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        width: 100%;
-        min-height: 44px;
-        padding: 6px 10px;
-        text-align: left;
-        color: white;
-        background: #0b0811;
-        border: 1px solid #352743;
-        border-radius: 8px;
-      }
-
-      .kt-picker-menu {
-        position: relative;
-      }
-
-      .kt-picker-options {
-        position: absolute;
-        top: calc(100% + 5px);
-        left: 0;
-        right: 0;
-        z-index: 20;
-        display: none;
-        max-height: 230px;
-        overflow: auto;
-        background: #171020;
-        border: 1px solid #54346c;
-        border-radius: 9px;
-        box-shadow: 0 12px 30px #0009;
-      }
-
-      .kt-picker-menu.open .kt-picker-options {
-        display: block;
-      }
-
-      .kt-picker-option {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        width: 100%;
-        padding: 9px 11px;
-        color: white;
-        background: transparent;
-        border: 0;
-        text-align: left;
-      }
-
-      .kt-picker-option:hover {
-        background: #352044;
-      }
-
-      .kt-picker-option small {
-        display: block;
-        color: #95899f;
-      }
-
-      .kt-transfer-record {
-        color: #14b8a6 !important;
-      }
-
-      .kt-transfer-badge {
-        color: #5eead4;
-        font-size: 9px;
-        font-weight: 800;
-        letter-spacing: .7px;
-      }
-
-      .kt-transaction-account {
-        color: #95899f;
-        font-size: 10px;
-        margin-top: 4px;
-      }
-
+      .kt-accounts-panel { margin:0 0 22px; padding:21px; background:rgba(19,14,28,.94); border:1px solid rgba(168,85,247,.2); border-radius:13px; }
+      .kt-accounts-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:17px; }
+      .kt-accounts-heading h3 { font-size:15px; margin:0 0 5px; }
+      .kt-accounts-heading p, .kt-account-label { color:#95899f; font-size:10px; }
+      .kt-account-total { font-size:22px; font-weight:800; margin:7px 0 18px; }
+      .kt-account-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+      .kt-account-card { min-width:0; padding:15px; background:linear-gradient(145deg,#21152d,#100b18); border:1px solid rgba(168,85,247,.17); border-radius:11px; }
+      .kt-account-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+      .kt-account-logo, .kt-picker-logo, .kt-picker-fallback { width:39px; height:39px; flex-shrink:0; border-radius:10px; object-fit:cover; background:#21152d; }
+      .kt-picker-logo { width:28px; height:28px; }
+      .kt-picker-fallback { display:inline-grid; place-items:center; color:white; font-weight:800; background:#a855f7; }
+      .kt-account-name { font-size:11px; font-weight:700; }
+      .kt-account-balance { font-size:17px; font-weight:800; }
+      .kt-account-actions { display:flex; gap:7px; margin-top:13px; }
+      .kt-account-actions button, .kt-add-button { padding:8px 11px; border:1px solid rgba(168,85,247,.2); border-radius:7px; background:rgba(168,85,247,.1); color:#d8b4fe; font-size:10px; }
+      .kt-add-button { background:linear-gradient(110deg,#7e22ce,#a855f7); color:white; font-weight:700; }
+      .kt-account-actions .kt-remove { color:#fb7185; }
+      .kt-empty { padding:20px; text-align:center; color:#95899f; font-size:11px; border:1px dashed rgba(168,85,247,.2); border-radius:9px; }
+      .kt-modal { position:fixed; inset:0; z-index:10000; display:none; align-items:center; justify-content:center; padding:16px; background:#000b; }
+      .kt-modal.open { display:flex; }
+      .kt-modal-box { width:100%; max-width:430px; max-height:90vh; overflow:auto; padding:22px; background:#130e1c; border:1px solid #56346d; border-radius:14px; }
+      .kt-modal-box h3 { margin:0 0 8px; }
+      .kt-modal-box p { color:#95899f; font-size:11px; margin-bottom:16px; }
+      .kt-modal-box label { display:block; margin:12px 0 6px; color:#cfc3d8; font-size:11px; }
+      .kt-modal-box input, .kt-modal-box select { width:100%; height:43px; padding:0 11px; background:#0b0811; color:white; border:1px solid #352743; border-radius:8px; }
+      .kt-modal-actions { display:flex; gap:9px; margin-top:18px; }
+      .kt-modal-actions button { flex:1; height:42px; border:0; border-radius:8px; color:white; background:#7e22ce; }
+      .kt-modal-actions .cancel { background:#352743; }
+      .kt-transfer-panel { border:1px solid rgba(20,184,166,.3); }
+      .kt-transfer-panel h3 { color:#5eead4; }
+      .kt-account-picker { display:flex; align-items:center; gap:9px; width:100%; min-height:44px; padding:6px 10px; text-align:left; color:white; background:#0b0811; border:1px solid #352743; border-radius:8px; }
+      .kt-picker-menu { position:relative; }
+      .kt-picker-options { position:absolute; top:calc(100% + 5px); left:0; right:0; z-index:20; display:none; max-height:230px; overflow:auto; background:#171020; border:1px solid #54346c; border-radius:9px; box-shadow:0 12px 30px #0009; }
+      .kt-picker-menu.open .kt-picker-options { display:block; }
+      .kt-picker-option { display:flex; align-items:center; gap:9px; width:100%; padding:9px 11px; color:white; background:transparent; border:0; text-align:left; }
+      .kt-picker-option:hover { background:#352044; }
+      .kt-picker-option small { display:block; color:#95899f; }
+      .kt-transfer-record { color:#60a5fa !important; }
+      .kt-transfer-badge { color:#60a5fa; font-size:9px; font-weight:800; letter-spacing:.7px; }
+      .kt-transaction-account { color:#95899f; font-size:10px; margin-top:4px; }
       @media(max-width:600px) {
-        .kt-accounts-panel { padding: 16px; }
-        .kt-account-grid { gap: 9px; }
-        .kt-account-card { padding: 12px; }
-        .kt-account-balance { font-size: 15px; }
+        .kt-accounts-panel { padding:16px; }
+        .kt-account-grid { gap:9px; }
+        .kt-account-card { padding:12px; }
+        .kt-account-balance { font-size:15px; }
       }
     `;
 
     document.head.appendChild(style);
   }
-      function renderAccounts() {
+
+  function renderAccounts() {
     const total = accounts.reduce(
       (sum, item) => sum + Number(item.balance || 0), 0
     );
@@ -584,12 +346,7 @@
           return alert('This account type is already added.');
         }
 
-        accounts.push({
-          id: Date.now(),
-          type,
-          nickname,
-          balance
-        });
+        accounts.push({ id: Date.now(), type, nickname, balance });
       }
 
       save();
@@ -750,7 +507,8 @@
       if (button) button.disabled = disabled;
     });
   }
-      function addTransactionAccountField() {
+
+  function addTransactionAccountField() {
     const form = document.getElementById('transactionForm');
 
     if (!form || document.getElementById('transactionAccount')) return;
@@ -823,348 +581,358 @@
       page.appendChild(panel);
     }
 
-    addPicker(
-      document.getElementById('ktTransferFromField'),
-      'From account *',
-      'transferFrom'
-    );
-
-    addPicker(
-      document.getElementById('ktTransferToField'),
-      'To account *',
-      'transferTo'
-    );
+    addPicker(document.getElementById('ktTransferFromField'), 'From account *', 'transferFrom');
+    addPicker(document.getElementById('ktTransferToField'), 'To account *', 'transferTo');
 
     document.getElementById('ktTransferForm').onsubmit = submitTransfer;
+  }
+
+  function round2(value) {
+    return Math.round(Number(value) * 100) / 100;
   }
 
   function submitTransaction(event) {
     event.preventDefault();
     event.stopImmediatePropagation();
 
-    if (!accounts.length) {
-      return alert('Add an account before recording income or expenses.');
-    }
-
     const type = document.getElementById('transactionType').value;
     const description = document.getElementById('transactionDescription').value.trim();
-    const amount = Number(
-      document.getElementById('transactionAmount').value
-    );
+    const amount = round2(document.getElementById('transactionAmount').value);
+    const selected = account(document.getElementById('transactionAccount').value);
 
-    const selectedAccount = account(
-      document.getElementById('transactionAccount').value
-    );
-
-    if (!selectedAccount) {
-      return alert('Please select an account.');
-    }
-
-    if (!description || !Number.isFinite(amount) || amount <= 0) {
+    if (!selected) return alert('Please select an account.');
+    if (!description || !(amount > 0)) {
       return alert('Enter a valid description and amount.');
     }
-
-    if (type !== 'income' && type !== 'expense') {
-      return alert('Choose income or expense.');
+    if (type === 'expense' && amount > round2(selected.balance)) {
+      return alert('Invalid: insufficient balance in ' + label(selected) + '.');
     }
 
-    if (type === 'expense' && amount > Number(selectedAccount.balance)) {
-      return alert('Insufficient balance in ' + label(selectedAccount) + '.');
-    }
-
-    selectedAccount.balance = Number(selectedAccount.balance) +
-      (type === 'income' ? amount : -amount);
-
+    selected.balance = round2(Number(selected.balance) +
+      (type === 'income' ? amount : -amount));
     save();
 
-    const transactions = txRead();
-
-    transactions.unshift({
-      id: Date.now(),
-      type,
-      description,
-      amount,
-      accountId: selectedAccount.id,
-      accountName: label(selectedAccount),
+    const list = txRead();
+    list.unshift({
+      id: Date.now(), type, description, amount,
+      accountId: selected.id,
+      accountName: label(selected),
       date: new Date().toISOString()
     });
-
-    txSave(transactions);
+    txSave(list);
 
     event.target.reset();
     setPicker('transactionAccount', '');
-
     renderAccounts();
-    window.renderDashboard?.();
+  }
+
+  function transferText(from, to, note) {
+    return `Transferred from ${label(from)} to ${label(to)}` +
+      (note ? ' — ' + note : '');
   }
 
   function submitTransfer(event) {
     event.preventDefault();
 
-    const from = account(
-      document.getElementById('transferFrom').value
-    );
-
-    const to = account(
-      document.getElementById('transferTo').value
-    );
-
-    const amount = Number(
-      document.getElementById('transferAmount').value
-    );
-
+    const from = account(document.getElementById('transferFrom').value);
+    const to = account(document.getElementById('transferTo').value);
+    const amount = round2(document.getElementById('transferAmount').value);
     const note = document.getElementById('transferNote').value.trim();
 
-    if (!from || !to) {
-      return alert('Select both accounts.');
+    if (!from || !to) return alert('Select both accounts.');
+    if (from === to) return alert('Choose two different accounts.');
+    if (!(amount > 0)) return alert('Enter a valid amount.');
+    if (amount > round2(from.balance)) {
+      return alert('Invalid transfer: insufficient balance. ' +
+        label(from) + ' only has ' + money(from.balance) + '.');
     }
 
-    if (String(from.id) === String(to.id)) {
-      return alert('Choose two different accounts.');
-    }
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return alert('Enter a valid amount.');
-    }
-
-    if (amount > Number(from.balance)) {
-      return alert('Insufficient balance in ' + label(from) + '.');
-    }
-
-    from.balance = Number(from.balance) - amount;
-    to.balance = Number(to.balance) + amount;
-
+    from.balance = round2(Number(from.balance) - amount);
+    to.balance = round2(Number(to.balance) + amount);
     save();
 
-    const transactions = txRead();
-
-    transactions.unshift({
-      id: Date.now(),
-      type: 'transfer',
-      description:
-        `Transferred from ${label(from)} to ${label(to)}` +
-        (note ? ' — ' + note : ''),
-      amount,
+    const list = txRead();
+    list.unshift({
+      id: Date.now(), type: 'transfer', amount, note,
+      description: transferText(from, to, note),
       fromAccountId: from.id,
       toAccountId: to.id,
       fromAccountName: label(from),
       toAccountName: label(to),
       date: new Date().toISOString()
     });
-
-    txSave(transactions);
+    txSave(list);
 
     event.target.reset();
-
     setPicker('transferFrom', '');
     setPicker('transferTo', '');
-
     renderAccounts();
-    window.renderDashboard?.();
-
     alert('Transfer completed.');
   }
 
   function patchDashboard() {
     window.renderDashboard = function () {
       const transactions = txRead();
-      const goals = read('kryntTrackGoals');
-
-      const income = transactions
-        .filter(item => item.type === 'income')
-        .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-      const expenses = transactions
-        .filter(item => item.type === 'expense')
-        .reduce((sum, item) => sum + Number(item.amount || 0), 0);
-
-      const balance = accounts.reduce(
-        (sum, item) => sum + Number(item.balance || 0), 0
-      );
-
+      const sum = (list, key) =>
+        list.reduce((total, item) => total + Number(item[key] || 0), 0);
       const put = (id, value) => {
         const element = document.getElementById(id);
         if (element) element.textContent = value;
       };
 
-      put('totalBalance', money(balance));
-      put('totalIncome', money(income));
-      put('totalExpenses', money(expenses));
-      put('totalGoals', goals.length);
+      put('totalBalance', money(sum(accounts, 'balance')));
+      put('totalIncome', money(sum(transactions.filter(t => t.type === 'income'), 'amount')));
+      put('totalExpenses', money(sum(transactions.filter(t => t.type === 'expense'), 'amount')));
+      put('totalGoals', read('kryntTrackGoals').length);
 
-      const history = document.getElementById('transactionHistory');
-      const recent = document.getElementById('recentTransactions');
-
-      function renderList(element, items, allowDelete) {
+      function renderList(id, items, editable) {
+        const element = document.getElementById(id);
         if (!element) return;
 
         element.replaceChildren();
-
+        element.className = items.length ? 'record-list' : 'empty-state';
         if (!items.length) {
-          element.className = 'empty-state';
           element.textContent = 'No transactions recorded yet.';
           return;
         }
 
-        element.className = 'record-list';
+        const make = (tag, className, text) => {
+          const node = document.createElement(tag);
+          node.className = className;
+          if (text) node.textContent = text;
+          return node;
+        };
 
         items.forEach(item => {
-          const row = document.createElement('div');
-          row.className = 'record-item';
+          const row = make('div', 'record-item');
+          const main = make('div', 'record-main');
+          const actions = make('div', 'record-actions');
 
-          const main = document.createElement('div');
-          main.className = 'record-main';
-
-          const title = document.createElement('strong');
-          title.textContent = item.description;
-
-          const date = document.createElement('small');
-          date.textContent = new Date(item.date).toLocaleString('en-PH');
-
-          main.append(title, date);
-
-          if (item.type === 'income' || item.type === 'expense') {
-            const accountText = document.createElement('small');
-            accountText.className = 'kt-transaction-account';
-            accountText.textContent =
-              'Account: ' + (
-                item.accountName ||
-                label(account(item.accountId)) ||
-                'Previously recorded'
-              );
-
-            main.appendChild(accountText);
+          main.append(
+            make('strong', '', item.description),
+            make('small', '', new Date(item.date).toLocaleString('en-PH'))
+          );
+          if (item.type !== 'transfer') {
+            const owner = account(item.accountId);
+            main.append(make('small', 'kt-transaction-account',
+              'Account: ' + (owner ? label(owner) :
+                item.accountName || 'Previously recorded')));
           }
 
-          const actions = document.createElement('div');
-          actions.className = 'record-actions';
-
-          const amount = document.createElement('span');
-          amount.className = 'record-amount ' +
-            (item.type === 'income'
-              ? 'income-amount'
-              : item.type === 'transfer'
-                ? 'kt-transfer-record'
-                : 'expense-amount');
-
-          amount.textContent =
-            (item.type === 'income'
-              ? '+'
-              : item.type === 'transfer'
-                ? '↔ '
-                : '−') + money(item.amount);
-
-          actions.appendChild(amount);
-
+          const style = item.type === 'income' ? ['income-amount', '+']
+            : item.type === 'transfer' ? ['kt-transfer-record', '⇄ ']
+            : ['expense-amount', '−'];
+          actions.append(make('span', 'record-amount ' + style[0],
+            style[1] + money(item.amount)));
           if (item.type === 'transfer') {
-            const badge = document.createElement('small');
-            badge.className = 'kt-transfer-badge';
-            badge.textContent = 'TRANSFER';
-            actions.appendChild(badge);
+            actions.append(make('small', 'kt-transfer-badge', 'TRANSFER'));
           }
 
-          if (allowDelete) {
-            const button = document.createElement('button');
-            button.className = 'delete-button';
-            button.textContent = 'Delete';
-
-            button.onclick = () => deleteTx(item.id);
-
-            actions.appendChild(button);
+          if (editable) {
+            [['Edit', editTx], ['Delete', deleteTx]].forEach(([text, action]) => {
+              const button = make('button', 'delete-button', text);
+              button.onclick = () => action(item.id);
+              actions.append(button);
+            });
           }
 
           row.append(main, actions);
-          element.appendChild(row);
+          element.append(row);
         });
       }
 
-      renderList(history, transactions, true);
-      renderList(recent, transactions.slice(0, 5), false);
-
-      if (typeof window.renderGoals === 'function') {
-        window.renderGoals();
-      }
+      renderList('transactionHistory', transactions, true);
+      renderList('recentTransactions', transactions.slice(0, 5), false);
+      window.renderGoals?.();
     };
   }
 
-  function deleteTx(id) {
-    if (!confirm(
-      'Delete this transaction? The account balance will be reversed.'
-    )) return;
+  // Undo oldTx, apply newTx (or nothing when deleting), block negative balances
+  function changeBalances(oldTx, newTx) {
+    const balances = new Map(accounts.map(a =>
+      [String(a.id), Math.round(a.balance * 100)]));
 
-    const transactions = txRead();
+    const apply = (tx, direction) => {
+      const value = Math.round(tx.amount * 100) * direction;
+      const changes = tx.type === 'transfer'
+        ? [[tx.fromAccountId, -value], [tx.toAccountId, value]]
+        : [[tx.accountId, tx.type === 'income' ? value : -value]];
+      changes.forEach(([key, change]) => {
+        if (balances.has(String(key))) {
+          balances.set(String(key), balances.get(String(key)) + change);
+        }
+      });
+    };
 
-    const item = transactions.find(
-      transaction => String(transaction.id) === String(id)
-    );
+    apply(oldTx, -1);
+    if (newTx) apply(newTx, 1);
 
-    if (!item) return;
-
-    if (item.type === 'income' || item.type === 'expense') {
-      const selectedAccount = account(item.accountId);
-
-      if (selectedAccount) {
-        selectedAccount.balance = Number(selectedAccount.balance) +
-          (item.type === 'income'
-            ? -Number(item.amount)
-            : Number(item.amount));
-      }
-    } else if (item.type === 'transfer') {
-      const from = account(item.fromAccountId);
-      const to = account(item.toAccountId);
-
-      if (from) from.balance = Number(from.balance) + Number(item.amount);
-      if (to) to.balance = Number(to.balance) - Number(item.amount);
+    if ([...balances.values()].some(value => value < 0)) {
+      alert('Invalid: insufficient balance for this change.');
+      return false;
     }
 
+    accounts.forEach(a => { a.balance = balances.get(String(a.id)) / 100; });
     save();
+    return true;
+  }
 
-    txSave(transactions.filter(
-      transaction => String(transaction.id) !== String(id)
-    ));
+  function deleteTx(id) {
+    const list = txRead();
+    const item = list.find(t => String(t.id) === String(id));
+    if (!item || !confirm(
+      'Delete this transaction? The account balance will be reversed.'
+    )) return;
+    if (!changeBalances(item, null)) return;
 
+    txSave(list.filter(t => t !== item));
     renderAccounts();
-    window.renderDashboard?.();
+  }
+
+  function editTx(id) {
+    const list = txRead();
+    const item = list.find(t => String(t.id) === String(id));
+    if (!item) return;
+
+    const isTransfer = item.type === 'transfer';
+    const linked = item.accountId != null;
+    const options = selected => accounts.map(a =>
+      `<option value="${a.id}" ${String(a.id) === String(selected) ? 'selected' : ''}>
+        ${safe(label(a))} (${money(a.balance)})</option>`).join('');
+    const note = item.note ??
+      String(item.description).split(' — ').slice(1).join(' — ');
+
+    const box = document.createElement('div');
+    box.className = 'kt-modal open';
+    box.innerHTML = `
+      <div class="kt-modal-box">
+        <h3>Edit ${safe(item.type)}</h3>
+        <form>
+          <label>${isTransfer ? 'Note (optional)' : 'Description'}</label>
+          <input name="text" maxlength="80" ${isTransfer ? '' : 'required'}
+            value="${safe(isTransfer ? note : item.description)}">
+          <label>Amount (₱)</label>
+          <input name="amount" type="number" min="0.01" step="0.01"
+            required value="${Number(item.amount)}">
+          ${isTransfer ? `
+            <label>From</label>
+            <select name="from">${options(item.fromAccountId)}</select>
+            <label>To</label>
+            <select name="to">${options(item.toAccountId)}</select>`
+          : linked ? `
+            <label>Account</label>
+            <select name="account">${options(item.accountId)}</select>` : ''}
+          <div class="kt-modal-actions">
+            <button type="button" class="cancel">Cancel</button>
+            <button type="submit">Save Changes</button>
+          </div>
+        </form>
+      </div>`;
+    document.body.appendChild(box);
+    box.querySelector('.cancel').onclick = () => box.remove();
+
+    box.querySelector('form').onsubmit = event => {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      const text = data.get('text').trim();
+      const amount = round2(data.get('amount'));
+      if (!(amount > 0) || (!isTransfer && !text)) {
+        return alert('Invalid: check the description and amount.');
+      }
+
+      const next = { ...item, amount };
+      if (isTransfer) {
+        const from = account(data.get('from'));
+        const to = account(data.get('to'));
+        if (!from || !to || from === to) {
+          return alert('Invalid: choose two different accounts.');
+        }
+        Object.assign(next, {
+          note: text,
+          description: transferText(from, to, text),
+          fromAccountId: from.id,
+          toAccountId: to.id,
+          fromAccountName: label(from),
+          toAccountName: label(to)
+        });
+      } else {
+        next.description = text;
+        if (linked) {
+          const chosen = account(data.get('account'));
+          if (!chosen) return alert('Invalid: select an account.');
+          next.accountId = chosen.id;
+          next.accountName = label(chosen);
+        }
+      }
+
+      if (!changeBalances(item, next)) return;
+      txSave(list.map(t => t === item ? next : t));
+      box.remove();
+      renderAccounts();
+    };
+  }
+
+  // Account types with logos in the Add/Edit Account window
+  function showTypeLogos() {
+    const select = document.getElementById('ktAccountType');
+    select.style.display = 'none';
+    select.required = false;
+
+    let list = document.getElementById('ktTypeList');
+    if (!list) {
+      list = document.createElement('div');
+      list.id = 'ktTypeList';
+      select.after(list);
+    }
+    list.replaceChildren();
+
+    Array.from(select.options).forEach(option => {
+      if (!option.value || (select.disabled && option.value !== select.value)) return;
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'kt-picker-option';
+      button.innerHTML = logoHTML({ type: option.value }) +
+        `<span>${safe(option.text)}</span>`;
+      const mark = () => list.querySelectorAll('button').forEach(other => {
+        other.style.background = other === button ? '#352044' : '';
+      });
+      button.onclick = () => { select.value = option.value; mark(); };
+      list.appendChild(button);
+      if (option.value === select.value) mark();
+    });
   }
 
   function init() {
     styles();
 
+    const blue = document.createElement('style');
+    blue.textContent =
+      '.kt-transfer-record, .kt-transfer-badge { color:#60a5fa !important; }';
+    document.head.appendChild(blue);
+
     createAccountPanel();
     createBankPanel();
     modal();
-
     addTransactionAccountField();
     addTransferForm();
-
     patchDashboard();
 
     document.addEventListener('click', event => {
       const edit = event.target.closest('[data-edit]');
-      if (edit) openAccountModal(edit.dataset.edit);
-
       const remove = event.target.closest('[data-remove]');
-      if (remove) removeAccount(remove.dataset.remove);
+      const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
-      const add = event.target.closest(
-        '#ktAddAccount, #ktAddAccountBank'
-      );
-
+      if (edit) openAccountModal(edit.dataset.edit);
       if (add) openAccountModal();
+      if (edit || add) showTypeLogos();
+      if (remove) removeAccount(remove.dataset.remove);
     });
 
-    const transactionForm = document.getElementById('transactionForm');
-
-    if (transactionForm) {
-      transactionForm.addEventListener(
-        'submit',
-        submitTransaction,
-        true
-      );
-    }
+    document.getElementById('transactionForm')
+      ?.addEventListener('submit', submitTransaction, true);
 
     renderAccounts();
-    window.renderDashboard?.();
   }
 
   if (document.readyState === 'loading') {
