@@ -48,14 +48,7 @@
                 <button class="nav-item" data-page="banks">
                     <svg class="nav-icon nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2.5"></rect><path d="M3 9h18M16 14h2"></path><path d="M6 6V4.8A1.8 1.8 0 0 1 7.8 3H19"></path></svg>
                     <span>Digital Banks</span>
-                </button><div class="sidebar-label">MONEY MANAGEMENT</div>
-
-                <button class="nav-item" data-page="reports">
-                    <span class="nav-icon">▤</span>
-                    <span>Monthly &amp; Yearly</span>
-                </button>
-
-                <button class="nav-item" data-page="history">
+                </button><div class="sidebar-label">MONEY MANAGEMENT</div><button class="nav-item" data-page="history">
                     <span class="nav-icon">◷</span>
                     <span>Transaction History</span>
                 </button>
@@ -153,14 +146,6 @@
                         <h1 id="pageTitle">Overview</h1>
                     </div>
                 </div>
-
-                <div class="topbar-user">
-                    <div class="user-avatar">A</div>
-                    <div class="user-info">
-                        <strong id="displayUsername">Admin</strong>
-                        <span>Administrator</span>
-                    </div>
-                </div>
             </header>
 
             <div class="page-container">
@@ -170,7 +155,7 @@
 
                     <div class="welcome-heading">
                         <div>
-                            <h2>Welcome back, Admin.</h2>
+                            <h2>Welcome to KryntTrack.</h2>
                             
                         </div>
                         <span class="date-display" id="currentDate"></span>
@@ -264,61 +249,6 @@
 
 
                     
-                </section>
-
-                <!-- MONTHLY AND YEARLY REPORTS -->
-                <section class="page-section" id="reports">
-                    <div class="section-heading"><h2>Monthly &amp; Yearly Overview</h2></div>
-                    <div class="panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Monthly Overview</h3>
-                                
-                            </div>
-                        </div>
-                        <div class="data-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px;">
-                            <div class="form-group">
-                                <label for="historyMonth">Month</label>
-                                <select id="historyMonth">
-                                    <option value="0">January</option><option value="1">February</option>
-                                    <option value="2">March</option><option value="3">April</option>
-                                    <option value="4">May</option><option value="5">June</option>
-                                    <option value="6">July</option><option value="7">August</option>
-                                    <option value="8">September</option><option value="9">October</option>
-                                    <option value="10">November</option><option value="11">December</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="historyYear">Year</label>
-                                <select id="historyYear"></select>
-                            </div>
-                        </div>
-                        <div class="stats-grid" style="margin-bottom:18px;">
-                            <article class="stat-card"><div class="stat-heading"><span>Total Income</span><span class="stat-icon green">↗</span></div><h3 id="historyMonthIncome">₱0.00</h3></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Total Expenses</span><span class="stat-icon red">↘</span></div><h3 id="historyMonthExpenses">₱0.00</h3></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Net Total</span><span class="stat-icon purple">₱</span></div><h3 id="historyMonthNet">₱0.00</h3></article>
-                        </div>
-                    </div>
-                    <div class="panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Year Overview</h3>
-                                
-                            </div>
-                        </div>
-                        <div class="stats-grid" style="margin-bottom:18px;">
-                            <article class="stat-card"><div class="stat-heading"><span>Total Income</span><span class="stat-icon green">↗</span></div><h3 id="historyYearIncome">₱0.00</h3></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Total Expenses</span><span class="stat-icon red">↘</span></div><h3 id="historyYearExpenses">₱0.00</h3></article>
-                            <article class="stat-card"><div class="stat-heading"><span>Net Total</span><span class="stat-icon purple">₱</span></div><h3 id="historyYearNet">₱0.00</h3></article>
-                        </div>
-                        <div style="overflow-x:auto;">
-                            <table style="width:100%;border-collapse:collapse;min-width:560px;text-align:left;">
-                                <thead><tr><th style="padding:12px;">Month</th><th style="padding:12px;">Income</th><th style="padding:12px;">Expenses</th><th style="padding:12px;">Net Total</th></tr></thead>
-                                <tbody id="historyYearBreakdown"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
                 </section>
 
                 <!-- DIGITAL BANKS -->
