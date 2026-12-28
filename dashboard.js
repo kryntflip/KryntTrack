@@ -490,7 +490,7 @@ function renderGoals() {
                         entry.type === "withdraw" ? "Withdrawal" : "Initial Savings";
 
                     const entryDate = document.createElement("small");
-                    entryDate.textContent = new Date(entry.date).toLocaleString("en-PH") +
+                    entryDate.textContent = new Date(entry.date).toLocaleString("en-US", { month:"short", day:"numeric", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:true, timeZone:"Asia/Manila" }) +
                         (entry.description ? " • " + entry.description : "");
 
                     main.append(entryTitle, entryDate);
@@ -738,7 +738,7 @@ function renderDebts() {
                 const paymentTitle = document.createElement("strong");
                 paymentTitle.textContent = debt.direction === "owe" ? "Payment made" : "Payment collected";
                 const date = document.createElement("small");
-                date.textContent = new Date(payment.date).toLocaleString("en-PH") +
+                date.textContent = new Date(payment.date).toLocaleString("en-US", { month:"short", day:"numeric", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:true, timeZone:"Asia/Manila" }) +
                     (payment.note ? " • " + payment.note : "");
                 paymentInfo.append(paymentTitle, date);
                 const value = document.createElement("span");
