@@ -992,8 +992,14 @@
       put('historyMonthExpenses', money(monthlyExpenses));
       put('historyMonthNet', money(monthlyIncome - monthlyExpenses));
       const periodLabel = document.getElementById('historyPeriodLabel');
-      if (periodLabel) periodLabel.textContent = new Date(selectedYear, selectedMonth, 1)
-        .toLocaleDateString('en-PH', { month: 'long', year: 'numeric' }) + ' transactions';
+      if (periodLabel) {
+        periodLabel.textContent = (monthSelect || yearSelect)
+          ? (monthSelect && yearSelect
+              ? new Date(selectedYear, selectedMonth, 1)
+                  .toLocaleDateString('en-PH', { month: 'long', year: 'numeric' })
+              : String(selectedYear ?? selectedMonth)) + ' transactions'
+          : 'All recorded transactions';
+      }
 
       const yearTransactions = transactions.filter(tx => {
         const d = new Date(tx.date || tx.createdAt || 0);
