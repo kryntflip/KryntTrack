@@ -1183,3 +1183,25 @@ body[data-theme="pink"] .krynt-bot-svg .bot-arm { stroke:#8d4e6c; }
   .krynt-bot-card.is-talking .krynt-bot-svg { animation:kryntBotGreet .65s ease-in-out 2 !important; }
   .krynt-bot-card.is-talking .bot-arm-left,.krynt-bot-card.is-talking .bot-arm-right { animation:kryntBotBigWave .32s ease-in-out 5 !important; }
 }
+
+
+/* Pink theme: preserve clear transaction type colors in every history list */
+body[data-theme="pink"] .record-amount.income-amount,
+body[data-theme="pink"] .income-amount {
+    color:#16845b !important;
+}
+body[data-theme="pink"] .record-amount.expense-amount,
+body[data-theme="pink"] .expense-amount {
+    color:#d83b67 !important;
+}
+body[data-theme="pink"] .record-amount.kt-transfer-record,
+body[data-theme="pink"] .kt-transfer-record {
+    color:#2878a5 !important;
+}
+body[data-theme="pink"] .kt-transfer-badge {
+    color:#2878a5 !important;
+    background:rgba(40,120,165,.11) !important;
+    border:1px solid rgba(40,120,165,.24) !important;
+    border-radius:999px;
+    padding:3px 7px;
+}
