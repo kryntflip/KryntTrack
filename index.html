@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#08060d"><title>Welcome to KryntTrack</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#08060d"><title>Welcome to KryntTrack</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=welcome-blend-superkrynt-20261228-2">
 <style>
 /* Startup and transition loading screens */
 .kt-start-loader,.kt-transition-loader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#08060d;color:#f8f5ff;font-family:Inter,sans-serif;transition:opacity .2s ease,visibility .2s ease}
@@ -20,13 +20,18 @@
 @keyframes ktLoadProgress{to{width:100%}}
 
 .welcome-container{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:32px 18px;background:transparent;color:#f8f5ff;font-family:Inter,sans-serif}
+/* Welcome page layout overrides: remove the inset dark frame from the global body styles. */
+html,body{width:100%;min-height:100%;margin:0!important;padding:0!important}
+body{display:block!important;align-items:initial!important;justify-content:initial!important;background:radial-gradient(ellipse at 50% 0%,rgba(126,58,242,.18),transparent 58%),#100b18!important;overflow-x:hidden}
+.welcome-container{width:100%;min-height:100svh;margin:0;padding:32px 18px;background:transparent!important}
+.welcome-card{background:rgba(20,15,31,.97);}
 .welcome-card{width:min(100%,600px);margin:auto;padding:clamp(24px,5vw,44px);border:1px solid rgba(168,85,247,.25);border-radius:24px;background:rgba(20,15,31,.97);box-shadow:0 24px 80px rgba(0,0,0,.4)}
 .welcome-super-krynt{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 20px;max-width:390px}
-.welcome-super-krynt svg{display:block;flex:0 0 auto;width:112px;height:132px;overflow:visible}
+.welcome-super-krynt svg{display:block;flex:0 0 auto;width:145px;height:170px;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.22))}
 .welcome-bot-bubble{position:relative;padding:13px 16px;border:1px solid rgba(192,132,252,.55);border-radius:17px 17px 17px 5px;background:linear-gradient(145deg,#fff,#f1e7ff);color:#382052;font-size:12px;font-weight:700;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .welcome-bot-bubble:before{content:"";position:absolute;left:-7px;bottom:13px;width:12px;height:12px;background:#fff;border-left:1px solid rgba(192,132,252,.55);border-bottom:1px solid rgba(192,132,252,.55);transform:rotate(45deg)}
 .welcome-super-krynt .hero-head{fill:#b9a0ff;stroke:#e9d5ff;stroke-width:2}.welcome-super-krynt .hero-cape{fill:#7e22ce;stroke:#c4b5fd;stroke-width:1.5}.welcome-super-krynt .hero-antenna,.welcome-super-krynt .hero-arm,.welcome-super-krynt .hero-leg{fill:none;stroke:#9b7ad8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.welcome-super-krynt .hero-antenna-tip{fill:#c084fc}.welcome-super-krynt .hero-ear,.welcome-super-krynt .hero-fist{fill:#8b5cf6;stroke:#e9d5ff;stroke-width:1.5}.welcome-super-krynt .hero-eye,.welcome-super-krynt .hero-brow,.welcome-super-krynt .hero-smile{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}.welcome-super-krynt .hero-torso{fill:#8b5cf6;stroke:#e9d5ff;stroke-width:2}.welcome-super-krynt .hero-logo{fill:#fff}.welcome-super-krynt .hero-belt{fill:#40205f;stroke:#c4b5fd;stroke-width:1}.welcome-super-krynt .hero-buckle,.welcome-super-krynt .hero-boot{fill:#4a286f;stroke:#d8b4fe;stroke-width:1}
-@media(max-width:480px){.welcome-super-krynt{gap:8px;margin-bottom:18px}.welcome-super-krynt svg{width:92px;height:112px}.welcome-bot-bubble{font-size:11px;padding:11px 13px}}
+@media(max-width:480px){.welcome-super-krynt{gap:8px;margin-bottom:18px}.welcome-super-krynt svg{width:118px;height:140px}.welcome-bot-bubble{font-size:11px;padding:11px 13px}}
 .welcome-brand{text-align:center;margin:0 auto 30px}.welcome-logo{width:68px;height:58px;margin:0 auto 12px}.welcome-brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.5px}.welcome-brand p{font-size:9px;letter-spacing:1.8px;color:#a99bbd;font-weight:700;margin:7px 0 0}
 #welcomeStep,#termsStep{width:100%;max-width:480px;margin:0 auto}.welcome-copy{text-align:center;max-width:450px;margin:0 auto 22px}.welcome-copy h2{font-size:clamp(34px,7vw,44px);line-height:1.1;letter-spacing:-1.5px;margin:0 0 13px;font-weight:800}.welcome-copy p{color:#b9afc8;line-height:1.7;font-size:13px;margin:0}
 .welcome-points{display:grid;gap:10px;margin:24px auto;padding:0;list-style:none;text-align:left}.welcome-points li{padding:14px 16px;border:1px solid rgba(255,255,255,.055);border-radius:12px;background:rgba(255,255,255,.035);color:#d8d0e2;font-size:12.5px;line-height:1.6}.welcome-points li strong{color:#eadcff}
@@ -75,4 +80,4 @@
 <button id="proceedButton" type="button" disabled>Agree &amp; Continue to KryntTrack</button>
 </section>
 <p class="welcome-foot">KryntTrack • Personal Finance Workspace</p>
-</section></main><script src="script.js?v=loading-spinner-and-startup-20261228"></script></body></html>
+</section></main><script src="script.js?v=welcome-blend-superkrynt-20261228-2"></script></body></html>
