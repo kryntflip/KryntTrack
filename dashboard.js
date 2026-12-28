@@ -763,3 +763,53 @@ initializeDashboardTheme();
 
 renderDashboard();
 showPage("overview");
+
+
+/* =====================================
+   KRYNT BOT FINANCIAL CHEERS
+===================================== */
+(function initializeKryntBot() {
+    const messageElement = $("kryntBotMessage");
+    if (!messageElement) return;
+
+    const cheers = [
+        "Small steps today build a stronger financial future.",
+        "Every peso you save is a win. Keep going!",
+        "A budget gives every peso a purpose.",
+        "Track it today, thank yourself tomorrow.",
+        "You are in control of your money, one choice at a time.",
+        "Saving a little consistently can grow into something big.",
+        "Before you spend, ask: does this support my goals?",
+        "Your future self will appreciate today's smart choices.",
+        "Progress matters more than perfection. Keep showing up!",
+        "Know where your money goes, and tell it where to grow.",
+        "A thoughtful plan can make payday last longer.",
+        "Celebrate every debt payment. You're moving forward!",
+        "Needs first, wants planned, goals protected.",
+        "A little emergency fund can bring a lot of peace.",
+        "Compare prices. Give your hard-earned money more value.",
+        "Review your transactions and stay one step ahead.",
+        "You don't need to save big. You need to start.",
+        "Make your money choices match what matters most.",
+        "One less impulse purchase can mean one step closer to a goal.",
+        "Keep your goals visible and your progress steady!"
+    ];
+
+    let lastIndex = -1;
+    function showNextCheer() {
+        let nextIndex = Math.floor(Math.random() * cheers.length);
+        if (cheers.length > 1) {
+            while (nextIndex === lastIndex) {
+                nextIndex = Math.floor(Math.random() * cheers.length);
+            }
+        }
+        lastIndex = nextIndex;
+        messageElement.textContent = cheers[nextIndex];
+        messageElement.style.animation = "none";
+        void messageElement.offsetWidth;
+        messageElement.style.animation = "";
+    }
+
+    showNextCheer();
+    window.setInterval(showNextCheer, 10000);
+})();
