@@ -68,7 +68,7 @@
     }
   };
 
-  let accounts = read(accountKey).slice(0, 4);
+  let accounts = read(accountKey).filter(item => services[item.type]);
   let editing = null;
 
   const txRead = () => read(txKey);
@@ -170,6 +170,7 @@
       .kt-transfer-record { color:#60a5fa !important; }
       .kt-transfer-badge { color:#60a5fa; font-size:9px; font-weight:800; letter-spacing:.7px; }
       .kt-transaction-account { color:#95899f; font-size:10px; margin-top:4px; }
+      .kt-account-history-list { max-height:55vh; overflow:auto; }
       @media(max-width:600px) {
         .kt-accounts-panel { padding:16px; }
         .kt-account-grid { gap:9px; }
@@ -225,6 +226,7 @@
           </div>
           <div class="kt-account-balance">${money(item.balance)}</div>
           <div class="kt-account-actions">
+            <button type="button" data-history="${item.id}">History</button>
             <button type="button" data-edit="${item.id}">Edit</button>
             <button type="button" class="kt-remove"
               data-remove="${item.id}">Delete</button>
@@ -291,7 +293,7 @@
         <div class="kt-accounts-heading">
           <div>
             <h3>Account Management</h3>
-            <p>Up to four different account types.</p>
+            <p>Manage all available account types.</p>
           </div>
           <button class="kt-add-button" id="ktAddAccountBank">
             + Add Account
@@ -370,8 +372,8 @@
           existing.nickname = nickname;
         }
       } else {
-        if (accounts.length >= 4) {
-          return alert('Maximum of four accounts.');
+        if (accounts.length >= Object.keys(services).length) {
+          return alert('All available account types have been added.');
         }
 
         if (accounts.some(item => item.type === type)) {
@@ -419,6 +421,68 @@
       existing ? 'Edit Account' : 'Add Account';
 
     document.getElementById('ktAccountModal').classList.add('open');
+  }
+
+  function openAccountHistory(id) {
+    const item = account(id);
+    if (!item) return;
+
+    const entries = txRead().filter(tx =>
+      String(tx.accountId) === String(id) ||
+      String(tx.fromAccountId) === String(id) ||
+      String(tx.toAccountId) === String(id)
+    ).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    const box = document.createElement('div');
+    box.className = 'kt-modal open';
+    box.innerHTML = `
+      <div class="kt-modal-box">
+        <h3>${safe(label(item))} History</h3>
+        <p>Every income, expense, and transfer recorded for this account.</p>
+        <div class="kt-account-history-list"></div>
+        <div class="kt-modal-actions">
+          <button type="button" class="cancel">Close</button>
+        </div>
+      </div>`;
+    const list = box.querySelector('.kt-account-history-list');
+
+    if (!entries.length) {
+      list.innerHTML = '<div class="kt-empty">No transactions for this account yet.</div>';
+    } else {
+      entries.forEach(tx => {
+        const row = document.createElement('div');
+        row.className = 'record-item';
+        const isTransfer = tx.type === 'transfer';
+        const incoming = isTransfer && String(tx.toAccountId) === String(id);
+        const amountClass = isTransfer ? 'kt-transfer-record'
+          : tx.type === 'income' ? 'income-amount' : 'expense-amount';
+        const sign = isTransfer ? (incoming ? '+ ' : '− ')
+          : tx.type === 'income' ? '+ ' : '− ';
+        const description = isTransfer
+          ? (incoming
+            ? 'Transfer from ' + (label(account(tx.fromAccountId)) || tx.fromAccountName || 'another account')
+            : 'Transfer to ' + (label(account(tx.toAccountId)) || tx.toAccountName || 'another account'))
+          : (tx.description || 'Transaction');
+        const main = document.createElement('div');
+        main.className = 'record-main';
+        const title = document.createElement('strong');
+        title.textContent = description;
+        const date = document.createElement('small');
+        date.textContent = new Date(tx.date).toLocaleString('en-PH');
+        main.append(title, date);
+        const value = document.createElement('span');
+        value.className = 'record-amount ' + amountClass;
+        value.textContent = sign + money(tx.amount);
+        row.append(main, value);
+        list.appendChild(row);
+      });
+    }
+
+    box.querySelector('.cancel').onclick = () => box.remove();
+    box.addEventListener('click', event => {
+      if (event.target === box) box.remove();
+    });
+    document.body.appendChild(box);
   }
 
   function removeAccount(id) {
@@ -998,11 +1062,13 @@
     document.addEventListener('click', event => {
       const edit = event.target.closest('[data-edit]');
       const remove = event.target.closest('[data-remove]');
+      const history = event.target.closest('[data-history]');
       const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
+      if (history) openAccountHistory(history.dataset.history);
       if (edit) openAccountModal(edit.dataset.edit);
-      if (add && accounts.length >= 4) {
-        alert('Maximum accounts reached. Buy Premium to get unlimited accounts and other perks.');
+      if (add && accounts.length >= Object.keys(services).length) {
+        alert('All available account types have already been added.');
       } else if (add) {
         openAccountModal();
         showTypeLogos();
