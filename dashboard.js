@@ -133,6 +133,30 @@ if ($("settingsLogoutButton")) {
 }
 
 
+
+/* =====================================
+   RESET PERSONAL MODE DATA
+===================================== */
+const resetPersonalButton = $("resetPersonalDataButton");
+if (resetPersonalButton) {
+    resetPersonalButton.addEventListener("click", () => {
+        const first = confirm("Reset ALL Personal Mode data? This permanently deletes your wallets, wallet transactions, and savings goals. Business Mode data will stay untouched.");
+        if (!first) return;
+        const second = prompt('To confirm, type RESET PERSONAL');
+        if (second !== "RESET PERSONAL") {
+            if (second !== null) alert("Reset cancelled. The confirmation text did not match.");
+            return;
+        }
+
+        const accountKey = "kryntTrackAccounts_" + username;
+        localStorage.removeItem(accountKey);
+        localStorage.removeItem("kryntTrackTransactions");
+        localStorage.removeItem("kryntTrackGoals");
+        alert("Personal Mode data has been reset. Business Mode data was not changed.");
+        window.location.reload();
+    });
+}
+
 /* =====================================
    TRANSACTION MANAGEMENT
 ===================================== */
