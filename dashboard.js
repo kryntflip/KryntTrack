@@ -1061,13 +1061,18 @@ function initializeProfilePicture() {
             showProfileStatus(usernameStatus, "Username is already up to date.", "success");
             return;
         }
-        showProfileStatus(usernameStatus, "Saving username…", "loading");
+        saveUsername.disabled = true;
+        saveUsername.textContent = "Saving…";
+        showProfileStatus(usernameStatus, "Saving your username…", "loading");
         try {
             localStorage.setItem("kryntTrackProfileUsername", value);
             renderUsername(value);
-            showProfileStatus(usernameStatus, "✓ Username updated successfully.", "success");
+            showProfileStatus(usernameStatus, "✓ Username saved. Your dashboard greeting is updated.", "success");
         } catch (error) {
-            showProfileStatus(usernameStatus, "Could not save your username on this device.", "error");
+            showProfileStatus(usernameStatus, "Unable to save. Please try again.", "error");
+        } finally {
+            saveUsername.disabled = false;
+            saveUsername.textContent = "Save Changes";
         }
     });
 
