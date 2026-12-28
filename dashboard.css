@@ -1955,3 +1955,9 @@ body[data-theme="pink"] .krynt-bot-svg .hero-boot {
 }
 body[data-theme="pink"] .krynt-bot-copy strong { color:#762044 !important; }
 body[data-theme="pink"] .krynt-bot-copy p { color:#87516a !important; }
+
+
+/* Use the actual Pink KryntTrack logo on Super Krynt's chest in Pink theme. */
+.krynt-bot-svg .hero-logo-pink { display:none; }
+body[data-theme="pink"] .krynt-bot-svg .hero-logo > path { display:none; }
+body[data-theme="pink"] .krynt-bot-svg .hero-logo-pink { display:inline; }
