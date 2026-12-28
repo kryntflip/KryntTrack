@@ -26,37 +26,37 @@
       ),
       color: '#166534'
     },
-    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/QqWQeYePb4rdV_aPUwj7VlOl4OsAiKJL3uE3_IKxSudihDGxQ85BORXeEsoNsElyEw', color: '#ee4d2d' },
-    lazada: { name: 'Lazada Wallet', logo: 'https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA', color: '#0f146d' },
-    tiktok: { name: 'TikTok Wallet', logo: 'https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg', color: '#111111' },
+    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/QqWQeYePb4rdV_aPUwj7VlOl4OsAiKJL3uE3_IKxSudihDGxQ85BORXeEsoNsElyEw=w240-h240-rw', color: '#ee4d2d' },
+    lazada: { name: 'Lazada Wallet', logo: 'https://play-lh.googleusercontent.com/VCeHbXfiD4lKVa-zFm2QEpX-ldJDvhCMAZS16JNXTxHpbF_BFNeVB-g5NKzArYeYs8KU3ASlL2ZBN44-fGg0zA=w240-h240-rw', color: '#0f146d' },
+    tiktok: { name: 'TikTok Wallet', logo: 'https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg=w240-h240-rw', color: '#111111' },
     gcash: {
       name: 'GCash',
-      logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc',
+      logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc=w240-h240-rw',
       color: '#007dff'
     },
     gotyme: {
       name: 'GoTyme',
-      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphay4oCERH2S9fLNnLGrZbNQWxW7P9cf8m--NNii0aIKi3dg2i51VhpWrTJyI2qThez-wbx3lOpIPagy8vfADLoNolA7bF0',
+      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphay4oCERH2S9fLNnLGrZbNQWxW7P9cf8m--NNii0aIKi3dg2i51VhpWrTJyI2qThez-wbx3lOpIPagy8vfADLoNolA7bF0=w240-h240-rw',
       color: '#00d9d9'
     },
     maya: {
       name: 'Maya',
-      logo: 'https://play-lh.googleusercontent.com/3mdCz6nV-lcuaaU4HQabMdm8gX3lhLSiAnhgXCx3OoUH49YxHC_JKfiwkJnz8jDdNwrFXkr5m9LiQ2WedRGlpA',
+      logo: 'https://play-lh.googleusercontent.com/3mdCz6nV-lcuaaU4HQabMdm8gX3lhLSiAnhgXCx3OoUH49YxHC_JKfiwkJnz8jDdNwrFXkr5m9LiQ2WedRGlpA=w240-h240-rw',
       color: '#00a86b'
     },
     palawan: {
       name: 'PalawanPay',
-      logo: 'https://play-lh.googleusercontent.com/j4jnrjgI9gDUSJ498tpnqeFnk3N25SKTi2zBZOLcnjy0WdFI3qQcI61qpweIKv7ge5w7YREUDPwjLND0yXUJwIM',
+      logo: 'https://play-lh.googleusercontent.com/j4jnrjgI9gDUSJ498tpnqeFnk3N25SKTi2zBZOLcnjy0WdFI3qQcI61qpweIKv7ge5w7YREUDPwjLND0yXUJwIM=w240-h240-rw',
       color: '#f5c400'
     },
     paypal: {
       name: 'PayPal',
-      logo: 'https://play-lh.googleusercontent.com/9SeHb3IaNFm7sXRQmWZaL5MHqVn4qcBGz12sPgjBisZCFMyZPOCXUFOZIttUu-CiTqQz3alXL7jxxGW1Y4fn',
+      logo: 'https://play-lh.googleusercontent.com/9SeHb3IaNFm7sXRQmWZaL5MHqVn4qcBGz12sPgjBisZCFMyZPOCXUFOZIttUu-CiTqQz3alXL7jxxGW1Y4fn=w240-h240-rw',
       color: '#0066a1'
     },
     maribank: {
       name: 'MariBank',
-      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphYFMjtagVOwv6J0T37pe66zBgWr9zbJaYgoPgWJfMP4Ycejf2A19T-vDpWCu5tb3mGFXkDYFeaOhsvkUPYQlpiXfhdJOVI',
+      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphYFMjtagVOwv6J0T37pe66zBgWr9zbJaYgoPgWJfMP4Ycejf2A19T-vDpWCu5tb3mGFXkDYFeaOhsvkUPYQlpiXfhdJOVI=w240-h240-rw',
       color: '#f28b22'
     }
   };
@@ -108,7 +108,8 @@
       return `<img class="${logoClass}"
         src="${service.logo}"
         alt="${safe(service.name)}"
-        loading="lazy"
+        loading="eager"
+        referrerpolicy="no-referrer"
         onerror="this.outerHTML='<span class=\\'kt-picker-fallback\\'>${safe(service.name[0])}</span>'">`;
     }
 
@@ -131,7 +132,7 @@
       .kt-account-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
       .kt-account-card { min-width:0; padding:15px; background:linear-gradient(145deg,#21152d,#100b18); border:1px solid rgba(168,85,247,.17); border-radius:11px; }
       .kt-account-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
-      .kt-account-logo, .kt-picker-logo, .kt-picker-fallback { width:39px; height:39px; flex-shrink:0; border-radius:10px; object-fit:cover; background:#21152d; }
+      .kt-account-logo, .kt-picker-logo, .kt-picker-fallback { display:block; width:39px; height:39px; flex-shrink:0; border-radius:10px; object-fit:cover; background:#21152d; }
       .kt-picker-logo { width:28px; height:28px; }
       .kt-picker-fallback { display:inline-grid; place-items:center; color:white; font-weight:800; background:#a855f7; }
       .kt-account-name { font-size:11px; font-weight:700; }
