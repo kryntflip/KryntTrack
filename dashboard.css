@@ -1108,3 +1108,52 @@ body[data-theme="pink"] .kt-transfer-panel h3 { color:#28765b !important; }
 body[data-theme="pink"] .kt-transfer-record,
 body[data-theme="pink"] .kt-transfer-badge { color:#536f91 !important; }
 body[data-theme="pink"] .kt-account-actions .kt-remove { color:#a94460 !important; }
+
+
+/* KRYNT BOT — animated sidebar encouragement */
+.krynt-bot-card {
+    display:flex; align-items:center; gap:10px;
+    margin:0 2px 16px; padding:12px 10px;
+    border:1px solid rgba(168,85,247,.2); border-radius:12px;
+    background:linear-gradient(145deg,rgba(168,85,247,.12),rgba(168,85,247,.035));
+    min-height:88px; overflow:hidden;
+}
+.krynt-bot-visual {
+    width:48px; height:48px; flex:0 0 48px;
+    display:grid; place-items:center;
+    border-radius:14px; background:rgba(168,85,247,.13);
+}
+.krynt-bot-svg { width:46px; height:46px; overflow:visible; animation:kryntBotFloat 2.8s ease-in-out infinite; }
+.krynt-bot-svg .bot-antenna,.krynt-bot-svg .bot-ear,.krynt-bot-svg .bot-smile,.krynt-bot-svg .bot-body { fill:none; stroke:#c084fc; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.krynt-bot-svg .bot-antenna-tip { fill:#f0abfc; animation:kryntBotBlink 2s ease-in-out infinite; }
+.krynt-bot-svg .bot-head { fill:#8b5bb2; stroke:#d8b4fe; stroke-width:2; }
+.krynt-bot-svg .bot-eye { fill:#fff; transform-box:fill-box; transform-origin:center; animation:kryntBotEyes 4.5s infinite; }
+.krynt-bot-svg .bot-smile { stroke:#fff; }
+.krynt-bot-svg .bot-body { stroke:#d8b4fe; }
+.krynt-bot-svg .bot-button { fill:#f0abfc; }
+.krynt-bot-copy { min-width:0; flex:1; }
+.krynt-bot-copy strong { display:block; color:#e9d5ff; font-size:12px; margin-bottom:5px; }
+.krynt-bot-copy p { color:#c4b5d0; font-size:10.5px; line-height:1.45; margin:0; overflow-wrap:anywhere; animation:kryntBotText .35s ease; }
+@keyframes kryntBotFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-4px) rotate(2deg)} }
+@keyframes kryntBotBlink { 0%,45%,52%,100%{opacity:1} 48%,50%{opacity:.25} }
+@keyframes kryntBotEyes { 0%,46%,50%,100%{transform:scaleY(1)} 48%{transform:scaleY(.12)} }
+@keyframes kryntBotText { from{opacity:.25;transform:translateY(3px)} to{opacity:1;transform:translateY(0)} }
+@media (prefers-reduced-motion:reduce) {
+    .krynt-bot-svg,.krynt-bot-svg *,.krynt-bot-copy p { animation:none !important; }
+}
+body[data-theme="pink"] .krynt-bot-card {
+    background:linear-gradient(145deg,#e3cbd6,#dfcbd4);
+    border-color:#c9aab9;
+}
+body[data-theme="pink"] .krynt-bot-visual { background:#d5b9c8; }
+body[data-theme="pink"] .krynt-bot-svg .bot-antenna,
+body[data-theme="pink"] .krynt-bot-svg .bot-ear,
+body[data-theme="pink"] .krynt-bot-svg .bot-smile,
+body[data-theme="pink"] .krynt-bot-svg .bot-body { stroke:#8d4e6c; }
+body[data-theme="pink"] .krynt-bot-svg .bot-antenna-tip,
+body[data-theme="pink"] .krynt-bot-svg .bot-button { fill:#b86a8d; }
+body[data-theme="pink"] .krynt-bot-svg .bot-head { fill:#b97a98; stroke:#8d4e6c; }
+body[data-theme="pink"] .krynt-bot-svg .bot-smile { stroke:#fff4f7; }
+body[data-theme="pink"] .krynt-bot-svg .bot-eye { fill:#fff7fa; }
+body[data-theme="pink"] .krynt-bot-copy strong { color:#563347; }
+body[data-theme="pink"] .krynt-bot-copy p { color:#765568; }
