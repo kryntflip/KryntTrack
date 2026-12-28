@@ -8,6 +8,106 @@ const username = "Admin";
 
 const $ = (id) => document.getElementById(id);
 
+/* =====================================
+   PROFILE NAME & REQUIRED WALKTHROUGH
+===================================== */
+(function initializeFirstVisitExperience() {
+    const nameKey = "kryntTrackProfileName";
+    const tutorialDisabledKey = "kryntTrackTutorialDisabled";
+    const nameOverlay = $("ktNameSetup");
+    const nameForm = $("ktNameForm");
+    const nameInput = $("ktNameInput");
+    const tutorial = $("ktTutorial");
+    const tutorialTitle = $("ktTutorialTitle");
+    const tutorialText = $("ktTutorialText");
+    const tutorialStep = $("ktTutorialStep");
+    const tutorialProgress = $("ktTutorialProgress");
+    const nextButton = $("ktTutorialNext");
+    const skipButton = $("ktTutorialSkip");
+    const tutorialToggle = $("ktTutorialEnabled");
+    const greeting = $("welcomeName");
+    const steps = [
+        { title: "Welcome to your Overview", text: "Your Overview gives you a quick summary of your money, income, expenses, savings goals, and debts." },
+        { title: "Manage your wallets", text: "Open Digital Banks to view and manage your cash and e-wallet accounts. Add income or expenses and review each account's activity." },
+        { title: "Track goals and debts", text: "Use Savings Goals to plan what you want to save for, and Debt Tracker to record what you owe or what others owe you." },
+        { title: "Your data and settings", text: "Your records are saved in this browser on this device. Open Settings to customize your theme, profile picture, and create backups for transferring your data." }
+    ];
+    let currentStep = 0;
+    function showGreeting(name) {
+        if (greeting) greeting.textContent = "Welcome, " + name + "!";
+    }
+    function tutorialIsEnabled() {
+        try { return localStorage.getItem(tutorialDisabledKey) !== "true"; } catch (error) { return true; }
+    }
+    function syncTutorialToggle() {
+        if (tutorialToggle) tutorialToggle.checked = tutorialIsEnabled();
+    }
+    function closeTutorial() {
+        if (tutorial) { tutorial.hidden = true; tutorial.style.display = "none"; }
+    }
+    function startTutorial() {
+        if (!tutorial || !tutorialIsEnabled()) return;
+        currentStep = 0;
+        renderStep();
+        tutorial.hidden = false;
+        tutorial.style.display = "flex";
+        if (nextButton) nextButton.focus();
+    }
+    function renderStep() {
+        const step = steps[currentStep];
+        tutorialTitle.textContent = step.title;
+        tutorialText.textContent = step.text;
+        tutorialStep.textContent = "QUICK TUTORIAL · " + (currentStep + 1) + " OF " + steps.length;
+        tutorialProgress.style.width = ((currentStep + 1) / steps.length * 100) + "%";
+        nextButton.textContent = currentStep === steps.length - 1 ? "Finish tutorial" : "Next";
+    }
+    if (tutorialToggle) {
+        tutorialToggle.addEventListener("change", () => {
+            try {
+                if (tutorialToggle.checked) localStorage.removeItem(tutorialDisabledKey);
+                else localStorage.setItem(tutorialDisabledKey, "true");
+            } catch (error) {
+                alert("Unable to save this preference in your browser.");
+                syncTutorialToggle();
+                return;
+            }
+            if (!tutorialToggle.checked) closeTutorial();
+        });
+    }
+    syncTutorialToggle();
+    let savedName = "";
+    try { savedName = (localStorage.getItem(nameKey) || "").trim(); } catch (error) {}
+    if (savedName) {
+        showGreeting(savedName);
+        startTutorial();
+    } else if (nameOverlay && nameForm && nameInput) {
+        nameOverlay.hidden = false;
+        nameOverlay.style.display = "flex";
+        nameInput.focus();
+        nameForm.addEventListener("submit", event => {
+            event.preventDefault();
+            const name = nameInput.value.trim().replace(/\s+/g, " ");
+            if (!name) { nameInput.focus(); return; }
+            try { localStorage.setItem(nameKey, name); } catch (error) {
+                alert("Unable to save your username in this browser. Please check your browser storage settings.");
+                return;
+            }
+            showGreeting(name);
+            nameOverlay.hidden = true;
+            nameOverlay.style.display = "none";
+            startTutorial();
+        });
+    }
+    if (nextButton) nextButton.addEventListener("click", () => {
+        if (currentStep < steps.length - 1) {
+            currentStep++;
+            renderStep();
+        } else closeTutorial();
+    });
+    if (skipButton) skipButton.addEventListener("click", closeTutorial);
+})();
+
+
 const money = (amount) =>
     "₱" + Number(amount || 0).toLocaleString("en-PH", {
         minimumFractionDigits: 2,
@@ -1114,100 +1214,3 @@ initializeDashboardTheme();
 
 renderDashboard();
 showPage("overview");
-
-
-/* =====================================
-   PROFILE NAME & REQUIRED WALKTHROUGH
-===================================== */
-(function initializeFirstVisitExperience() {
-    const nameKey = "kryntTrackProfileName";
-    const tutorialDisabledKey = "kryntTrackTutorialDisabled";
-    const nameOverlay = $("ktNameSetup");
-    const nameForm = $("ktNameForm");
-    const nameInput = $("ktNameInput");
-    const tutorial = $("ktTutorial");
-    const tutorialTitle = $("ktTutorialTitle");
-    const tutorialText = $("ktTutorialText");
-    const tutorialStep = $("ktTutorialStep");
-    const tutorialProgress = $("ktTutorialProgress");
-    const nextButton = $("ktTutorialNext");
-    const skipButton = $("ktTutorialSkip");
-    const tutorialToggle = $("ktTutorialEnabled");
-    const greeting = $("welcomeName");
-    const steps = [
-        { title: "Welcome to your Overview", text: "Your Overview gives you a quick summary of your money, income, expenses, savings goals, and debts." },
-        { title: "Manage your wallets", text: "Open Digital Banks to view and manage your cash and e-wallet accounts. Add income or expenses and review each account's activity." },
-        { title: "Track goals and debts", text: "Use Savings Goals to plan what you want to save for, and Debt Tracker to record what you owe or what others owe you." },
-        { title: "Your data and settings", text: "Your records are saved in this browser on this device. Open Settings to customize your theme, profile picture, and create backups for transferring your data." }
-    ];
-    let currentStep = 0;
-    function showGreeting(name) {
-        if (greeting) greeting.textContent = "Welcome, " + name + "!";
-    }
-    function tutorialIsEnabled() {
-        try { return localStorage.getItem(tutorialDisabledKey) !== "true"; } catch (error) { return true; }
-    }
-    function syncTutorialToggle() {
-        if (tutorialToggle) tutorialToggle.checked = tutorialIsEnabled();
-    }
-    function closeTutorial() {
-        if (tutorial) tutorial.hidden = true;
-    }
-    function startTutorial() {
-        if (!tutorial || !tutorialIsEnabled()) return;
-        currentStep = 0;
-        renderStep();
-        tutorial.hidden = false;
-        if (nextButton) nextButton.focus();
-    }
-    function renderStep() {
-        const step = steps[currentStep];
-        tutorialTitle.textContent = step.title;
-        tutorialText.textContent = step.text;
-        tutorialStep.textContent = "QUICK TUTORIAL · " + (currentStep + 1) + " OF " + steps.length;
-        tutorialProgress.style.width = ((currentStep + 1) / steps.length * 100) + "%";
-        nextButton.textContent = currentStep === steps.length - 1 ? "Finish tutorial" : "Next";
-    }
-    if (tutorialToggle) {
-        tutorialToggle.addEventListener("change", () => {
-            try {
-                if (tutorialToggle.checked) localStorage.removeItem(tutorialDisabledKey);
-                else localStorage.setItem(tutorialDisabledKey, "true");
-            } catch (error) {
-                alert("Unable to save this preference in your browser.");
-                syncTutorialToggle();
-                return;
-            }
-            if (!tutorialToggle.checked) closeTutorial();
-        });
-    }
-    syncTutorialToggle();
-    let savedName = "";
-    try { savedName = (localStorage.getItem(nameKey) || "").trim(); } catch (error) {}
-    if (savedName) {
-        showGreeting(savedName);
-        startTutorial();
-    } else if (nameOverlay && nameForm && nameInput) {
-        nameOverlay.hidden = false;
-        nameInput.focus();
-        nameForm.addEventListener("submit", event => {
-            event.preventDefault();
-            const name = nameInput.value.trim().replace(/\s+/g, " ");
-            if (!name) { nameInput.focus(); return; }
-            try { localStorage.setItem(nameKey, name); } catch (error) {
-                alert("Unable to save your username in this browser. Please check your browser storage settings.");
-                return;
-            }
-            showGreeting(name);
-            nameOverlay.hidden = true;
-            startTutorial();
-        });
-    }
-    if (nextButton) nextButton.addEventListener("click", () => {
-        if (currentStep < steps.length - 1) {
-            currentStep++;
-            renderStep();
-        } else closeTutorial();
-    });
-    if (skipButton) skipButton.addEventListener("click", closeTutorial);
-})();;
