@@ -1090,3 +1090,7 @@ body[data-theme="pink"] .kt-transfer-badge {
     border-radius:999px;
     padding:3px 7px;
 }
+
+
+/* Debt installment plan details */
+.debt-installment-plan { display:block; margin-top:8px; color:var(--muted, #9b91aa); }
