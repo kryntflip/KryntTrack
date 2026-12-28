@@ -863,7 +863,8 @@ function renderDashboard() {
         transactions: "kryntTrackTransactions",
         goals: "kryntTrackGoals",
         debts: "kryntTrackDebts",
-        theme: "kryntTrackTheme"
+        theme: "kryntTrackTheme",
+        profilePicture: "kryntTrackProfilePicture"
     };
 
     const status = $("backupStatus");
@@ -899,7 +900,8 @@ function renderDashboard() {
                         transactions: readValue(keys.transactions, []),
                         goals: readValue(keys.goals, []),
                         debts: readValue(keys.debts, []),
-                        theme: readValue(keys.theme, "default")
+                        theme: readValue(keys.theme, "default"),
+                        profilePicture: readValue(keys.profilePicture, "")
                     }
                 };
 
@@ -948,7 +950,8 @@ function renderDashboard() {
                         Array.isArray(data.transactions) &&
                         Array.isArray(data.goals) &&
                         Array.isArray(data.debts) &&
-                        (data.theme === "default" || data.theme === "pink");
+                        (data.theme === "default" || data.theme === "pink") &&
+                        (typeof data.profilePicture === "string" && data.profilePicture.length <= 7000000);
 
                     if (!valid) {
                         throw new Error("The selected file is not a valid KryntTrack backup.");
@@ -971,6 +974,8 @@ function renderDashboard() {
                     localStorage.setItem(keys.goals, JSON.stringify(data.goals));
                     localStorage.setItem(keys.debts, JSON.stringify(data.debts));
                     localStorage.setItem(keys.theme, data.theme);
+                    if (data.profilePicture) localStorage.setItem(keys.profilePicture, data.profilePicture);
+                    else localStorage.removeItem(keys.profilePicture);
 
                     setStatus("Backup restored. Refreshing your dashboard...");
                     window.setTimeout(() => window.location.reload(), 700);
@@ -989,6 +994,74 @@ function renderDashboard() {
         });
     }
 })();
+
+/* =====================================
+   ACCOUNT PROFILE PICTURE
+===================================== */
+function initializeProfilePicture() {
+    const storageKey = "kryntTrackProfilePicture";
+    const input = $("profilePictureInput");
+    const image = $("profilePictureImage");
+    const initial = $("profilePictureInitial");
+    const remove = $("removeProfilePictureButton");
+    const status = $("profilePictureStatus");
+    if (!input || !image || !initial || !remove) return;
+
+    function render(src) {
+        if (src) {
+            image.src = src;
+            image.hidden = false;
+            initial.hidden = true;
+        } else {
+            image.removeAttribute("src");
+            image.hidden = true;
+            initial.hidden = false;
+        }
+    }
+    try { render(localStorage.getItem(storageKey) || ""); } catch (error) { render(""); }
+
+    input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+            if (status) status.textContent = "Please choose an image file.";
+            input.value = "";
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            if (status) status.textContent = "Image is too large. Choose a picture under 5 MB.";
+            input.value = "";
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const dataUrl = String(reader.result || "");
+            try {
+                localStorage.setItem(storageKey, dataUrl);
+                render(dataUrl);
+                if (status) status.textContent = "Profile picture saved on this device.";
+            } catch (error) {
+                if (status) status.textContent = "Could not save this picture. Try a smaller image.";
+            }
+        };
+        reader.onerror = () => { if (status) status.textContent = "Could not read that image."; };
+        reader.readAsDataURL(file);
+        input.value = "";
+    });
+
+    remove.addEventListener("click", () => {
+        try {
+            localStorage.removeItem(storageKey);
+            render("");
+            if (status) status.textContent = "Profile picture removed.";
+        } catch (error) {
+            if (status) status.textContent = "Could not remove the picture.";
+        }
+    });
+}
+
+initializeProfilePicture();
+
 
 /* =====================================
    DASHBOARD THEME
