@@ -424,6 +424,13 @@ function renderDashboard() {
     const balance = income - expenses;
 
     if ($("totalBalance")) $("totalBalance").textContent = money(balance);
+    const accountKey = "kryntTrackAccounts_" + username;
+    let accountTotal = 0;
+    try {
+        const storedAccounts = JSON.parse(localStorage.getItem(accountKey)) || [];
+        accountTotal = storedAccounts.reduce((sum, item) => sum + Number(item.balance || 0), 0);
+    } catch (_) {}
+    if ($("overviewTotalBalance")) $("overviewTotalBalance").textContent = money(accountTotal);
     if ($("totalIncome")) $("totalIncome").textContent = money(income);
     if ($("totalExpenses")) $("totalExpenses").textContent = money(expenses);
     if ($("totalGoals")) $("totalGoals").textContent = goals.length;
@@ -436,6 +443,14 @@ function renderDashboard() {
 /* =====================================
    INITIALIZE
 ===================================== */
+
+const flipInner = $("overviewFlipInner");
+if ($("flipToBalance") && flipInner) {
+    $("flipToBalance").addEventListener("click", () => flipInner.classList.add("is-flipped"));
+}
+if ($("flipToAccounts") && flipInner) {
+    $("flipToAccounts").addEventListener("click", () => flipInner.classList.remove("is-flipped"));
+}
 
 renderDashboard();
 showPage("overview");
