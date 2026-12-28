@@ -36,8 +36,9 @@ if (agreeTerms && proceedButton) {
       localStorage.setItem("kryntTrackTermsAcceptedAt", new Date().toISOString());
     } catch (error) {}
     if (transitionLoader) transitionLoader.classList.add("active");
+    const loadingDelay = 800 + Math.floor(Math.random() * 201);
     window.setTimeout(() => {
       window.location.href = "dashboard.html";
-    }, 900);
+    }, loadingDelay);
   });
 }
