@@ -901,10 +901,13 @@ showPage("overview");
     function positionSuperKryntCloud() {
         const cardRect = botCard.getBoundingClientRect();
         const sidebarRect = sidebarElement.getBoundingClientRect();
-        const left = sidebarRect.right + 12;
-        const cloudWidth = Math.max(90, Math.min(260, window.innerWidth - left - 12));
-        speechCloud.style.width = cloudWidth + "px";
-        speechCloud.style.left = Math.max(8, left) + "px";
+        const left = Math.max(8, sidebarRect.right + 12);
+        speechCloud.style.left = left + "px";
+        speechCloud.style.right = "12px";
+        speechCloud.style.width = "auto";
+        speechCloud.style.maxWidth = "none";
+        speechCloud.style.maxHeight = "35vh";
+        speechCloud.style.overflowY = "auto";
         const cloudHeight = speechCloud.offsetHeight || 100;
         const top = Math.max(12, Math.min(window.innerHeight - cloudHeight - 12, cardRect.top + 18));
         speechCloud.style.top = top + "px";
