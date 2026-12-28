@@ -2320,3 +2320,18 @@ body[data-theme="pink"] .kt-tour-target{outline-color:rgba(232,121,168,.95)!impo
 .profile-crop-editor .primary-button{margin-top:8px}
 body[data-theme="pink"] .profile-crop-editor{border-color:rgba(214,91,145,.3);background:rgba(214,91,145,.06)}
 body[data-theme="pink"] .profile-crop-editor input[type="range"]{accent-color:#d65b91}
+
+
+/* Reliable mobile sidebar open/close layer */
+.sidebar-backdrop{display:none}
+@media (max-width:900px){
+    .sidebar-backdrop{
+        position:fixed;inset:0;z-index:99;border:0;border-radius:0;
+        background:rgba(0,0,0,.58);opacity:0;pointer-events:none;
+        transition:opacity .25s ease;
+    }
+    .sidebar-backdrop.visible{display:block;opacity:1;pointer-events:auto}
+    .sidebar{z-index:100}
+    .menu-button{position:relative;z-index:101;touch-action:manipulation}
+    .sidebar .nav-item{position:relative;z-index:1;touch-action:manipulation}
+}
