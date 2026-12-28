@@ -2084,3 +2084,16 @@ body[data-theme="pink"] .super-krynt-bubble{background:#fff5f9;color:#63354c;bor
 body[data-theme="pink"] .super-krynt-avatar .hero-head{fill:#f2a9c6;stroke:#fff0f6}body[data-theme="pink"] .super-krynt-avatar .hero-cape{fill:#d65b91;stroke:#f6c5d9}body[data-theme="pink"] .super-krynt-avatar .hero-antenna,body[data-theme="pink"] .super-krynt-avatar .hero-arm,body[data-theme="pink"] .super-krynt-avatar .hero-leg{stroke:#a94e77}body[data-theme="pink"] .super-krynt-avatar .hero-ear,body[data-theme="pink"] .super-krynt-avatar .hero-fist,body[data-theme="pink"] .super-krynt-avatar .hero-torso{fill:#d65b91;stroke:#ffe0ec}
 @media(max-width:600px){.super-krynt-float{right:12px;bottom:14px;gap:6px}.super-krynt-bubble{font-size:10px;padding:9px 11px;margin-bottom:23px}.super-krynt-avatar{width:66px;height:76px}.super-krynt-avatar .krynt-bot-svg{width:66px;height:76px}}
 @media(prefers-reduced-motion:reduce){.super-krynt-avatar .krynt-bot-svg{animation:none!important}}
+
+
+/* SUPER KRYNT — girl superhero design for Pink theme */
+.super-krynt-avatar .hero-hair{fill:#71334f;stroke:#f4b6d0;stroke-width:1.6;stroke-linejoin:round}
+.super-krynt-avatar .hero-bow{fill:#ff8fbd;stroke:#ffe2ee;stroke-width:1.5}
+.super-krynt-avatar .hero-lash{fill:none;stroke:#6d2948;stroke-width:1.8;stroke-linecap:round}
+.super-krynt-avatar .hero-cheek{fill:none;stroke:#f28caf;stroke-width:2.4;stroke-linecap:round}
+.super-krynt-avatar .hero-skirt{fill:#a94e77;stroke:#f6c5d9;stroke-width:1.6;stroke-linejoin:round}
+body[data-theme="pink"] .super-krynt-avatar .hero-head{fill:#ffd2e4;stroke:#fff3f8;stroke-width:2}
+body[data-theme="pink"] .super-krynt-avatar .hero-hair{fill:#8d315c;stroke:#ffc0d9}
+body[data-theme="pink"] .super-krynt-avatar .hero-bow{fill:#ff83b5;stroke:#fff0f6}
+body[data-theme="pink"] .super-krynt-avatar .hero-skirt{fill:#c83f7d;stroke:#ffe0ec}
+body[data-theme="pink"] .super-krynt-avatar .hero-cheek{stroke:#e96d9c}
