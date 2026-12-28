@@ -613,6 +613,18 @@
                         </div>
                     </div>
 
+                    <div class="panel settings-panel">
+                        <h3>Backup &amp; Restore</h3>
+                        <p class="settings-description">Download a copy of your Personal Mode data or restore it on this device or another device.</p>
+                        <div class="backup-actions">
+                            <button class="primary-button" id="downloadBackupButton" type="button">Download Backup</button>
+                            <label class="backup-upload-button" for="restoreBackupInput">Restore from File</label>
+                            <input id="restoreBackupInput" type="file" accept=".json,application/json" hidden>
+                        </div>
+                        <small class="settings-description">Your backup is a JSON file. Keep it somewhere safe. Restoring replaces the current Personal Mode records on this device.</small>
+                        <p id="backupStatus" class="backup-status" role="status" aria-live="polite"></p>
+                    </div>
+
                     <div class="panel settings-panel theme-settings-panel">
                         <h3>Theme</h3>
                         <p class="settings-description">Choose the color style for your dashboard.</p>
@@ -661,7 +673,7 @@
             <small class="krynt-chat-note">Preview assistant • answers from built-in KryntTrack knowledge</small>
         </section>
 
-    <script src="dashboard.js?v=super-krynt-chat-natural-replies-20261228-3"></script>
+    <script src="dashboard.js?v=backup-restore-20261228-1"></script>
     <script src="krynt-chat.js?v=super-krynt-chat-natural-replies-20261228-3"></script>
     <script src="accounts.js?v=account-card-longpress-20261228-4"></script>
 </body>
