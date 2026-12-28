@@ -2361,3 +2361,30 @@ body[data-theme="pink"] .business-mode-link{background:transparent!important;bor
 body[data-theme="pink"] .business-mode-link .business-mode-copy strong{color:var(--text)!important}
 body[data-theme="pink"] .business-mode-link .business-mode-copy small{color:var(--muted)!important}
 body[data-theme="pink"] .business-mode-link:hover{background:rgba(214,91,145,.08)!important;border-color:var(--border)!important}
+
+/* Profile controls: clearer actions and visible save feedback */
+.profile-name-form{padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--card-bg,rgba(255,255,255,.025))}
+.profile-name-form label{color:var(--text);font-size:13px}
+.profile-name-controls input{min-height:46px;border-radius:10px}
+.profile-name-controls .primary-button,.profile-upload-button{min-height:46px;border-radius:10px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.profile-picture-controls{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--card-bg,rgba(255,255,255,.025))}
+.profile-picture-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.profile-picture-preview{width:200px;height:200px;flex:0 0 200px;touch-action:none;cursor:grab;overflow:hidden;position:relative}
+.profile-picture-preview.is-dragging{cursor:grabbing}
+.profile-picture-preview img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.profile-picture-preview #profilePictureInitial{pointer-events:none}
+.profile-picture-preview:has(img:not([hidden]))::after{content:"DRAG TO REPOSITION";position:absolute;left:50%;bottom:11px;transform:translateX(-50%);white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.5px;color:#fff;background:rgba(10,7,15,.72);padding:6px 10px;border-radius:20px;pointer-events:none}
+.profile-status-success{color:#22c55e!important;font-weight:700}
+.profile-status-loading{color:var(--muted)!important}
+.profile-status-error{color:#ef4444!important;font-weight:600}
+.profile-name-form .backup-status,.profile-picture-panel>.backup-status{min-height:18px;margin:9px 0 0;font-size:12px}
+.business-mode-link{display:flex;align-items:center;text-decoration:none!important;font:inherit!important;color:inherit!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.business-mode-link>span:last-child{font:inherit!important;color:inherit!important;font-weight:inherit!important}
+.business-mode-link:hover{background:var(--sidebar-hover,rgba(255,255,255,.06))!important;color:inherit!important}
+@media(max-width:600px){
+ .profile-picture-controls{flex-direction:column;align-items:flex-start}
+ .profile-picture-preview{width:180px;height:180px;flex-basis:180px}
+ .profile-picture-actions{width:100%;align-items:stretch}
+ .profile-picture-actions .profile-upload-button{width:100%}
+ .profile-name-form{padding:14px}
+}
