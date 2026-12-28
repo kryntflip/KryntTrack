@@ -157,8 +157,8 @@
     style.id = 'ktAccountStyles';
 
     style.textContent = `
-      .kt-transaction-type-tabs { display:flex; align-items:stretch; width:100%; gap:8px; margin:0 0 4px; padding:5px; background:#0b0811; border:1px solid rgba(168,85,247,.18); border-radius:11px; }
-      .kt-transaction-type-tab { display:flex; flex:1 1 0; align-items:center; justify-content:center; box-sizing:border-box; width:0; min-width:0; min-height:44px; padding:10px 4px; border:0; border-radius:8px; background:transparent; color:#b9a9c7; font:600 13px Inter,sans-serif; white-space:nowrap; cursor:pointer; transition:background .18s,color .18s; }
+      .kt-transaction-type-tabs { scroll-snap-type:x mandatory; display:flex; align-items:stretch; width:100%; min-width:0; gap:8px; margin:0 0 4px; padding:5px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; background:#0b0811; border:1px solid rgba(168,85,247,.18); border-radius:11px; } .kt-transaction-type-tabs::-webkit-scrollbar { display:none; }
+      .kt-transaction-type-tab { display:flex; flex:0 0 calc((100% - 16px) / 3); align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-width:0; min-height:44px; padding:10px 4px; scroll-snap-align:start; border:0; border-radius:8px; background:transparent; color:#b9a9c7; font:600 13px Inter,sans-serif; white-space:nowrap; cursor:pointer; transition:background .18s,color .18s; }
       .kt-transaction-type-tab.active { color:#fff; background:linear-gradient(110deg,#7e22ce,#a855f7); box-shadow:0 3px 12px rgba(168,85,247,.2); }
       #transactionDate, #transactionTime { color-scheme:dark; }
       #ktTransactionModal .kt-modal-box { width:min(100%,480px); max-height:calc(100dvh - 24px); overflow-y:auto; padding:clamp(14px,3.5vw,22px); }
