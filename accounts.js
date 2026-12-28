@@ -254,6 +254,7 @@
           </div>
           <div class="kt-account-balance">${money(item.balance)}</div>
           <div class="kt-account-actions">
+            <button type="button" data-transact="${item.id}">Transact</button>
             <button type="button" data-history="${item.id}">History</button>
             <button type="button" data-edit="${item.id}">Edit</button>
             <button type="button" class="kt-remove"
@@ -629,6 +630,52 @@
     });
   }
 
+  function addTransactionModal() {
+    const form = document.getElementById('transactionForm');
+    if (!form || document.getElementById('ktTransactionModal')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'ktTransactionModal';
+    overlay.className = 'kt-modal';
+    overlay.innerHTML = `
+      <div class="kt-modal-box">
+        <h3>Wallet Transaction</h3>
+        <p id="ktTransactionWalletName">Record activity for this account.</p>
+        <div id="ktTransactionFormHost"></div>
+        <div class="kt-modal-actions">
+          <button type="button" class="cancel" id="ktCloseTransaction">Close</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#ktTransactionFormHost').appendChild(form);
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) overlay.classList.remove('open');
+    });
+    overlay.querySelector('#ktCloseTransaction').onclick = () => overlay.classList.remove('open');
+  }
+
+  let activeTransactionAccountId = null;
+
+  function openWalletTransaction(id) {
+    const item = account(id);
+    if (!item) return;
+    activeTransactionAccountId = String(item.id);
+    const modal = document.getElementById('ktTransactionModal');
+    const form = document.getElementById('transactionForm');
+    if (!modal || !form) return;
+    form.reset();
+    setPicker('transactionAccount', item.id);
+    setPicker('transferFrom', item.id);
+    const accountButton = document.getElementById('transactionAccountButton');
+    if (accountButton) accountButton.disabled = true;
+    const fromButton = document.getElementById('transferFromButton');
+    if (fromButton) fromButton.disabled = true;
+    const walletName = document.getElementById('ktTransactionWalletName');
+    if (walletName) walletName.textContent = label(item) + ' · ' + services[item.type].name;
+    syncTransferFields();
+    modal.classList.add('open');
+    document.getElementById('transactionType')?.focus({ preventScroll: true });
+  }
+
   function addTransactionAccountField() {
     const form = document.getElementById('transactionForm');
 
@@ -688,7 +735,7 @@
     const transferFields = document.getElementById('ktTransferFields');
     const accountField = document.getElementById('ktTransactionAccountField');
     if (transferFields) transferFields.style.display = isTransfer ? '' : 'none';
-    if (accountField) accountField.style.display = isTransfer ? 'none' : '';
+    if (accountField) accountField.style.display = (isTransfer || activeTransactionAccountId) ? 'none' : '';
 
     description.required = false;
     description.placeholder = isTransfer ? 'Note (optional), e.g. Move savings' : 'Description (optional), e.g. Salary';
@@ -738,6 +785,7 @@
     syncTransferFields();
     setPicker('transactionAccount', '');
     renderAccounts();
+    document.getElementById('ktTransactionModal')?.classList.remove('open');
   }
 
   function transferText(from, to, note) {
@@ -781,6 +829,7 @@
     setPicker('transferFrom', '');
     setPicker('transferTo', '');
     renderAccounts();
+    document.getElementById('ktTransactionModal')?.classList.remove('open');
     alert('Transfer completed.');
   }
 
@@ -1094,12 +1143,14 @@
     addTransactionAccountField();
     addTransferOption();
     patchDashboard();
-    addPlusButton();
+    addTransactionModal();
 
     document.addEventListener('click', event => {
       const edit = event.target.closest('[data-edit]');
       const remove = event.target.closest('[data-remove]');
       const history = event.target.closest('[data-history]');
+      const transact = event.target.closest('[data-transact]');
+      if (transact) openWalletTransaction(transact.dataset.transact);
       const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
       if (history) openAccountHistory(history.dataset.history);
