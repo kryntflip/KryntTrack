@@ -132,8 +132,10 @@
       : 'kt-picker-logo';
     const size = variant === 'account' ? 40 : 32;
     const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
+    // Google Play serves the app icon as a square image. Request a compact
+    // square rendition and allow the browser's normal referrer behavior.
     const logoSrc = isRemoteLogo
-      ? service.logo
+      ? service.logo.replace(/=w\\d+-h\\d+(?:-[^?]*)?$/, '=s128-rw')
       : new URL(service.logo, logoAssetBase).href;
 
     return `<img
@@ -144,7 +146,6 @@
       height="${size}"
       loading="eager"
       decoding="sync"
-      referrerpolicy="no-referrer"
       style="display:block;width:${size}px;height:${size}px;min-width:${size}px;min-height:${size}px;object-fit:contain;flex-shrink:0;"
     >`;
   }
