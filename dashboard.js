@@ -67,9 +67,6 @@ const pageTitle = $("pageTitle");
 const pageNames = {
     overview: "Overview",
     banks: "Digital Banks",
-    rates: "Interest Rates",
-    products: "Financial Products",
-    calculators: "Calculators",
     transactions: "Income & Expenses",
     goals: "Savings Goals",
     settings: "Settings"
