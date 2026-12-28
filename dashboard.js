@@ -723,6 +723,35 @@ function renderDashboard() {
 }
 
 
+
+/* =====================================
+   DASHBOARD THEME
+===================================== */
+function initializeDashboardTheme() {
+    const storageKey = "kryntTrackTheme";
+    const savedTheme = localStorage.getItem(storageKey) === "pink" ? "pink" : "default";
+    const choices = document.querySelectorAll('input[name="dashboardTheme"]');
+
+    function applyTheme(theme, save = true) {
+        const selected = theme === "pink" ? "pink" : "default";
+        document.body.dataset.theme = selected;
+        choices.forEach(choice => { choice.checked = choice.value === selected; });
+        if (save) {
+            try { localStorage.setItem(storageKey, selected); } catch (error) {}
+        }
+    }
+
+    choices.forEach(choice => {
+        choice.addEventListener("change", () => {
+            if (choice.checked) applyTheme(choice.value);
+        });
+    });
+
+    applyTheme(savedTheme, false);
+}
+
+initializeDashboardTheme();
+
 /* =====================================
    INITIALIZE
 ===================================== */
