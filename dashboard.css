@@ -1230,7 +1230,7 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
     pointer-events:none;
     overflow:hidden;
     background:radial-gradient(circle at center, rgba(255,190,218,.18) 0%, rgba(255,190,218,.10) 22%, transparent 58%);
-    animation:kryntPinkBloomGlow 1.25s ease-out forwards;
+    animation:kryntPinkBloomGlow 2s ease-out forwards;
 }
 #pinkBloomTransition::before {
     content:"";
@@ -1250,7 +1250,7 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
         radial-gradient(ellipse 24% 48% at 19% 19%, rgba(255,183,211,.34) 0 95%, transparent 100%),
         radial-gradient(ellipse 24% 48% at 81% 81%, rgba(255,183,211,.34) 0 95%, transparent 100%);
     filter:drop-shadow(0 8px 18px rgba(183,62,112,.10));
-    animation:kryntPinkPetals 1.25s cubic-bezier(.18,.72,.22,1) forwards;
+    animation:kryntPinkPetals 2s cubic-bezier(.18,.72,.22,1) forwards;
 }
 #pinkBloomTransition::after {
     content:"";
@@ -1264,7 +1264,7 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
     box-shadow:0 0 0 12px rgba(245,160,194,.12), 0 0 42px 22px rgba(231,111,160,.20);
     transform:translate(-50%,-50%) scale(.2);
     opacity:0;
-    animation:kryntPinkBloomSpark 1.05s ease-out forwards;
+    animation:kryntPinkBloomSpark 1.8s ease-out forwards;
 }
 @keyframes kryntPinkPetals {
     0% { opacity:0; transform:translate(-50%,-50%) scale(.08) rotate(-18deg); }
