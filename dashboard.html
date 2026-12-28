@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=soft-pink-unified-20261228">
+    <link rel="stylesheet" href="dashboard.css?v=krynt-bot-interactive-20261228">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
@@ -67,7 +67,7 @@
             </nav>
 
             <div class="sidebar-bottom">
-                <div class="krynt-bot-card" aria-live="polite">
+                <div class="krynt-bot-card" id="kryntBotCard" role="button" tabindex="0" aria-label="Krynt Bot. Tap to hear another financial cheer." aria-live="polite">
                     <div class="krynt-bot-visual" aria-hidden="true">
                         <svg class="krynt-bot-svg" viewBox="0 0 64 64" role="img">
                             <path class="bot-antenna" d="M32 7V13" />
@@ -77,7 +77,7 @@
                             <ellipse class="bot-eye" cx="24" cy="30" rx="3" ry="4" />
                             <ellipse class="bot-eye" cx="40" cy="30" rx="3" ry="4" />
                             <path class="bot-smile" d="M25 39Q32 45 39 39" />
-                            <path class="bot-body" d="M20 49V54Q20 58 24 58H40Q44 58 44 54V49" />
+                            <path class="bot-arm bot-arm-left" d="M20 49L13 43Q10 40 8 43" /><path class="bot-arm bot-arm-right" d="M44 49L51 43Q54 40 56 43" /><path class="bot-body" d="M20 49V54Q20 58 24 58H40Q44 58 44 54V49" />
                             <circle class="bot-button" cx="32" cy="53" r="2" />
                         </svg>
                     </div>
