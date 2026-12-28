@@ -12,6 +12,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="dashboard.css?v=wallet-only-transactions-20261228f">
+    <style>
+        .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
+        .business-mode-link .business-mode-copy { display:flex; flex-direction:column; gap:3px; }
+        .business-mode-link .business-mode-copy strong { color:#e9d5ff; font-size:13.8px; }
+        .business-mode-link .business-mode-copy small { color:#a78bfa; font-size:10.35px; font-weight:700; letter-spacing:.35px; }
+        .business-mode-link:hover { background:rgba(168,85,247,.16); }
+    </style>
+
 </head>
 <body>
 
@@ -48,6 +56,11 @@
             </nav>
 
             <div class="sidebar-bottom">
+                <a class="nav-item business-mode-link" href="business.html" aria-label="Business Mode, Premium Users Only">
+                    <span class="nav-icon">▦</span>
+                    <span class="business-mode-copy"><strong>Business Mode</strong><small>Premium Users Only</small></span>
+                </a>
+
                 <button class="nav-item" data-page="settings">
                     <span class="nav-icon">⚙</span>
                     <span>Settings</span>
