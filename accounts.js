@@ -119,8 +119,6 @@
     if (service?.logo) {
       const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
       const logoSrc = isRemoteLogo ? service.logo : new URL(service.logo, logoAssetBase).href;
-        ? service.logo
-        : new URL(service.logo, logoAssetBase).href;
       const fallbackFile = localLogoFallbacks[item.type];
       const fallbackSrc = fallbackFile
         ? new URL(fallbackFile, logoAssetBase).href
