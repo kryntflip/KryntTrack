@@ -1032,6 +1032,13 @@ function initializeProfilePicture() {
     const cropEditor = $("profileCropEditor");
     const preview = $("profilePicturePreview");
 
+    function showProfileStatus(element, message, state) {
+        if (!element) return;
+        element.textContent = message;
+        element.classList.remove("profile-status-success", "profile-status-loading", "profile-status-error");
+        if (state) element.classList.add("profile-status-" + state);
+    }
+
     function renderUsername(value) {
         const clean = String(value || "").trim().slice(0, 32);
         const heading = $("welcomeName");
@@ -1051,17 +1058,16 @@ function initializeProfilePicture() {
             return;
         }
         if (value === (localStorage.getItem("kryntTrackProfileUsername") || "")) {
-            if (usernameStatus) usernameStatus.textContent = "Your username is already up to date.";
+            showProfileStatus(usernameStatus, "Username is already up to date.", "success");
             return;
         }
-        const confirmed = window.confirm('Change your dashboard username to "' + value + '"?');
-        if (!confirmed) return;
+        showProfileStatus(usernameStatus, "Saving username…", "loading");
         try {
             localStorage.setItem("kryntTrackProfileUsername", value);
             renderUsername(value);
-            if (usernameStatus) usernameStatus.textContent = "";
+            showProfileStatus(usernameStatus, "✓ Username updated successfully.", "success");
         } catch (error) {
-            if (usernameStatus) usernameStatus.textContent = "Could not save your username on this device.";
+            showProfileStatus(usernameStatus, "Could not save your username on this device.", "error");
         }
     });
 
@@ -1100,54 +1106,63 @@ function initializeProfilePicture() {
     }
     try { render(localStorage.getItem(storageKey) || ""); } catch (error) { render(""); }
 
-    // Directly drag the photo in the circular preview. Save each movement automatically.
+    // Mouse and touch drag handlers; document-level movement tracks outside the circle.
     if (preview) {
-        let dragging = false;
-        let lastX = 0;
-        let lastY = 0;
-        const persistPosition = () => {
-            try {
-                localStorage.setItem(positionKey, JSON.stringify(position));
-                if (status) status.textContent = "";
-            } catch (error) {
-                if (status) status.textContent = "Could not save the picture position on this device.";
-            }
-        };
-        preview.addEventListener("pointerdown", event => {
-            if (image.hidden || !image.src) return;
-            dragging = true;
-            lastX = event.clientX;
-            lastY = event.clientY;
-            preview.classList.add("is-dragging");
-            if (preview.setPointerCapture) preview.setPointerCapture(event.pointerId);
-            event.preventDefault();
-        });
-        preview.addEventListener("pointermove", event => {
+        let dragging = false, lastX = 0, lastY = 0, activeTouchId = null;
+        function movePhoto(x, y) {
             if (!dragging) return;
             const rect = preview.getBoundingClientRect();
-            const width = image.naturalWidth || rect.width;
-            const height = image.naturalHeight || rect.height;
-            const scale = Math.max(rect.width / width, rect.height / height);
-            const overflowX = Math.max(0, width * scale - rect.width);
-            const overflowY = Math.max(0, height * scale - rect.height);
-            const dx = event.clientX - lastX;
-            const dy = event.clientY - lastY;
-            lastX = event.clientX;
-            lastY = event.clientY;
-            if (overflowX > 0) position.x = Math.max(0, Math.min(100, position.x - (dx / overflowX) * 100));
-            if (overflowY > 0) position.y = Math.max(0, Math.min(100, position.y - (dy / overflowY) * 100));
+            const nw = image.naturalWidth || rect.width, nh = image.naturalHeight || rect.height;
+            const scale = Math.max(rect.width / nw, rect.height / nh);
+            const overflowX = Math.max(0, nw * scale - rect.width);
+            const overflowY = Math.max(0, nh * scale - rect.height);
+            const dx = x - lastX, dy = y - lastY;
+            lastX = x; lastY = y;
+            if (overflowX > 1) position.x = Math.max(0, Math.min(100, position.x - dx * 100 / overflowX));
+            if (overflowY > 1) position.y = Math.max(0, Math.min(100, position.y - dy * 100 / overflowY));
             applyPosition();
+        }
+        function beginDrag(x, y) {
+            if (image.hidden || !image.src || !image.complete) return;
+            dragging = true; lastX = x; lastY = y;
+            preview.classList.add("is-dragging");
+        }
+        function finishDrag() {
+            if (!dragging) return;
+            dragging = false; activeTouchId = null;
+            preview.classList.remove("is-dragging");
+            try {
+                localStorage.setItem(positionKey, JSON.stringify(position));
+                showProfileStatus(status, "✓ Picture position saved.", "success");
+            } catch (error) {
+                showProfileStatus(status, "Could not save the picture position.", "error");
+            }
+        }
+        preview.addEventListener("mousedown", event => {
+            if (event.button !== 0) return;
+            beginDrag(event.clientX, event.clientY);
             event.preventDefault();
         });
-        const stopDragging = () => {
+        document.addEventListener("mousemove", event => { if (dragging) movePhoto(event.clientX, event.clientY); });
+        document.addEventListener("mouseup", finishDrag);
+        preview.addEventListener("touchstart", event => {
+            if (!event.changedTouches.length) return;
+            const touch = event.changedTouches[0];
+            activeTouchId = touch.identifier;
+            beginDrag(touch.clientX, touch.clientY);
+            if (dragging) event.preventDefault();
+        }, {passive:false});
+        document.addEventListener("touchmove", event => {
             if (!dragging) return;
-            dragging = false;
-            preview.classList.remove("is-dragging");
-            persistPosition();
-        };
-        preview.addEventListener("pointerup", stopDragging);
-        preview.addEventListener("pointercancel", stopDragging);
-        preview.addEventListener("lostpointercapture", stopDragging);
+            const touch = Array.from(event.touches).find(item => item.identifier === activeTouchId);
+            if (!touch) return;
+            movePhoto(touch.clientX, touch.clientY);
+            event.preventDefault();
+        }, {passive:false});
+        document.addEventListener("touchend", event => {
+            if (Array.from(event.changedTouches).some(item => item.identifier === activeTouchId)) finishDrag();
+        });
+        document.addEventListener("touchcancel", finishDrag);
     }
 
     input.addEventListener("change", () => {
@@ -1171,7 +1186,7 @@ function initializeProfilePicture() {
                 position = {x:50,y:50};
                 localStorage.setItem(positionKey, JSON.stringify(position));
                 render(dataUrl);
-                if (status) status.textContent = "Photo added. Drag it inside the circle to adjust the framing.";
+                showProfileStatus(status, "✓ Profile picture updated. Drag inside the circle to reposition it.", "success");
             } catch (error) {
                 if (status) status.textContent = "Could not save this picture. Try a smaller image.";
             }
@@ -1187,7 +1202,7 @@ function initializeProfilePicture() {
             localStorage.removeItem(positionKey);
             position = {x:50,y:50};
             render("");
-            if (status) status.textContent = "Profile picture removed.";
+            showProfileStatus(status, "✓ Profile picture removed.", "success");
         } catch (error) {
             if (status) status.textContent = "Could not remove the picture.";
         }
