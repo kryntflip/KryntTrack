@@ -128,74 +128,22 @@
                         <span class="date-display" id="currentDate"></span>
                     </div>
 
-                    <div class="stats-grid">
-
-                        <article class="stat-card">
-                            <div class="stat-heading">
-                                <span>Total Balance</span>
-                                <span class="stat-icon purple">₱</span>
+                    <div class="overview-flip-card" id="overviewFlipCard">
+                        <div class="overview-flip-inner" id="overviewFlipInner">
+                            <div class="overview-face overview-front">
+                                <div id="ktAccountsFront"></div>
+                                <button type="button" class="overview-flip-button" id="flipToBalance">View Total Balance <span>↻</span></button>
                             </div>
-                            <h3 id="totalBalance">₱0.00</h3>
-                            <p>Your tracked money</p>
-                        </article>
-
-                        <article class="stat-card">
-                            <div class="stat-heading">
-                                <span>Total Income</span>
-                                <span class="stat-icon green">↗</span>
-                            </div>
-                            <h3 id="totalIncome">₱0.00</h3>
-                            <p>Your recorded income</p>
-                        </article>
-
-                        <article class="stat-card">
-                            <div class="stat-heading">
-                                <span>Total Expenses</span>
-                                <span class="stat-icon red">↘</span>
-                            </div>
-                            <h3 id="totalExpenses">₱0.00</h3>
-                            <p>Your recorded expenses</p>
-                        </article>
-
-                        <article class="stat-card">
-                            <div class="stat-heading">
-                                <span>Savings Goals</span>
-                                <span class="stat-icon blue">◎</span>
-                            </div>
-                            <h3 id="totalGoals">0</h3>
-                            <p>Active savings goals</p>
-                        </article>
-
-                    </div>
-
-                    <div class="content-grid">
-                        <article class="panel">
-                            <div class="panel-heading">
-                                <div>
-                                    <h3>Recent Transactions</h3>
-                                    <p>Your latest money activity</p>
+                            <div class="overview-face overview-back">
+                                <div class="overview-balance-content">
+                                    <span class="overview-balance-label">YOUR TOTAL BALANCE</span>
+                                    <strong id="overviewTotalBalance">₱0.00</strong>
+                                    <p>Combined balance across all your accounts</p>
                                 </div>
-                                <button class="text-button" data-page="transactions">View all</button>
+                                <button type="button" class="overview-flip-button" id="flipToAccounts"><span>↻</span> Back to Accounts</button>
                             </div>
-                            <div id="recentTransactions" class="empty-state">
-                                No transactions recorded yet.
-                            </div>
-                        </article>
-
-                        <article class="panel">
-                            <div class="panel-heading">
-                                <div>
-                                    <h3>Savings Goals</h3>
-                                    <p>Track your financial targets</p>
-                                </div>
-                                <button class="text-button" data-page="goals">View all</button>
-                            </div>
-                            <div id="overviewGoals" class="empty-state">
-                                No savings goals yet.
-                            </div>
-                        </article>
+                        </div>
                     </div>
-
                 </section>
 
                 <!-- DIGITAL BANKS -->
