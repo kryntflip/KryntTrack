@@ -723,6 +723,7 @@
       date: new Date().toISOString()
     });
     txSave(list);
+    announceTransactionsChanged();
 
     event.target.reset();
     syncTransferFields();
@@ -764,6 +765,7 @@
       date: new Date().toISOString()
     });
     txSave(list);
+    announceTransactionsChanged();
 
     form.reset();
     syncTransferFields();
@@ -813,7 +815,7 @@
 
           main.append(
             make('strong', '', item.description),
-            make('small', '', formatTransactionDate(item.date))
+            make('small', '', formatTransactionDate(item.date || item.createdAt))
           );
           if (item.type !== 'transfer') {
             const owner = account(item.accountId);
@@ -899,7 +901,7 @@
     if (!item) return;
 
     const isTransfer = item.type === 'transfer';
-    const linked = item.accountId != null;
+    const linked = item.accountId != null || item.accountName != null || item.type !== 'transfer';
     const options = selected => accounts.map(a =>
       `<option value="${a.id}" ${String(a.id) === String(selected) ? 'selected' : ''}>
         ${safe(label(a))} (${money(a.balance)})</option>`).join('');
