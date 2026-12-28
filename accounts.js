@@ -159,9 +159,9 @@
     style.textContent = `
       .kt-accounts-panel { margin:0 0 22px; padding:21px; background:rgba(19,14,28,.94); border:1px solid rgba(168,85,247,.2); border-radius:13px; }
       .kt-accounts-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:17px; }
-      .kt-accounts-heading h3 { font-size:19.5px; margin:0 0 5px; }
-      .kt-accounts-heading p, .kt-account-label { color:#95899f; font-size:13px; }
-      .kt-account-total { font-size:28.6px; font-weight:800; margin:7px 0 18px; }
+      .kt-accounts-heading h3 { font-size:17.25px; margin:0 0 5px; }
+      .kt-accounts-heading p, .kt-account-label { color:#95899f; font-size:11.5px; }
+      .kt-account-total { font-size:25.3px; font-weight:800; margin:7px 0 18px; }
       .kt-account-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
       .kt-account-card { min-width:0; padding:15px; background:linear-gradient(145deg,#21152d,#100b18); border:1px solid rgba(168,85,247,.17); border-radius:11px; }
       .kt-account-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
@@ -169,19 +169,19 @@
       .kt-account-logo { width:40px; height:40px; }
       .kt-picker-logo { width:32px; height:32px; }
       .kt-picker-fallback { display:inline-grid; place-items:center; color:white; font-weight:800; background:#a855f7; }
-      .kt-account-name { font-size:14.3px; font-weight:700; }
-      .kt-account-balance { font-size:22.1px; font-weight:800; }
+      .kt-account-name { font-size:12.65px; font-weight:700; }
+      .kt-account-balance { font-size:19.55px; font-weight:800; }
       .kt-account-actions { display:flex; gap:7px; margin-top:13px; }
-      .kt-account-actions button, .kt-add-button { padding:8px 11px; border:1px solid rgba(168,85,247,.2); border-radius:7px; background:rgba(168,85,247,.1); color:#d8b4fe; font-size:13px; }
+      .kt-account-actions button, .kt-add-button { padding:8px 11px; border:1px solid rgba(168,85,247,.2); border-radius:7px; background:rgba(168,85,247,.1); color:#d8b4fe; font-size:11.5px; }
       .kt-add-button { background:linear-gradient(110deg,#7e22ce,#a855f7); color:white; font-weight:700; }
       .kt-account-actions .kt-remove { color:#fb7185; }
-      .kt-empty { padding:20px; text-align:center; color:#95899f; font-size:14.3px; border:1px dashed rgba(168,85,247,.2); border-radius:9px; }
+      .kt-empty { padding:20px; text-align:center; color:#95899f; font-size:12.65px; border:1px dashed rgba(168,85,247,.2); border-radius:9px; }
       .kt-modal { position:fixed; inset:0; z-index:10000; display:none; align-items:center; justify-content:center; padding:16px; background:#000b; }
       .kt-modal.open { display:flex; }
       .kt-modal-box { width:100%; max-width:430px; max-height:90vh; overflow:auto; padding:22px; background:#130e1c; border:1px solid #56346d; border-radius:14px; }
       .kt-modal-box h3 { margin:0 0 8px; }
-      .kt-modal-box p { color:#95899f; font-size:14.3px; margin-bottom:16px; }
-      .kt-modal-box label { display:block; margin:12px 0 6px; color:#cfc3d8; font-size:14.3px; }
+      .kt-modal-box p { color:#95899f; font-size:12.65px; margin-bottom:16px; }
+      .kt-modal-box label { display:block; margin:12px 0 6px; color:#cfc3d8; font-size:12.65px; }
       .kt-modal-box input, .kt-modal-box select { width:100%; height:43px; padding:0 11px; background:#0b0811; color:white; border:1px solid #352743; border-radius:8px; }
       .kt-modal-actions { display:flex; gap:9px; margin-top:18px; }
       .kt-modal-actions button { flex:1; height:42px; border:0; border-radius:8px; color:white; background:#7e22ce; }
@@ -196,14 +196,14 @@
       .kt-picker-option:hover { background:#352044; }
       .kt-picker-option small { display:block; color:#95899f; }
       .kt-transfer-record { color:#60a5fa !important; }
-      .kt-transfer-badge { color:#60a5fa; font-size:11.7px; font-weight:800; letter-spacing:.7px; }
-      .kt-transaction-account { color:#95899f; font-size:13px; margin-top:4px; }
+      .kt-transfer-badge { color:#60a5fa; font-size:10.35px; font-weight:800; letter-spacing:.7px; }
+      .kt-transaction-account { color:#95899f; font-size:11.5px; margin-top:4px; }
       .kt-account-history-list { max-height:55vh; overflow:auto; }
       @media(max-width:600px) {
         .kt-accounts-panel { padding:16px; }
         .kt-account-grid { gap:9px; }
         .kt-account-card { padding:12px; }
-        .kt-account-balance { font-size:19.5px; }
+        .kt-account-balance { font-size:17.25px; }
       }
     `;
 
@@ -282,7 +282,7 @@
           + Add Account
         </button>
       </div>
-      <div style="color:#95899f;font-size:13px">
+      <div style="color:#95899f;font-size:11.5px">
         Total Account Balance
       </div>
       <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
@@ -327,7 +327,7 @@
             + Add Account
           </button>
         </div>
-        <div style="color:#95899f;font-size:13px">
+        <div style="color:#95899f;font-size:11.5px">
           Total Account Balance
         </div>
         <div class="kt-account-total" id="ktAccountTotalBank">₱0.00</div>
@@ -1041,7 +1041,7 @@
       tab.type = 'button';
       tab.textContent = text;
       tab.style.cssText = 'flex:1;border:0;border-radius:7px;padding:9px 10px;' +
-        'font-size:14.3px;color:white;background:' + (index ? 'transparent' : '#7e22ce');
+        'font-size:12.65px;color:white;background:' + (index ? 'transparent' : '#7e22ce');
       tab.onclick = () => {
         tabs.querySelectorAll('button').forEach(other => {
           other.style.background = other === tab ? '#7e22ce' : 'transparent';
@@ -1065,7 +1065,7 @@
     button.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' +
       'bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:90;' +
       'width:58px;height:58px;border:0;border-radius:50%;color:white;' +
-      'font-size:39px;line-height:1;cursor:pointer;' +
+      'font-size:34.5px;line-height:1;cursor:pointer;' +
       'background:linear-gradient(110deg,#7e22ce,#a855f7);' +
       'box-shadow:0 8px 24px #0009';
 
