@@ -1383,3 +1383,115 @@ body[data-theme="pink"] .krynt-bot-svg .hero-logo path { stroke:none; }
     .krynt-bot-copy strong { font-size:12px; }
     .krynt-bot-copy p { font-size:9px; }
 }
+
+
+/* SUPER KRYNT — use the full flexible space at the bottom of the sidebar */
+.sidebar-bottom {
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
+    margin-top:14px;
+    padding-top:14px;
+    gap:7px;
+}
+.krynt-bot-card {
+    flex:1 1 auto;
+    height:auto !important;
+    min-height:250px !important;
+    max-height:none;
+    overflow:visible !important;
+    position:relative;
+    padding:8px 5px 10px !important;
+    justify-content:center !important;
+    gap:4px !important;
+}
+.krynt-bot-visual {
+    flex:1 1 auto !important;
+    width:100%;
+    height:auto !important;
+    min-height:0;
+    overflow:visible !important;
+    background:transparent;
+}
+.krynt-bot-visual .krynt-bot-svg {
+    width:100% !important;
+    height:100% !important;
+    max-width:250px !important;
+    max-height:100% !important;
+    min-height:220px;
+    object-fit:contain;
+}
+.krynt-bot-copy { flex:0 0 auto; padding:3px 2px 0; }
+.krynt-bot-copy strong { font-size:15px !important; }
+.krynt-bot-copy p { display:none !important; }
+
+/* Speech cloud lives outside the sidebar so the complete cheer stays readable. */
+.super-krynt-speech {
+    position:fixed;
+    z-index:250;
+    display:none;
+    width:260px;
+    max-width:calc(100vw - 285px);
+    padding:13px 16px;
+    border:1px solid rgba(192,132,252,.65);
+    border-radius:17px 17px 17px 5px;
+    background:linear-gradient(145deg,#fff,#f3eaff);
+    color:#382052;
+    box-shadow:0 12px 35px rgba(15,7,25,.32);
+    font-size:13px;
+    font-weight:650;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+    pointer-events:none;
+}
+.super-krynt-speech::before {
+    content:"";
+    position:absolute;
+    left:-9px;
+    top:20px;
+    width:16px;
+    height:16px;
+    background:#fff;
+    border-left:1px solid rgba(192,132,252,.65);
+    border-bottom:1px solid rgba(192,132,252,.65);
+    transform:rotate(45deg);
+}
+.super-krynt-speech.is-visible { display:block; animation:superKryntBubbleIn .22s ease-out; }
+@keyframes superKryntBubbleIn {
+    from { opacity:0; transform:translateY(7px) scale(.96); }
+    to { opacity:1; transform:translateY(0) scale(1); }
+}
+body[data-theme="pink"] .super-krynt-speech {
+    background:linear-gradient(145deg,#fffafd,#f9e4ed);
+    color:#57253e;
+    border-color:#d99ab6;
+}
+body[data-theme="pink"] .super-krynt-speech::before {
+    background:#fffafd;
+    border-color:#d99ab6;
+}
+@media (max-width:900px) {
+    .sidebar-bottom { flex:0 0 auto; }
+    .krynt-bot-card { height:270px !important; min-height:270px !important; }
+    .krynt-bot-visual .krynt-bot-svg { min-height:205px; max-width:220px !important; }
+    .super-krynt-speech {
+        max-width:calc(100vw - 285px);
+        width:calc(100vw - 285px);
+        font-size:12px;
+    }
+}
+@media (max-width:540px) {
+    .super-krynt-speech {
+        left:265px !important;
+        right:8px;
+        width:auto;
+        max-width:none;
+        padding:10px 12px;
+        font-size:11px;
+    }
+}
+@media (max-height:720px) and (min-width:901px) {
+    .krynt-bot-card { min-height:180px !important; }
+    .krynt-bot-visual .krynt-bot-svg { min-height:155px; }
+}
