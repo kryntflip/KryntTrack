@@ -185,6 +185,51 @@ if (resetPersonalButton) {
 ===================================== */
 
 const goalForm = $("goalForm");
+const goalPhotoInput = $("goalPhoto");
+const goalPhotoPreview = $("goalPhotoPreview");
+let selectedGoalPhoto = "";
+
+function readGoalPhoto(file) {
+    return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        if (!file.type.startsWith("image/")) return reject(new Error("Choose a valid image file."));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("The selected photo could not be read."));
+        reader.onload = () => {
+            const image = new Image();
+            image.onerror = () => reject(new Error("The selected photo could not be opened."));
+            image.onload = () => {
+                const scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(image.width * scale));
+                canvas.height = Math.max(1, Math.round(image.height * scale));
+                const context = canvas.getContext("2d");
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.78));
+            };
+            image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+if (goalPhotoInput) {
+    goalPhotoInput.addEventListener("change", async () => {
+        const file = goalPhotoInput.files && goalPhotoInput.files[0];
+        try {
+            selectedGoalPhoto = await readGoalPhoto(file);
+            if (goalPhotoPreview) {
+                goalPhotoPreview.src = selectedGoalPhoto;
+                goalPhotoPreview.hidden = !selectedGoalPhoto;
+            }
+        } catch (error) {
+            selectedGoalPhoto = "";
+            goalPhotoInput.value = "";
+            if (goalPhotoPreview) goalPhotoPreview.hidden = true;
+            alert(error.message || "Unable to use that photo.");
+        }
+    });
+}
 
 // Give older goals a one-time opening entry so their existing saved balance
 // remains intact while all future changes are recorded individually.
@@ -239,6 +284,7 @@ if (goalForm) {
             name,
             target,
             targetDate,
+            photo: selectedGoalPhoto,
             saved: 0,
             history: []
         };
@@ -258,6 +304,11 @@ if (goalForm) {
         persistGoals();
 
         goalForm.reset();
+        selectedGoalPhoto = "";
+        if (goalPhotoPreview) {
+            goalPhotoPreview.src = "";
+            goalPhotoPreview.hidden = true;
+        }
         $("goalSaved").value = "0";
         renderDashboard();
     });
@@ -395,6 +446,15 @@ function renderGoals() {
         content.className = "record-main";
         content.style.width = "100%";
 
+        if (goal.photo) {
+            const photo = document.createElement("img");
+            photo.className = "goal-photo";
+            photo.src = goal.photo;
+            photo.alt = goal.name + " goal photo";
+            photo.loading = "lazy";
+            item.appendChild(photo);
+        }
+
         const title = document.createElement("strong");
         title.textContent = goal.name;
 
@@ -408,21 +468,30 @@ function renderGoals() {
             const deadline = new Date(goal.targetDate + "T00:00:00");
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            const daysLeft = Math.ceil((deadline.getTime() - today.getTime()) / 86400000);
+            const daysLeft = Math.max(1, Math.ceil((deadline.getTime() - today.getTime()) / 86400000));
             const dateLabel = deadline.toLocaleDateString("en-PH", { year:"numeric", month:"short", day:"numeric" });
-            if (remaining <= 0) {
-                targetPlan.textContent = "Target date: " + dateLabel + " • Goal achieved!";
-            } else if (daysLeft <= 0) {
-                targetPlan.textContent = "Target date: " + dateLabel + " • Deadline reached. " + money(remaining) + " still needed.";
-            } else {
-                const daily = remaining / daysLeft;
-                const weekly = daily * 7;
-                const monthly = daily * (365.2425 / 12);
-                targetPlan.textContent = "Target date: " + dateLabel + " (" + daysLeft + " days left) • Save " +
-                    money(daily) + " / day • " + money(weekly) + " / week • " + money(monthly) + " / month";
-            }
-        } else {
-            targetPlan.textContent = "No target date set. Edit this goal's target date to see a savings plan.";
+            const daily = remaining / daysLeft;
+            const values = [
+                ["Daily", daily],
+                ["Weekly", daily * 7],
+                ["Monthly", daily * (365.2425 / 12)]
+            ];
+            values.forEach(([label, amount]) => {
+                const cell = document.createElement("div");
+                cell.className = "goal-plan-cell";
+                const caption = document.createElement("span");
+                caption.textContent = label;
+                const value = document.createElement("strong");
+                value.textContent = money(remaining <= 0 ? 0 : amount);
+                cell.append(caption, value);
+                targetPlan.appendChild(cell);
+            });
+            const deadlineLabel = document.createElement("small");
+            deadlineLabel.className = "goal-plan-deadline";
+            deadlineLabel.textContent = remaining <= 0
+                ? "Goal achieved • Target date: " + dateLabel
+                : "Required to reach your target by " + dateLabel;
+            targetPlan.appendChild(deadlineLabel);
         }
 
         const progress = document.createElement("div");
