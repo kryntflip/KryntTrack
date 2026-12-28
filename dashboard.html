@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=overview-greeting-brand-nav-v3-20261228">
+    <link rel="stylesheet" href="dashboard.css?v=clean-goals-debts-readonly-v2-20261228">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; }
@@ -278,8 +278,13 @@
                         
                     </div>
 
-                    <div class="panel">
-                        <h3>Create Savings Goal</h3>
+                    <div class="section-heading goal-section-heading">
+                        <h2>Your Savings</h2>
+                        <button type="button" class="add-record-button" id="openGoalForm" aria-label="Add savings goal" title="Add savings goal">+</button>
+                    </div>
+
+                    <div class="panel goal-form-panel" id="goalFormPanel" hidden>
+                        <div class="panel-heading"><h3>New Savings Goal</h3></div>
 
                         <form id="goalForm" class="data-form">
                             <div class="form-group">
@@ -307,12 +312,12 @@
                                 <img id="goalPhotoPreview" alt="Savings goal photo preview" hidden>
                             </div>
 
-                            <button type="submit" class="primary-button">Create Goal</button>
+                            <div class="goal-form-actions"><button type="button" class="secondary-button" id="cancelGoalForm">Cancel</button><button type="submit" class="primary-button">Create Goal</button></div>
                         </form>
                     </div>
 
                     <div class="panel">
-                        <h3>Your Savings Goals</h3>
+                        <h3>Goals</h3>
                         <div id="goalsList" class="empty-state">
                             No savings goals created yet.
                         </div>
@@ -321,11 +326,9 @@
 
                 <!-- DEBT TRACKER -->
                 <section class="page-section" id="debts">
-                    <div class="section-heading">
-                        <div>
-                            <h2>Debt Tracker</h2>
-                            
-                        </div>
+                    <div class="section-heading goal-section-heading">
+                        <h2>Debt Tracker</h2>
+                        <button type="button" class="add-record-button" id="openDebtForm" aria-label="Add debt record" title="Add debt record">+</button>
                     </div>
 
                     <div class="debt-summary-grid">
@@ -341,8 +344,8 @@
                         </article>
                     </div>
 
-                    <div class="panel">
-                        <h3>Add Debt</h3>
+                    <div class="panel goal-form-panel" id="debtFormPanel" hidden>
+                        <div class="panel-heading"><h3>New Debt Record</h3></div>
                         <form id="debtForm" class="data-form">
                             <div class="form-group">
                                 <label for="debtDirection">Debt Type</label>
@@ -401,13 +404,13 @@
                                 <label for="debtNote">Note (optional)</label>
                                 <input id="debtNote" type="text" placeholder="Reason or additional details">
                             </div>
-                            <button type="submit" class="primary-button">Save Debt</button>
+                            <div class="goal-form-actions"><button type="button" class="secondary-button" id="cancelDebtForm">Cancel</button><button type="submit" class="primary-button">Save Debt</button></div>
                         </form>
                     </div>
 
                     <div class="panel">
                         <div class="panel-heading">
-                            <div><h3>Debt Records</h3></div>
+                            <div><h3>Your Debts</h3></div>
                         </div>
                         <div id="debtsList" class="empty-state">No debt records yet.</div>
                     </div>
@@ -425,7 +428,7 @@
                             <div style="margin-top:10px;display:grid;gap:8px;">
                             <div><small style="display:block;color:var(--muted);">GCash Number</small><strong style="font-size:18px;letter-spacing:.4px;">09939891747</strong></div>
                             <div><small style="display:block;color:var(--muted);">Account Name</small><strong>Rodel T.</strong></div>
-                            <button type="button" class="secondary-button" id="copyGcashNumber" style="width:max-content;">Copy GCash Number</button>
+                            <button type="button" class="secondary-button support-copy-button" id="copyGcashNumber">Copy GCash Number</button><p class="support-copy-status" id="gcashCopyStatus" role="status" aria-live="polite"></p>
                         </div>
                         </div>
                     </div>
