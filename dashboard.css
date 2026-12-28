@@ -2335,3 +2335,10 @@ body[data-theme="pink"] .profile-crop-editor input[type="range"]{accent-color:#d
     .menu-button{position:relative;z-index:101;touch-action:manipulation}
     .sidebar .nav-item{position:relative;z-index:1;touch-action:manipulation}
 }
+
+
+/* Drag-to-reposition profile photo, with touch support */
+.profile-picture-preview{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.profile-picture-preview.is-dragging{cursor:grabbing}
+.profile-picture-preview img{pointer-events:none;-webkit-user-drag:none}
+.profile-picture-preview:has(img:not([hidden]))::after{content:"↔";position:absolute;right:4px;bottom:4px;width:22px;height:22px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(12,8,18,.68);color:#fff;font-size:13px;line-height:1}
