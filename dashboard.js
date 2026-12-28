@@ -730,11 +730,11 @@ function renderDashboard() {
 function initializeDashboardTheme() {
     const storageKey = "kryntTrackTheme";
     const storedTheme = localStorage.getItem(storageKey);
-    const savedTheme = ["pink", "dark"].includes(storedTheme) ? storedTheme : "default";
+    const savedTheme = storedTheme === "pink" ? "pink" : "default";
     const choices = document.querySelectorAll('input[name="dashboardTheme"]');
 
     function applyTheme(theme, save = true) {
-        const selected = ["pink", "dark"].includes(theme) ? theme : "default";
+        const selected = theme === "pink" ? "pink" : "default";
         document.body.dataset.theme = selected;
         const logo = document.querySelector(".sidebar-logo img");
         if (logo) {
