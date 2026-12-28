@@ -863,15 +863,29 @@ showPage("overview");
         "Keep your goals visible and your progress steady!"
     ];
 
-    let lastIndex = -1;
+    let cheerQueue = [];
+    let lastCheer = null;
     let talkingTimer;
-    function showNextCheer() {
-        let nextIndex = Math.floor(Math.random() * cheers.length);
-        while (cheers.length > 1 && nextIndex === lastIndex) {
-            nextIndex = Math.floor(Math.random() * cheers.length);
+
+    function refillCheerQueue() {
+        cheerQueue = cheers.slice();
+        for (let i = cheerQueue.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cheerQueue[i], cheerQueue[j]] = [cheerQueue[j], cheerQueue[i]];
         }
-        lastIndex = nextIndex;
-        messageElement.textContent = cheers[nextIndex];
+
+        // Prevent the first cheer of a new round from matching the last
+        // cheer of the previous round.
+        if (cheerQueue.length > 1 && cheerQueue[0] === lastCheer) {
+            [cheerQueue[0], cheerQueue[1]] = [cheerQueue[1], cheerQueue[0]];
+        }
+    }
+
+    function showNextCheer() {
+        if (!cheerQueue.length) refillCheerQueue();
+        const nextCheer = cheerQueue.shift();
+        lastCheer = nextCheer;
+        messageElement.textContent = nextCheer;
         botCard.classList.remove("is-talking");
         void botCard.offsetWidth;
         botCard.classList.add("is-talking");
@@ -888,5 +902,5 @@ showPage("overview");
     });
 
     showNextCheer();
-    window.setInterval(showNextCheer, 10000);
+    window.setInterval(showNextCheer, 5000);
 })();
