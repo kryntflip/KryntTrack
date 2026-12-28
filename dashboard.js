@@ -402,7 +402,7 @@ const compactGoalStyle = document.createElement("style");
 compactGoalStyle.textContent = `
 .goal-summary-list{display:grid;gap:12px}
 .goal-summary-card{display:block;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:15px;background:var(--card-bg,rgba(255,255,255,.025));overflow:hidden}
-.goal-summary-toggle{display:block;width:100%;padding:16px;text-align:left;color:inherit;background:transparent;border:0;cursor:pointer}
+.goal-summary-toggle{display:block;width:100%;padding:16px;text-align:left;color:inherit;background:transparent;border:0;cursor:pointer}\n.goal-preview-photo{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:11px;margin:0 0 14px}
 .goal-summary-heading,.goal-summary-amounts{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .goal-summary-heading strong{font-size:15px}
 .goal-summary-percent{font-size:12px;font-weight:800;color:var(--accent,#a78bfa)}
@@ -440,6 +440,15 @@ function renderGoals() {
         summary.type = "button";
         summary.className = "goal-summary-toggle";
         summary.setAttribute("aria-expanded", "false");
+
+        if (goal.photo) {
+            const previewPhoto = document.createElement("img");
+            previewPhoto.className = "goal-preview-photo";
+            previewPhoto.src = goal.photo;
+            previewPhoto.alt = goal.name + " goal preview";
+            previewPhoto.loading = "lazy";
+            summary.appendChild(previewPhoto);
+        }
 
         const heading = document.createElement("div");
         heading.className = "goal-summary-heading";
