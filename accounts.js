@@ -289,8 +289,7 @@
             </div>
           </div>
           <div class="kt-account-balance">${money(item.balance)}</div>
-          <div class="kt-account-hint">Tap to view transaction history · Hold to delete</div>
-          <span class="kt-account-open-indicator" aria-hidden="true">View history →</span>`;
+`;
 
         grid.appendChild(card);
       });
