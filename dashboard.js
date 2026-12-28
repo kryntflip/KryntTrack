@@ -62,7 +62,7 @@ const pageTitle = $("pageTitle");
 
 const pageNames = {
     overview: "Overview",
-    reports: "Monthly & Yearly Overview",
+
     banks: "Digital Banks",
     history: "Transaction History",
     goals: "Savings Goals",
@@ -404,23 +404,91 @@ goalCheerStyle.textContent = `
 document.head.appendChild(goalCheerStyle);
 startGoalCheerRotation();
 
+const compactGoalStyle = document.createElement("style");
+compactGoalStyle.textContent = `
+.goal-summary-list{display:grid;gap:12px}
+.goal-summary-card{display:block;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:15px;background:var(--card-bg,rgba(255,255,255,.025));overflow:hidden}
+.goal-summary-toggle{display:block;width:100%;padding:16px;text-align:left;color:inherit;background:transparent;border:0;cursor:pointer}
+.goal-summary-heading,.goal-summary-amounts{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.goal-summary-heading strong{font-size:15px}
+.goal-summary-percent{font-size:12px;font-weight:800;color:var(--accent,#a78bfa)}
+.goal-summary-amounts{margin:13px 0;justify-content:flex-start;gap:34px}
+.goal-summary-amounts>span{display:grid;gap:4px}
+.goal-summary-amounts small{font-size:11px;opacity:.65}
+.goal-summary-amounts strong{font-size:14px}
+.goal-summary-card .goal-progress{margin:0}
+.goal-summary-remaining{margin-top:9px;font-size:12px;font-weight:700}
+.goal-summary-arrow{display:block;margin-top:12px;font-size:11px;opacity:.65}
+.goal-expanded-details{padding:0 16px 16px}
+.goal-expanded-details[hidden]{display:none}
+.goal-expanded-details .goal-photo{max-width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:4px 0 14px}
+.goal-expanded-details .record-list{margin-top:8px}
+.goal-history-heading{display:block;margin-top:18px}
+.goal-summary-card.expanded{border-color:rgba(168,85,247,.4)}
+`;
+document.head.appendChild(compactGoalStyle);
+
 function renderGoals() {
     const list = $("goalsList");
     const overview = $("overviewGoals");
 
     function createGoalItem(goal, allowActions = true) {
-        const percentage = Math.min(
-            100,
-            Math.round((Number(goal.saved || 0) / Number(goal.target || 1)) * 100)
-        );
+        const saved = Math.max(0, Number(goal.saved || 0));
+        const target = Math.max(0, Number(goal.target || 0));
+        const remaining = Math.max(0, target - saved);
+        const percentage = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
 
-        const item = document.createElement("div");
-        item.className = "record-item";
-        item.style.alignItems = "flex-start";
+        const item = document.createElement("article");
+        item.className = "goal-summary-card";
+        item.setAttribute("aria-label", goal.name + " savings goal");
 
-        const content = document.createElement("div");
-        content.className = "record-main";
-        content.style.width = "100%";
+        const summary = document.createElement("button");
+        summary.type = "button";
+        summary.className = "goal-summary-toggle";
+        summary.setAttribute("aria-expanded", "false");
+
+        const heading = document.createElement("div");
+        heading.className = "goal-summary-heading";
+        const title = document.createElement("strong");
+        title.textContent = goal.name;
+        const percent = document.createElement("span");
+        percent.className = "goal-summary-percent";
+        percent.textContent = percentage + "%";
+        heading.append(title, percent);
+
+        const amounts = document.createElement("div");
+        amounts.className = "goal-summary-amounts";
+        const current = document.createElement("span");
+        current.innerHTML = "<small>Current amount</small>";
+        const currentValue = document.createElement("strong");
+        currentValue.textContent = money(saved);
+        current.appendChild(currentValue);
+
+        const targetAmount = document.createElement("span");
+        targetAmount.innerHTML = "<small>Goal</small>";
+        const targetValue = document.createElement("strong");
+        targetValue.textContent = money(target);
+        targetAmount.appendChild(targetValue);
+        amounts.append(current, targetAmount);
+
+        const progress = document.createElement("div");
+        progress.className = "goal-progress";
+        const bar = document.createElement("span");
+        bar.style.width = percentage + "%";
+        progress.appendChild(bar);
+
+        const remainingLine = document.createElement("div");
+        remainingLine.className = "goal-summary-remaining";
+        remainingLine.textContent = remaining > 0 ? money(remaining) + " left to reach your goal" : "Goal achieved!";
+
+        const arrow = document.createElement("span");
+        arrow.className = "goal-summary-arrow";
+        arrow.textContent = "View details";
+        summary.append(heading, amounts, progress, remainingLine, arrow);
+
+        const details = document.createElement("div");
+        details.className = "goal-expanded-details";
+        details.hidden = true;
 
         if (goal.photo) {
             const photo = document.createElement("img");
@@ -428,180 +496,122 @@ function renderGoals() {
             photo.src = goal.photo;
             photo.alt = goal.name + " goal photo";
             photo.loading = "lazy";
-            item.appendChild(photo);
+            details.appendChild(photo);
         }
 
-        const title = document.createElement("strong");
-        title.textContent = goal.name;
-
-        const detail = document.createElement("small");
-        const remaining = Math.max(0, Number(goal.target || 0) - Number(goal.saved || 0));
-        detail.textContent = money(goal.saved) + " saved of " + money(goal.target);
-
-        const targetPlan = document.createElement("div");
-        targetPlan.className = "goal-target-plan";
         if (goal.targetDate) {
             const deadline = new Date(goal.targetDate + "T00:00:00");
+            const dateLabel = deadline.toLocaleDateString("en-PH", {year:"numeric",month:"short",day:"numeric"});
             const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const daysLeft = Math.max(1, Math.ceil((deadline.getTime() - today.getTime()) / 86400000));
-            const dateLabel = deadline.toLocaleDateString("en-PH", { year:"numeric", month:"short", day:"numeric" });
+            today.setHours(0,0,0,0);
+            const daysLeft = Math.max(1, Math.ceil((deadline.getTime()-today.getTime())/86400000));
             const daily = remaining / daysLeft;
-            const values = [
-                ["Daily", daily],
-                ["Weekly", daily * 7],
-                ["Monthly", daily * (365.2425 / 12)]
-            ];
-            values.forEach(([label, amount]) => {
-                const cell = document.createElement("div");
-                cell.className = "goal-plan-cell";
-                const caption = document.createElement("span");
-                caption.textContent = label;
-                const value = document.createElement("strong");
-                value.textContent = money(remaining <= 0 ? 0 : amount);
-                cell.append(caption, value);
-                targetPlan.appendChild(cell);
+            const plan = document.createElement("div");
+            plan.className = "goal-target-plan";
+            [["Daily",daily],["Weekly",daily*7],["Monthly",daily*(365.2425/12)]].forEach(([label,amount])=>{
+                const cell=document.createElement("div");
+                cell.className="goal-plan-cell";
+                const caption=document.createElement("span");
+                caption.textContent=label;
+                const value=document.createElement("strong");
+                value.textContent=money(remaining<=0?0:amount);
+                cell.append(caption,value);
+                plan.appendChild(cell);
             });
-            const deadlineLabel = document.createElement("small");
-            deadlineLabel.className = "goal-plan-deadline";
-            deadlineLabel.textContent = remaining <= 0
-                ? "Goal achieved • Target date: " + dateLabel
-                : "Required to reach your target by " + dateLabel;
-            targetPlan.appendChild(deadlineLabel);
+            const deadlineLabel=document.createElement("small");
+            deadlineLabel.className="goal-plan-deadline";
+            deadlineLabel.textContent=remaining<=0?"Goal achieved • Target date: "+dateLabel:"Suggested savings to reach your goal by "+dateLabel;
+            plan.appendChild(deadlineLabel);
+            details.appendChild(plan);
         }
-
-        const progress = document.createElement("div");
-        progress.className = "goal-progress";
-
-        const bar = document.createElement("span");
-        bar.style.width = percentage + "%";
-        progress.appendChild(bar);
-
-        const percent = document.createElement("div");
-        percent.className = "goal-percentage";
-        percent.textContent = percentage + "% completed";
-
-        const progressAndCheer = document.createElement("div");
-        progressAndCheer.className = "goal-progress-cheer-row";
-
-        const progressGroup = document.createElement("div");
-        progressGroup.className = "goal-progress-group";
-        progressGroup.append(progress, percent);
-
-        const cheer = document.createElement("div");
-        cheer.className = "goal-cheer-message";
-        cheer.dataset.goalCheer = String(goal.id);
-        cheer.textContent = goalCheerMessages[Math.floor(Math.random() * goalCheerMessages.length)];
-
-        progressAndCheer.append(progressGroup, cheer);
-        content.append(title, detail, targetPlan, progressAndCheer);
 
         if (allowActions) {
             const controls = document.createElement("div");
             controls.className = "record-actions";
             controls.style.flexWrap = "wrap";
-
             const add = document.createElement("button");
             add.className = "primary-button";
             add.type = "button";
             add.textContent = "Add Savings";
-            add.addEventListener("click", () => recordGoalTransaction(goal.id, "deposit"));
-
+            add.addEventListener("click", event => { event.stopPropagation(); recordGoalTransaction(goal.id, "deposit"); });
             const withdraw = document.createElement("button");
             withdraw.className = "delete-button";
             withdraw.type = "button";
             withdraw.textContent = "Withdraw";
-            withdraw.disabled = Number(goal.saved || 0) <= 0;
-            withdraw.addEventListener("click", () => recordGoalTransaction(goal.id, "withdraw"));
-
+            withdraw.disabled = saved <= 0;
+            withdraw.addEventListener("click", event => { event.stopPropagation(); recordGoalTransaction(goal.id, "withdraw"); });
             const remove = document.createElement("button");
             remove.className = "delete-button";
             remove.type = "button";
             remove.textContent = "Delete Goal";
-            remove.addEventListener("click", () => deleteGoal(goal.id));
+            remove.addEventListener("click", event => { event.stopPropagation(); deleteGoal(goal.id); });
+            controls.append(add,withdraw,remove);
+            details.appendChild(controls);
 
-            controls.append(add, withdraw, remove);
-            content.appendChild(controls);
-
-            const historyHeading = document.createElement("strong");
-            historyHeading.textContent = "Savings Transaction History";
-            historyHeading.style.display = "block";
-            historyHeading.style.marginTop = "18px";
-            content.appendChild(historyHeading);
-
-            const history = document.createElement("div");
-            history.className = "record-list";
-            history.style.marginTop = "8px";
-
-            const entries = Array.isArray(goal.history) ? goal.history : [];
-            if (!entries.length) {
-                const empty = document.createElement("small");
-                empty.textContent = "No savings transactions yet. Add savings to start the history.";
+            const historyHeading=document.createElement("strong");
+            historyHeading.className="goal-history-heading";
+            historyHeading.textContent="Savings Transaction History";
+            details.appendChild(historyHeading);
+            const history=document.createElement("div");
+            history.className="record-list";
+            const entries=Array.isArray(goal.history)?goal.history:[];
+            if(!entries.length){
+                const empty=document.createElement("small");
+                empty.textContent="No savings transactions yet.";
                 history.appendChild(empty);
             } else {
-                entries.forEach(entry => {
-                    const row = document.createElement("div");
-                    row.className = "record-item";
-
-                    const main = document.createElement("div");
-                    main.className = "record-main";
-
-                    const entryTitle = document.createElement("strong");
-                    entryTitle.textContent =
-                        entry.type === "deposit" ? "Savings Added" :
-                        entry.type === "withdraw" ? "Withdrawal" : "Initial Savings";
-
-                    const entryDate = document.createElement("small");
-                    entryDate.textContent = new Date(entry.date).toLocaleString("en-US", { month:"short", day:"numeric", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:true, timeZone:"Asia/Manila" }) +
-                        (entry.description ? " • " + entry.description : "");
-
-                    main.append(entryTitle, entryDate);
-
-                    const entryAmount = document.createElement("span");
-                    entryAmount.className = "record-amount " +
-                        (entry.type === "withdraw" ? "expense-amount" : "income-amount");
-                    entryAmount.textContent =
-                        (entry.type === "withdraw" ? "-" : "+") + money(entry.amount);
-
-                    row.append(main, entryAmount);
+                entries.forEach(entry=>{
+                    const row=document.createElement("div");
+                    row.className="record-item";
+                    const main=document.createElement("div");
+                    main.className="record-main";
+                    const entryTitle=document.createElement("strong");
+                    entryTitle.textContent=entry.type==="deposit"?"Savings Added":entry.type==="withdraw"?"Withdrawal":"Initial Savings";
+                    const entryDate=document.createElement("small");
+                    entryDate.textContent=new Date(entry.date).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true,timeZone:"Asia/Manila"})+(entry.description?" • "+entry.description:"");
+                    main.append(entryTitle,entryDate);
+                    const amount=document.createElement("span");
+                    amount.className="record-amount "+(entry.type==="withdraw"?"expense-amount":"income-amount");
+                    amount.textContent=(entry.type==="withdraw"?"-":"+")+money(entry.amount);
+                    row.append(main,amount);
                     history.appendChild(row);
                 });
             }
-
-            content.appendChild(history);
+            details.appendChild(history);
         }
 
-        item.appendChild(content);
+        summary.addEventListener("click",()=>{
+            const expanded=!item.classList.contains("expanded");
+            item.classList.toggle("expanded",expanded);
+            details.hidden=!expanded;
+            summary.setAttribute("aria-expanded",String(expanded));
+            arrow.textContent=expanded?"Hide details":"View details";
+        });
+        item.append(summary,details);
         return item;
     }
 
     if (list) {
         list.replaceChildren();
-
         if (!goals.length) {
             list.className = "empty-state";
             list.textContent = "No savings goals created yet.";
         } else {
-            list.className = "record-list";
+            list.className = "goal-summary-list";
             goals.forEach(goal => list.appendChild(createGoalItem(goal)));
         }
     }
-
     if (overview) {
         overview.replaceChildren();
-
         if (!goals.length) {
             overview.className = "empty-state";
             overview.textContent = "No savings goals yet.";
         } else {
-            overview.className = "record-list";
-            goals.slice(0, 3).forEach(goal => {
-                overview.appendChild(createGoalItem(goal, false));
-            });
+            overview.className = "goal-summary-list";
+            goals.slice(0,3).forEach(goal => overview.appendChild(createGoalItem(goal,false)));
         }
     }
 }
-
 
 
 /* =====================================
