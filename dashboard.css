@@ -1317,20 +1317,19 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
         rgba(243,220,231,.96) calc(100% - 105px),
         rgba(243,220,231,.68) calc(100% - 55px),
         rgba(243,220,231,0) 100%);
-    transform:scaleX(0);
-    transform-origin:left center;
-    will-change:transform;
+    clip-path:inset(0 100% 0 0);
+    will-change:clip-path;
     animation:kryntBotColorSweep 4s cubic-bezier(.62,0,.28,1) forwards;
 }
 #pinkBotWave .pink-wave-bot {
     position:absolute;
     top:50%;
-    left:calc(100% - 132px);
+    left:-84px;
     width:76px;
     height:76px;
     display:grid;
     place-items:center;
-    transform:translate(50%,-50%);
+    transform:translateY(-50%);
     filter:drop-shadow(0 8px 12px rgba(91,35,63,.24));
     animation:kryntBotTravel 4s cubic-bezier(.62,0,.28,1) forwards;
 }
@@ -1341,12 +1340,12 @@ body[data-theme="pink"] .goal-target-plan { color:#70465c !important; background
     animation:kryntBotWaveBounce .55s ease-in-out infinite alternate;
 }
 @keyframes kryntBotColorSweep {
-    0% { transform:scaleX(0); }
-    100% { transform:scaleX(1); }
+    0% { clip-path:inset(0 100% 0 0); }
+    100% { clip-path:inset(0 0 0 0); }
 }
 @keyframes kryntBotTravel {
-    0% { left:calc(100% - 132px); }
-    100% { left:calc(100% - 132px); }
+    0% { left:-84px; }
+    100% { left:calc(100vw - 84px); }
 }
 @keyframes kryntBotWaveBounce {
     from { translate:0 0; rotate:-4deg; }
