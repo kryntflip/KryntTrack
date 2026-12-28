@@ -516,6 +516,14 @@
                                 <small class="settings-description">JPG, PNG or WebP · up to 5 MB</small>
                             </div>
                         </div>
+                        <div class="profile-crop-editor" id="profileCropEditor" hidden>
+                            <p class="settings-description">Adjust which part of your photo appears inside the circle.</p>
+                            <label for="profileCropX">Horizontal position</label>
+                            <input id="profileCropX" type="range" min="0" max="100" value="50">
+                            <label for="profileCropY">Vertical position</label>
+                            <input id="profileCropY" type="range" min="0" max="100" value="50">
+                            <button class="primary-button" id="saveProfileCropButton" type="button">Save Picture Position</button>
+                        </div>
                         <p id="profilePictureStatus" class="backup-status" role="status" aria-live="polite"></p>
                     </div>
 
