@@ -23,39 +23,54 @@
       logo: 'cash.svg',
       color: '#166534'
     },
-    shopeepay: { name: 'ShopeePay', logo: 'shopeepay.svg', color: '#ee4d2d' },
-    lazada: { name: 'Lazada Wallet', logo: 'lazada.svg', color: '#0f146d' },
-    tiktok: { name: 'TikTok Wallet', logo: 'tiktok.svg', color: '#111111' },
+    shopeepay: { name: 'ShopeePay', logo: 'https://play-lh.googleusercontent.com/MlQZQlr1omKvtbYDvXwFxsGoG806YvcaBC79Yz6rmvjebwPZraG-KJI_U2xvJ48AGyVCCVq7yk8lJ0MPQql6Iw=w240-h480', color: '#ee4d2d' },
+    lazada: { name: 'Lazada Wallet', logo: 'https://play-lh.googleusercontent.com/DameMq8Kqks2xolF0LTSbIRcpD-gsmSUFnK2mFX1Gmasv7S-AF8j4ReLURNWxy15kvi1=w240-h480', color: '#0f146d' },
+    tiktok: { name: 'TikTok Wallet', logo: 'https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg=w240-h480', color: '#111111' },
     gcash: {
       name: 'GCash',
-      logo: 'gcash.svg',
+      logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc=w240-h480',
       color: '#007dff'
     },
     gotyme: {
       name: 'GoTyme',
-      logo: 'gotyme.svg',
+      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphay4oCERH2S9fLNnLGrZbNQWxW7P9cf8m--NNii0aIKi3dg2i51VhpWrTJyI2qThez-wbx3lOpIPagy8vfADLoNolA7bF0=w240-h480',
       color: '#00d9d9'
     },
     maya: {
       name: 'Maya',
-      logo: 'maya.svg',
+      logo: 'https://play-lh.googleusercontent.com/3mdCz6nV-lcuaaU4HQabMdm8gX3lhLSiAnhgXCx3OoUH49YxHC_JKfiwkJnz8jDdNwrFXkr5m9LiQ2WedRGlpA=w240-h480',
       color: '#00a86b'
     },
     palawan: {
       name: 'PalawanPay',
-      logo: 'palawanpay.svg',
+      logo: 'https://play-lh.googleusercontent.com/j4jnrjgI9gDUSJ498tpnqeFnk3N25SKTi2zBZOLcnjy0WdFI3qQcI61qpweIKv7ge5w7YREUDPwjLND0yXUJwIM=w240-h480',
       color: '#f5c400'
     },
     paypal: {
       name: 'PayPal',
-      logo: 'paypal.svg',
+      logo: 'https://play-lh.googleusercontent.com/9SeHb3IaNFm7sXRQmWZaL5MHqVn4qcBGz12sPgjBisZCFMyZPOCXUFOZIttUu-CiTqQz3alXL7jxxGW1Y4fn=w240-h480',
       color: '#0066a1'
     },
     maribank: {
       name: 'MariBank',
-      logo: 'maribank.svg',
+      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphYFMjtagVOwv6J0T37pe66zBgWr9zbJaYgoPgWJfMP4Ycejf2A19T-vDpWCu5tb3mGFXkDYFeaOhsvkUPYQlpiXfhdJOVI=w240-h480',
       color: '#f28b22'
     }
+  };
+
+
+  // On-image failure, use the local artwork rather than a letter placeholder.
+  const localLogoFallbacks = {
+    cash: 'cash.svg',
+    shopeepay: 'shopeepay.svg',
+    lazada: 'lazada.svg',
+    tiktok: 'tiktok.svg',
+    gcash: 'gcash.svg',
+    gotyme: 'gotyme.svg',
+    maya: 'maya.svg',
+    palawan: 'palawanpay.svg',
+    paypal: 'paypal.svg',
+    maribank: 'maribank.svg'
   };
 
   const read = (key, fallback = []) => {
@@ -102,17 +117,26 @@
       : 'kt-picker-logo';
 
     if (service?.logo) {
-      const logoSrc = new URL(service.logo, logoAssetBase).href;
+      const logoSrc = /^https?:\\/\\//i.test(service.logo)
+        ? service.logo
+        : new URL(service.logo, logoAssetBase).href;
+      const fallbackFile = localLogoFallbacks[item.type];
+      const fallbackSrc = fallbackFile
+        ? new URL(fallbackFile, logoAssetBase).href
+        : '';
+
       return `<img class="${logoClass}"
         src="${logoSrc}"
+        data-fallback-src="${fallbackSrc}"
         alt="${safe(service.name)}"
         loading="eager"
         decoding="async"
-        onerror="this.onerror=null;this.outerHTML='<span class=\\'kt-picker-fallback\\' title=\\'Logo file could not be loaded\\'>${safe(service.name[0])}</span>'">`;
+        referrerpolicy="no-referrer"
+        onerror="if(this.dataset.fallbackSrc && this.dataset.fallbackUsed !== '1'){this.dataset.fallbackUsed='1';this.src=this.dataset.fallbackSrc;}else{this.onerror=null;this.style.visibility='hidden';}">`;
     }
 
     return `<span class="kt-picker-fallback"
-      style="background:${service?.color || '#a855f7'}">${safe(service?.name?.[0] || '₱')}</span>`;
+      style="background:${service?.color || '#a855f7'}">◉</span>`;
   }
 
   function styles() {
@@ -966,7 +990,20 @@
     document.body.style.paddingBottom = '90px';
   }
 
+
+  function registerOfflineLogoCache() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(window.location.protocol)) {
+      return;
+    }
+
+    const workerUrl = new URL('sw.js', new URL('.', accountsScriptUrl)).href;
+    navigator.serviceWorker.register(workerUrl).catch(error => {
+      console.warn('KryntTrack offline logo cache could not be registered:', error);
+    });
+  }
+
   function init() {
+    registerOfflineLogoCache();
     styles();
 
     const blue = document.createElement('style');
