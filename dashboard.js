@@ -810,41 +810,34 @@ function initializeDashboardTheme() {
 
     function applyTheme(theme, save = true) {
         const selected = theme === "pink" ? "pink" : "default";
-        if (selected === "pink" && document.body.dataset.theme !== "pink" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            const bloom = document.createElement("div");
-            bloom.id = "pinkBloomTransition";
-            bloom.setAttribute("aria-hidden", "true");
-            const particleCount = 110;
-            for (let index = 0; index < particleCount; index += 1) {
-                const particle = document.createElement("span");
-                const angle = (Math.PI * 2 * index / particleCount) + (Math.random() - 0.5) * 0.34;
-                const distance = 36 + Math.random() * Math.hypot(window.innerWidth, window.innerHeight) * 0.88;
-                const size = 2 + Math.random() * 3.5;
-                particle.className = "krynt-pink-particle";
-                particle.style.setProperty("--particle-x", Math.cos(angle) * distance + "px");
-                particle.style.setProperty("--particle-y", Math.sin(angle) * distance + "px");
-                particle.style.setProperty("--particle-size", size + "px");
-                particle.style.setProperty("--particle-delay", (Math.random() * 0.08) + "s");
-                particle.style.setProperty("--particle-rotate", (Math.random() * 240 - 120) + "deg");
-                particle.style.setProperty("--particle-radius", Math.random() > 0.25 ? "50%" : "2px");
-                particle.style.setProperty("--particle-color", ["rgba(235,112,163,.76)", "rgba(255,190,214,.88)", "rgba(208,91,145,.66)"][index % 3]);
-                bloom.appendChild(particle);
+        const isChangingToPink = selected === "pink" && document.body.dataset.theme !== "pink";
+        if (isChangingToPink && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const wave = document.createElement("div");
+            wave.id = "pinkBotWave";
+            wave.setAttribute("aria-hidden", "true");
+
+            const bot = document.createElement("div");
+            bot.className = "pink-wave-bot";
+            const botVisual = document.querySelector("#kryntBotCard .krynt-bot-visual");
+            if (botVisual) {
+                const botSvg = botVisual.querySelector("svg");
+                if (botSvg) bot.appendChild(botSvg.cloneNode(true));
             }
-            const magicWash = document.createElement("div");
-            magicWash.id = "pinkMagicWash";
-            magicWash.setAttribute("aria-hidden", "true");
-            document.body.appendChild(magicWash);
-            document.body.appendChild(bloom);
-            /* Apply the pink palette immediately beneath the moving purple-pink magic veil. */
-            finishThemeChange(selected, save);
+            wave.appendChild(bot);
+            document.body.appendChild(wave);
+
+            let completed = false;
+            const finish = () => {
+                if (completed) return;
+                completed = true;
+                finishThemeChange(selected, save);
+                wave.remove();
+            };
+            wave.addEventListener("animationend", event => {
+                if (event.target === wave && event.animationName === "kryntBotColorSweep") finish();
+            });
+            window.setTimeout(finish, 4400);
             choices.forEach(choice => { choice.checked = choice.value === selected; });
-            bloom.addEventListener("animationend", event => {
-                if (event.target !== bloom || event.animationName !== "kryntParticleReveal") return;
-                bloom.remove();
-            });
-            magicWash.addEventListener("animationend", event => {
-                if (event.target === magicWash && event.animationName === "kryntMagicBlend") magicWash.remove();
-            });
             return;
         }
         finishThemeChange(selected, save);
