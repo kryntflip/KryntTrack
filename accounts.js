@@ -135,7 +135,7 @@
     // Google Play serves the app icon as a square image. Request a compact
     // square rendition and allow the browser's normal referrer behavior.
     const logoSrc = isRemoteLogo
-      ? service.logo.replace(/=w\\d+-h\\d+(?:-[^?]*)?$/, '=s128-rw')
+      ? service.logo.replace(/=w\d+-h\d+(?:-[^?]*)?$/, '=s128-rw')
       : new URL(service.logo, logoAssetBase).href;
 
     return `<img
