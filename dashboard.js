@@ -530,6 +530,20 @@ function debtRemaining(debt) {
 const debtForm = $("debtForm");
 const debtProvider = $("debtProvider");
 const debtOtherGroup = $("debtOtherGroup");
+const debtPaymentType = $("debtPaymentType");
+const debtInstallmentMonthsGroup = $("debtInstallmentMonthsGroup");
+const debtMonthlyPaymentGroup = $("debtMonthlyPaymentGroup");
+function updateDebtPaymentFields() {
+    const installment = debtPaymentType && debtPaymentType.value === "installment";
+    if (debtInstallmentMonthsGroup) debtInstallmentMonthsGroup.hidden = !installment;
+    if (debtMonthlyPaymentGroup) debtMonthlyPaymentGroup.hidden = !installment;
+    if ($("debtInstallmentMonths")) $("debtInstallmentMonths").required = !!installment;
+    if ($("debtMonthlyPayment")) $("debtMonthlyPayment").required = !!installment;
+}
+if (debtPaymentType) {
+    debtPaymentType.addEventListener("change", updateDebtPaymentFields);
+    updateDebtPaymentFields();
+}
 if (debtProvider && debtOtherGroup) {
     debtProvider.addEventListener("change", () => {
         const isOther = debtProvider.value === "Other";
@@ -549,19 +563,28 @@ if (debtForm) {
         const amount = Number($("debtAmount").value);
         const dueDate = $("debtDueDate").value;
         const note = $("debtNote").value.trim();
+        const paymentType = debtPaymentType ? debtPaymentType.value : "one-time";
+        const installmentMonths = paymentType === "installment" ? Number($("debtInstallmentMonths").value) : null;
+        const monthlyPayment = paymentType === "installment" ? Number($("debtMonthlyPayment").value) : null;
         if (!provider || (provider === "Other" && !customName) || !Number.isFinite(amount) || amount <= 0) {
             alert("Choose a lender or platform, enter a name for Other / Personal, and provide a valid amount.");
             return;
         }
+        if (paymentType === "installment" && (!Number.isInteger(installmentMonths) || installmentMonths < 1 || !Number.isFinite(monthlyPayment) || monthlyPayment <= 0)) {
+            alert("Enter a valid number of months and a monthly payment greater than ₱0.");
+            return;
+        }
         debts.unshift({
             id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-            direction, provider, person, amount, dueDate, note,
+            direction, provider, person, amount, dueDate, note, paymentType,
+            installmentMonths, monthlyPayment,
             createdAt: new Date().toISOString(),
             payments: []
         });
         saveDebts();
         debtForm.reset();
         if (debtOtherGroup) debtOtherGroup.hidden = true;
+        updateDebtPaymentFields();
         if ($("debtPerson")) $("debtPerson").required = false;
         renderDebts();
     });
@@ -627,7 +650,8 @@ function renderDebts() {
         title.textContent = debt.person;
         const meta = document.createElement("small");
         meta.textContent = (debt.direction === "owe" ? "You owe" : "Owed to you") +
-            (debt.dueDate ? " • Due " + new Date(debt.dueDate + "T00:00:00").toLocaleDateString("en-PH") : "");
+            (debt.dueDate ? " • Due " + new Date(debt.dueDate + "T00:00:00").toLocaleDateString("en-PH") : "") +
+            (debt.paymentType === "installment" ? " • Installment plan" : " • One-time payment");
         info.append(title, meta);
         const status = document.createElement("span");
         status.className = "debt-status " + (remaining <= 0 ? "settled" : "pending");
@@ -637,6 +661,14 @@ function renderDebts() {
         amounts.className = "debt-amounts";
         amounts.textContent = "Remaining: " + money(remaining) + " • Paid: " + money(paid) + " • Total: " + money(debt.amount);
         card.append(top, amounts);
+        if (debt.paymentType === "installment") {
+            const plan = document.createElement("small");
+            plan.className = "debt-note debt-installment-plan";
+            plan.textContent = "Installment plan: " + Number(debt.installmentMonths || 0) +
+                " months × " + money(debt.monthlyPayment || 0) + " per month" +
+                " • Planned total: " + money(Number(debt.installmentMonths || 0) * Number(debt.monthlyPayment || 0));
+            card.appendChild(plan);
+        }
         if (debt.note) {
             const note = document.createElement("small");
             note.className = "debt-note";
