@@ -13,7 +13,8 @@
 
     <link rel="stylesheet" href="dashboard.css?v=wallet-only-transactions-20261228f">
     <style>
-        .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }\n        .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
+        .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
+        .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
         .business-mode-link .business-mode-copy { display:flex; flex-direction:column; gap:3px; }
         .business-mode-link .business-mode-copy strong { color:#e9d5ff; font-size:13.8px; }
         .business-mode-link .business-mode-copy small { color:#a78bfa; font-size:10.35px; font-weight:700; letter-spacing:.35px; }
@@ -57,6 +58,11 @@
                 <button class="nav-item" data-page="goals">
                     <svg class="nav-icon nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5C5 7.5 8 6 12 6s7 1.5 7 4.5v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"></path><path d="M5.5 11H3.8a1.8 1.8 0 0 0 0 3.6H5M19 11h1.2a1.8 1.8 0 0 1 0 3.6H19M9 6 7.5 4M15 6l1.5-2M9 19v1.5M15 19v1.5"></path><circle cx="14.5" cy="10.5" r=".8" fill="currentColor" stroke="none"></circle><path d="M9 13.5c1.2 1 3.8 1 5 0"></path></svg>
                     <span>Savings Goals</span>
+                </button>
+
+                <button class="nav-item" data-page="faq">
+                    <span class="nav-icon">?</span>
+                    <span>FAQ</span>
                 </button>
 
                 <button class="nav-item" data-page="debts">
@@ -276,6 +282,25 @@
                     <div class="panel">
                         <div class="panel-heading">
                             <div>
+                                <h3>Year Overview</h3>
+                                <p>Full-year totals and a January–December breakdown for the selected year.</p>
+                            </div>
+                        </div>
+                        <div class="stats-grid" style="margin-bottom:18px;">
+                            <article class="stat-card"><div class="stat-heading"><span>Total Income</span><span class="stat-icon green">↗</span></div><h3 id="historyYearIncome">₱0.00</h3><p>Selected year</p></article>
+                            <article class="stat-card"><div class="stat-heading"><span>Total Expenses</span><span class="stat-icon red">↘</span></div><h3 id="historyYearExpenses">₱0.00</h3><p>Selected year</p></article>
+                            <article class="stat-card"><div class="stat-heading"><span>Net Total</span><span class="stat-icon purple">₱</span></div><h3 id="historyYearNet">₱0.00</h3><p>Income minus expenses</p></article>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table style="width:100%;border-collapse:collapse;min-width:560px;text-align:left;">
+                                <thead><tr><th style="padding:12px;">Month</th><th style="padding:12px;">Income</th><th style="padding:12px;">Expenses</th><th style="padding:12px;">Net Total</th></tr></thead>
+                                <tbody id="historyYearBreakdown"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
                                 <h3>Transaction History</h3>
                                 <p id="historyPeriodLabel">All recorded transactions</p>
                             </div>
@@ -403,6 +428,48 @@
                     </div>
                 </section>
 
+                <!-- FREQUENTLY ASKED QUESTIONS -->
+                <section class="page-section" id="faq">
+                    <div class="section-heading">
+                        <h2>Frequently Asked Questions</h2>
+                        <p>Quick answers to help you use KryntTrack.</p>
+                    </div>
+                    <div class="panel">
+                        <h3>Accounts and Wallets</h3>
+                        <div class="faq-list">
+                            <details class="faq-item"><summary>How do I add a digital bank or wallet?</summary><p>Open Digital Banks and use the add account option. Choose the wallet or bank, then enter its starting balance.</p></details>
+                            <details class="faq-item"><summary>Can I edit an account after creating it?</summary><p>No. Accounts are delete-only to help prevent accidental balance changes. You can delete an unused account, but an account with transaction history may be protected to preserve your records.</p></details>
+                            <details class="faq-item"><summary>Why can't I delete one of my accounts?</summary><p>An account with income, expenses, or transfers linked to it cannot be deleted yet. This protection helps prevent broken transaction history and incorrect balances.</p></details>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>Transactions and Reports</h3>
+                        <div class="faq-list">
+                            <details class="faq-item"><summary>Where can I add an income or expense?</summary><p>Open the wallet where the activity belongs and use its Transact option. Transactions are recorded inside the selected wallet and appear in Transaction History.</p></details>
+                            <details class="faq-item"><summary>How do I transfer money between my accounts?</summary><p>Open a wallet, choose Transfer, select the receiving account, enter the amount, and confirm. The transfer updates both account balances.</p></details>
+                            <details class="faq-item"><summary>How does Monthly Overview work?</summary><p>Select a month and year in Transaction History. The totals show income, expenses, and net total for that month only.</p></details>
+                            <details class="faq-item"><summary>How does Year Overview work?</summary><p>Choose a year using the same year selector. Year Overview shows the full-year income, expenses, net total, and a January-to-December breakdown.</p></details>
+                            <details class="faq-item"><summary>Are transfers counted as income or expenses?</summary><p>No. Transfers move money between your own accounts, so they appear in the transaction list but are excluded from income and expense totals.</p></details>
+                            <details class="faq-item"><summary>Does the initial deposit count as income?</summary><p>An account's starting balance is recorded as an Initial Deposit for new accounts. It appears in transaction history as income.</p></details>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>Savings Goals and Debt Tracker</h3>
+                        <div class="faq-list">
+                            <details class="faq-item"><summary>How do I update a savings goal?</summary><p>Open Savings Goals, choose the goal, and use Add Savings or Withdraw. Each change is recorded in that goal's own transaction history.</p></details>
+                            <details class="faq-item"><summary>Can I track partial debt payments?</summary><p>Yes. Open Debt Tracker and record a payment or collection on the relevant debt. The remaining balance and payment history will update.</p></details>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>Privacy and Settings</h3>
+                        <div class="faq-list">
+                            <details class="faq-item"><summary>Where is my data stored?</summary><p>Your current Personal Mode records are stored in this browser on this device. Clearing browser data or changing devices may affect access to them.</p></details>
+                            <details class="faq-item"><summary>What happens when I reset Personal Mode?</summary><p>Reset Personal Mode permanently clears Personal Mode wallets, transactions, savings goals, and debt records. Business Mode data is kept separate.</p></details>
+                            <details class="faq-item"><summary>Is Business Mode available?</summary><p>Business Mode is shown as Premium Users Only while the project is being tested. Its availability and features may change.</p></details>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- SETTINGS -->
                 <section class="page-section" id="settings">
                     <div class="section-heading">
@@ -449,7 +516,7 @@
         </main>
     </div>
 
-    <script src="dashboard.js?v=debt-provider-list-20261228"></script>
-    <script src="accounts.js?v=monthly-history-filter-20261228"></script>
+    <script src="dashboard.js?v=faq-year-overview-20261228"></script>
+    <script src="accounts.js?v=year-overview-20261228"></script>
 </body>
 </html>
