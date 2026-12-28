@@ -28,22 +28,22 @@
     tiktok: { name: 'TikTok', logo: 'https://play-lh.googleusercontent.com/U07AzIaLq2iMqMCMtnM5iiSrzy7__SmOkD5qeH1vWy745-0rCv6LbSRuyjlDN-4s8EDW1UkHJPrrpd5jYNNkgA=w240-h480', color: '#111111' },
     gcash: {
       name: 'GCash',
-      logo: 'https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc=w240-h480',
+      logo: 'gcash.png',
       color: '#007dff'
     },
     gotyme: {
       name: 'GoTyme',
-      logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphay4oCERH2S9fLNnLGrZbNQWxW7P9cf8m--NNii0aIKi3dg2i51VhpWrTJyI2qThez-wbx3lOpIPagy8vfADLoNolA7bF0=w240-h480',
+      logo: 'gotyme.png',
       color: '#00d9d9'
     },
     maya: {
       name: 'Maya',
-      logo: 'https://play-lh.googleusercontent.com/3mdCz6nV-lcuaaU4HQabMdm8gX3lhLSiAnhgXCx3OoUH49YxHC_JKfiwkJnz8jDdNwrFXkr5m9LiQ2WedRGlpA=w240-h480',
+      logo: 'maya.png',
       color: '#00a86b'
     },
     palawan: {
       name: 'PalawanPay',
-      logo: 'https://play-lh.googleusercontent.com/j4jnrjgI9gDUSJ498tpnqeFnk3N25SKTi2zBZOLcnjy0WdFI3qQcI61qpweIKv7ge5w7YREUDPwjLND0yXUJwIM=w240-h480',
+      logo: 'palawanpay.png',
       color: '#f5c400'
     },
     paypal: {
@@ -140,6 +140,7 @@
       .kt-account-logo, .kt-picker-logo { display:block; flex-shrink:0; border-radius:10px; object-fit:contain; background:transparent; }
       .kt-account-logo { width:40px; height:40px; }
       .kt-picker-logo { width:32px; height:32px; }
+      .kt-account-logo[src$="gotyme.png"], .kt-picker-logo[src$="gotyme.png"] { background:#fff; border-radius:8px; }
       .kt-picker-fallback { display:inline-grid; place-items:center; color:white; font-weight:800; background:#a855f7; }
       .kt-account-name { font-size:11px; font-weight:700; }
       .kt-account-balance { font-size:17px; font-weight:800; }
