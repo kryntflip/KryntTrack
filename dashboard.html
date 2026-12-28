@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=sidebar-super-krynt-clean-20261228">
+    <link rel="stylesheet" href="dashboard.css?v=super-krynt-floating-bottom-right-20261228">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; margin-bottom:10px; border:1px solid rgba(168,85,247,.28); background:rgba(168,85,247,.08); }
@@ -65,42 +65,6 @@
             </nav>
 
             <div class="sidebar-bottom">
-                <div class="krynt-bot-card" id="kryntBotCard" role="button" tabindex="0" aria-label="Super Krynt. Tap to hear another financial cheer." aria-live="polite">
-                    <div class="krynt-bot-visual" aria-hidden="true">
-                        <svg class="krynt-bot-svg" viewBox="0 0 100 112" role="img" aria-label="Super Krynt superhero">
-                            <defs>
-                                <linearGradient id="heroArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9a0ff"/><stop offset="1" stop-color="#6332a5"/></linearGradient>
-                                <linearGradient id="heroCape" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f04d9a"/><stop offset="1" stop-color="#8b1e69"/></linearGradient>
-                                <linearGradient id="heroShield" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8c7ff"/></linearGradient>
-                            </defs>
-                            <path class="hero-cape" d="M31 48 12 58 5 91 27 82 37 61Z"/>
-                            <path class="hero-cape" d="M69 48 88 58 95 91 73 82 63 61Z"/>
-                            <path class="hero-antenna" d="M50 9V16"/><circle class="hero-antenna-tip" cx="50" cy="7" r="4"/>
-                            <path class="hero-head" d="M27 19Q27 13 35 13H65Q73 13 73 21V42Q73 51 64 53H36Q27 51 27 42Z"/>
-                            <path class="hero-ear" d="M27 29H20V41H29M73 29H80V41H71"/>
-                            <path class="hero-eye" d="m36 31 8 2-7 5Z M64 31l-8 2 7 5Z"/>
-                            <path class="hero-brow" d="m34 27 11 2M66 27l-11 2"/>
-                            <path class="hero-smile" d="M42 43Q50 48 58 43"/>
-                            <path class="hero-arm" d="M31 57 18 47 11 35M69 57 82 47 89 35"/>
-                            <path class="hero-fist" d="M5 34Q2 28 7 24L13 22 19 28 15 38 9 40Z M95 34Q98 28 93 24L87 22 81 28 85 38 91 40Z"/>
-                            <path class="hero-torso" d="M31 53Q50 59 69 53L78 85Q50 99 22 85Z"/>
-
-                            <g class="hero-logo" transform="translate(41 66) scale(.16 .16)">
-                                <path d="M12 10 43 0v42L12 72Z" fill="#8b5cf6"/>
-                                <path d="M43 42 87 0h31L53 58Z" fill="#fff"/>
-                                <path d="m43 58 10 0 65 42H77Z" fill="#d8c7ff"/>
-                                <path d="M12 72 43 42l10 16-41 30Z" fill="#fff"/>
-                                <image class="hero-logo-pink" href="assets/logos/krynttrack-pink.svg" x="0" y="0" width="120" height="100" preserveAspectRatio="xMidYMid meet"/>
-                            </g>
-                            <path class="hero-belt" d="M25 83Q50 91 75 83L77 91Q50 101 23 91Z"/>
-                            <path class="hero-buckle" d="M44 86H56V94H44Z"/>
-                            <path class="hero-leg" d="M34 94 32 103H45L48 94M52 94 55 103H68L66 94"/>
-                            <path class="hero-boot" d="M30 101H46L49 108H27Z M54 101H70L73 108H51Z"/>
-                        </svg>
-                    </div>
-                    
-                </div>
-                <button class="nav-item krynt-chat-launch" id="kryntChatLaunch" type="button"><span class="nav-icon">✦</span><span>Talk to Super Krynt</span></button>
                 <a class="nav-item business-mode-link" href="business.html" aria-label="Business Mode">
                     <span class="nav-icon">▦</span>
                     <span class="business-mode-copy"><strong>Business Mode</strong></span>
@@ -578,6 +542,42 @@
     </div>
 
 
+
+        <div class="super-krynt-float" aria-label="Super Krynt assistant">
+            <div class="super-krynt-bubble">Hi, I am Super Krynt.</div>
+            <button class="super-krynt-avatar" id="kryntChatLaunch" type="button" aria-label="Talk to Super Krynt">
+                <svg class="krynt-bot-svg" viewBox="0 0 100 112" role="img" aria-label="Super Krynt superhero">
+                            <defs>
+                                <linearGradient id="heroArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9a0ff"/><stop offset="1" stop-color="#6332a5"/></linearGradient>
+                                <linearGradient id="heroCape" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f04d9a"/><stop offset="1" stop-color="#8b1e69"/></linearGradient>
+                                <linearGradient id="heroShield" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8c7ff"/></linearGradient>
+                            </defs>
+                            <path class="hero-cape" d="M31 48 12 58 5 91 27 82 37 61Z"/>
+                            <path class="hero-cape" d="M69 48 88 58 95 91 73 82 63 61Z"/>
+                            <path class="hero-antenna" d="M50 9V16"/><circle class="hero-antenna-tip" cx="50" cy="7" r="4"/>
+                            <path class="hero-head" d="M27 19Q27 13 35 13H65Q73 13 73 21V42Q73 51 64 53H36Q27 51 27 42Z"/>
+                            <path class="hero-ear" d="M27 29H20V41H29M73 29H80V41H71"/>
+                            <path class="hero-eye" d="m36 31 8 2-7 5Z M64 31l-8 2 7 5Z"/>
+                            <path class="hero-brow" d="m34 27 11 2M66 27l-11 2"/>
+                            <path class="hero-smile" d="M42 43Q50 48 58 43"/>
+                            <path class="hero-arm" d="M31 57 18 47 11 35M69 57 82 47 89 35"/>
+                            <path class="hero-fist" d="M5 34Q2 28 7 24L13 22 19 28 15 38 9 40Z M95 34Q98 28 93 24L87 22 81 28 85 38 91 40Z"/>
+                            <path class="hero-torso" d="M31 53Q50 59 69 53L78 85Q50 99 22 85Z"/>
+
+                            <g class="hero-logo" transform="translate(41 66) scale(.16 .16)">
+                                <path d="M12 10 43 0v42L12 72Z" fill="#8b5cf6"/>
+                                <path d="M43 42 87 0h31L53 58Z" fill="#fff"/>
+                                <path d="m43 58 10 0 65 42H77Z" fill="#d8c7ff"/>
+                                <path d="M12 72 43 42l10 16-41 30Z" fill="#fff"/>
+                                <image class="hero-logo-pink" href="assets/logos/krynttrack-pink.svg" x="0" y="0" width="120" height="100" preserveAspectRatio="xMidYMid meet"/>
+                            </g>
+                            <path class="hero-belt" d="M25 83Q50 91 75 83L77 91Q50 101 23 91Z"/>
+                            <path class="hero-buckle" d="M44 86H56V94H44Z"/>
+                            <path class="hero-leg" d="M34 94 32 103H45L48 94M52 94 55 103H68L66 94"/>
+                            <path class="hero-boot" d="M30 101H46L49 108H27Z M54 101H70L73 108H51Z"/>
+                        </svg>
+            </button>
+        </div>
         <section class="krynt-chat-panel" id="kryntChatPanel" aria-label="Talk to Super Krynt" aria-hidden="true">
             <div class="krynt-chat-header"><div><strong>Super Krynt AI</strong><small>Your KryntTrack guide</small></div><button type="button" id="kryntChatClose" aria-label="Close chat">×</button></div>
             <div class="krynt-chat-messages" id="kryntChatMessages" aria-live="polite"><div class="krynt-chat-message bot">Hi! I'm Super Krynt. I've been briefed on the Personal Finance dashboard. Ask me how any feature works, or test me with a question!</div></div>
@@ -585,7 +585,7 @@
             <small class="krynt-chat-note">Preview assistant • answers from built-in KryntTrack knowledge</small>
         </section>
 
-    <script src="dashboard.js?v=sidebar-super-krynt-clean-20261228"></script>
+    <script src="dashboard.js?v=super-krynt-floating-bottom-right-20261228"></script>
     <script src="krynt-chat.js?v=super-krynt-chat-natural-replies-20261228-3"></script>
     <script src="accounts.js?v=account-card-longpress-20261228-4"></script>
 </body>
