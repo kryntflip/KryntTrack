@@ -51,6 +51,18 @@ body{display:block!important;align-items:initial!important;justify-content:initi
 .welcome-foot{margin-top:22px}
 @media(max-width:480px){.welcome-container{padding:18px 12px}.welcome-card{padding:25px 18px;border-radius:18px}.welcome-brand{margin-bottom:26px}}
 
+
+@media (pointer: coarse) and (hover: none) {
+  .welcome-container { min-height:100dvh; padding:18px 12px calc(18px + env(safe-area-inset-bottom)); }
+  .welcome-card { width:min(100%,600px); padding:clamp(20px,5vw,34px); }
+  .welcome-copy h2 { font-size:clamp(29px,7vw,40px); }
+  .welcome-points li { overflow-wrap:anywhere; }
+  #showTermsButton,#proceedButton { min-height:48px; font-size:16px; }
+  .terms-box { max-height:48dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .agree-row { align-items:flex-start; }
+  .agree-row input { min-width:20px; min-height:20px; }
+}
+
 </style></head><body>
 <div class="kt-start-loader" id="ktStartLoader" aria-label="Loading KryntTrack">
   <div class="kt-loader-inner">
