@@ -973,12 +973,17 @@
         yearSelect.addEventListener('change', () => window.renderDashboard());
       }
 
-      const selectedMonth = monthSelect ? Number(monthSelect.value) : new Date().getMonth();
-      const selectedYear = yearSelect ? Number(yearSelect.value) : new Date().getFullYear();
-      const periodTransactions = transactions.filter(tx => {
-        const d = new Date(tx.date || tx.createdAt || 0);
-        return !Number.isNaN(d.getTime()) && d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
-      });
+      const selectedMonth = monthSelect ? Number(monthSelect.value) : null;
+      const selectedYear = yearSelect ? Number(yearSelect.value) : null;
+      // Without explicit period controls, Transaction History must show every saved record.
+      const periodTransactions = (monthSelect || yearSelect)
+        ? transactions.filter(tx => {
+            const d = new Date(tx.date || tx.createdAt || 0);
+            if (Number.isNaN(d.getTime())) return false;
+            return (selectedMonth === null || d.getMonth() === selectedMonth) &&
+              (selectedYear === null || d.getFullYear() === selectedYear);
+          })
+        : transactions;
       const monthlyIncome = periodTransactions.filter(tx => tx.type === 'income')
         .reduce((total, tx) => total + Number(tx.amount || 0), 0);
       const monthlyExpenses = periodTransactions.filter(tx => tx.type === 'expense')
