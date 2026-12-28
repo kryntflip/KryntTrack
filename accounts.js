@@ -724,8 +724,9 @@
       tabs.className = 'kt-transaction-type-tabs';
       tabs.setAttribute('role', 'group');
       tabs.setAttribute('aria-label', 'Transaction type');
-      type.parentElement.appendChild(tabs);
-      type.style.display = 'none';
+      const transactionForm = document.getElementById('transactionForm');
+      if (transactionForm) transactionForm.insertBefore(tabs, transactionForm.firstChild);
+      type.parentElement.style.display = 'none';
       [['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']].forEach(([value, title]) => {
         const tab = document.createElement('button');
         tab.type = 'button';
