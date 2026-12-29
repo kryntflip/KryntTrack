@@ -180,9 +180,12 @@
       }
     });
 
-    document.getElementById("signupForm")?.addEventListener("submit", async event => {
+    let pendingSignup = null;
+    const termsOverlay = document.getElementById("signupTermsOverlay");
+    const termsAccept = document.getElementById("acceptSignupTerms");
+    const termsCheckbox = document.getElementById("signupTermsCheckbox");
+    document.getElementById("signupForm")?.addEventListener("submit", event => {
       event.preventDefault();
-      const button = document.getElementById("signupSubmit");
       const username = document.getElementById("signupUsername")?.value || "";
       const password = document.getElementById("signupPassword")?.value || "";
       const confirmPassword = document.getElementById("signupConfirmPassword")?.value || "";
@@ -190,10 +193,28 @@
         setMessage(message, "The passwords do not match. Remember that passwords are case-sensitive.", true);
         return;
       }
+      pendingSignup = { username, password };
+      if (termsCheckbox) termsCheckbox.checked = false;
+      if (termsAccept) termsAccept.disabled = true;
+      if (termsOverlay) termsOverlay.hidden = false;
+    });
+    termsCheckbox?.addEventListener("change", () => {
+      if (termsAccept) termsAccept.disabled = !termsCheckbox.checked;
+    });
+    document.getElementById("cancelSignupTerms")?.addEventListener("click", () => {
+      pendingSignup = null;
+      if (termsOverlay) termsOverlay.hidden = true;
+    });
+    termsAccept?.addEventListener("click", async () => {
+      if (!pendingSignup || !termsCheckbox?.checked) return;
+      const button = document.getElementById("signupSubmit");
+      const signup = pendingSignup;
+      pendingSignup = null;
+      if (termsOverlay) termsOverlay.hidden = true;
       if (button) { button.disabled = true; button.textContent = "Creating account..."; }
       setMessage(message, "Creating your account...");
       try {
-        const result = await callEdge("signup", { username, password });
+        const result = await callEdge("signup", signup);
         await finishAccountLogin(result);
       } catch (error) {
         setMessage(message, error.message || "Unable to create the account.", true);
