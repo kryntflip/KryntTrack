@@ -781,7 +781,7 @@ if (debtForm) {
         const monthlyPayment = paymentType === "installment" ? Number($("debtMonthlyPayment").value) : null;
         const monthsAlreadyPaid = paymentType === "installment" ? Number($("debtMonthsPaid").value || 0) : 0;
         const installmentDates = paymentType === "installment"
-            ? $("debtPaymentDates").value.split(/\\r?\\n/).map(value => value.trim()).filter(Boolean)
+            ? $("debtPaymentDates").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean)
             : [];
         if (!provider || (provider === "Other" && !customName) || !Number.isFinite(amount) || amount <= 0) {
             alert("Choose a lender or platform, enter a name for Other / Personal, and provide a valid amount.");
@@ -792,7 +792,7 @@ if (debtForm) {
             !Number.isFinite(monthlyPayment) || monthlyPayment <= 0 ||
             !Number.isInteger(monthsAlreadyPaid) || monthsAlreadyPaid < 0 || monthsAlreadyPaid > installmentMonths ||
             installmentDates.length !== installmentMonths ||
-            installmentDates.some(date => !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || Number.isNaN(new Date(date + "T00:00:00").getTime())) ||
+            installmentDates.some(date => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date + "T00:00:00").getTime())) ||
             monthsAlreadyPaid * monthlyPayment > amount
         )) {
             alert("Check your installment months, monthly amount, months already paid, and enter one valid due date for every installment.");
