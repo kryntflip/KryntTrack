@@ -3,8 +3,8 @@
    KRYNT TRACK - DASHBOARD
 ===================================== */
 
-// No-login local workspace. Keep the existing storage namespace for saved records.
-const username = "Admin";
+// Use the authenticated account name or Guest Mode namespace.
+const username = sessionStorage.getItem("kryntTrackUsername") || "Guest";
 
 const $ = (id) => document.getElementById(id);
 
