@@ -466,12 +466,12 @@
     } else {
       section.innerHTML = `
         <h3>Account &amp; Recovery</h3>
-        <p class="settings-description">Your records are synced to your KryntTrack account. Connect a verified email address so you can recover your password if you forget it.</p>
+        <p class="settings-description">Your records are synced to your KryntTrack account. Bind and verify an email address so you can recover your password if you forget it.</p>
         <div class="settings-row"><span>Username</span><strong id="ktAccountUsername"></strong></div>
-        <div class="settings-row"><span>Recovery email</span><strong id="ktRecoveryCurrent"></strong></div>
+        <div class="settings-row"><span>Bound email</span><strong id="ktRecoveryCurrent"></strong></div>
         <div class="kt-recovery-row">
-          <input id="ktRecoveryEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter your email address">
-          <button class="primary-button" type="button" id="ktLinkRecovery">Connect &amp; Verify email</button>
+          <input id="ktRecoveryEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter an email address to bind">
+          <button class="primary-button" type="button" id="ktLinkRecovery">Bind &amp; Verify email</button>
         </div>
         <p class="kt-account-status" id="ktRecoveryStatus" role="status" aria-live="polite"></p>
         <p class="kt-account-status" id="ktCloudStatus" role="status" aria-live="polite">Your account data is securely synced to the cloud.</p>
@@ -519,7 +519,7 @@
           setMessage(status, error.message || "Unable to send the verification email.", true);
         } finally {
           button.disabled = false;
-          button.textContent = "Connect & Verify email";
+          button.textContent = "Bind & Verify email";
         }
       });
       section.querySelector("#ktAccountSignOut").addEventListener("click", signOutAccount);
