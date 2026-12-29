@@ -1188,7 +1188,8 @@ function initializeProfilePicture() {
         if (welcomeInitial) welcomeInitial.textContent = (clean || "K").charAt(0).toUpperCase();
     }
 
-    const currentUsername = localStorage.getItem("kryntTrackProfileUsername") || "";
+    const currentUsername = localStorage.getItem("kryntTrackProfileUsername") ||
+        sessionStorage.getItem("kryntTrackUsername") || "";
     renderUsername(currentUsername);
     if (usernameInput) usernameInput.value = currentUsername;
     if (saveUsername) saveUsername.addEventListener("click", async () => {
@@ -1205,13 +1206,34 @@ function initializeProfilePicture() {
         saveUsername.textContent = "Saving…";
         showProfileStatus(usernameStatus, "Saving your username…", "loading");
         try {
+            if (!/^[A-Za-z0-9_.-]{3,32}$/.test(value)) {
+                throw new Error("Username must be 3–32 characters and may contain letters, numbers, dots, underscores, or hyphens.");
+            }
+
+            const previousUsername = sessionStorage.getItem("kryntTrackUsername") ||
+                localStorage.getItem("kryntTrackProfileUsername") || "";
             const auth = window.KryntAuth;
             if (localStorage.getItem("kryntTrackAccessMode") === "account") {
                 const { data } = await auth.client.auth.getSession();
                 if (!data.session?.access_token) throw new Error("Your session expired. Please sign in again.");
-                await auth.callEdge("update-display-name", { displayName: value }, data.session.access_token);
+                await auth.callEdge("update-username", { username: value }, data.session.access_token);
             }
+
+            // Preserve the wallet data namespace when the account username changes.
+            if (previousUsername && previousUsername !== value) {
+                const oldKey = "kryntTrackAccounts_" + previousUsername;
+                const newKey = "kryntTrackAccounts_" + value;
+                const oldWallets = localStorage.getItem(oldKey);
+                if (oldWallets !== null && localStorage.getItem(newKey) === null) {
+                    localStorage.setItem(newKey, oldWallets);
+                }
+                if (oldWallets !== null) localStorage.removeItem(oldKey);
+            }
+
             localStorage.setItem("kryntTrackProfileUsername", value);
+            if (localStorage.getItem("kryntTrackAccessMode") === "account") {
+                sessionStorage.setItem("kryntTrackUsername", value);
+            }
             renderUsername(value);
             showProfileStatus(usernameStatus, "✓ Username saved and synced with your Supabase account.", "success");
         } catch (error) {
