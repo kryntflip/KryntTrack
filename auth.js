@@ -106,7 +106,11 @@
     let result = {};
     try { result = await response.json(); } catch (_) {}
     if (!response.ok || result.error) {
-      throw new Error(result.error || "The authentication request could not be completed.");
+      const error = new Error(result.error || "The authentication request could not be completed.");
+      error.code = result.code || "";
+      error.bannedUntil = result.bannedUntil || "";
+      error.remaining = result.remaining || "";
+      throw error;
     }
     return result;
   }
@@ -261,7 +265,26 @@
       }
     });
 
-    const resetSuccess = new URLSearchParams(location.search).get("reset");
+    const pageParams = new URLSearchParams(location.search);
+    const banUntilParam = pageParams.get("until");
+    if (pageParams.get("banned") === "1") {
+      let banText = "Your account is banned. You have been signed out. You can log in with another account.";
+      if (banUntilParam) {
+        const untilDate = new Date(banUntilParam);
+        if (!Number.isNaN(untilDate.getTime())) {
+          const remainingMs = Math.max(0, untilDate.getTime() - Date.now());
+          const totalMinutes = Math.ceil(remainingMs / 60000);
+          const hours = Math.floor(totalMinutes / 60);
+          const minutes = totalMinutes % 60;
+          const remaining = hours && minutes ? hours + " hours and " + minutes + " minutes" :
+            hours ? hours + " hours" : minutes + " minutes";
+          banText = "Your account is banned. Time remaining: " + remaining +
+            ". Ban ends " + untilDate.toLocaleString() + ". You have been signed out; you may log in with another account.";
+        }
+      }
+      setMessage(message, banText, true);
+    }
+    const resetSuccess = pageParams.get("reset");
     if (resetSuccess === "success") setMessage(message, "Your password has been changed. You can now log in.");
     client.auth.getSession().then(({ data }) => {
       if (data.session && localStorage.getItem(MODE_KEY) === "account") {
@@ -341,6 +364,36 @@
     window.addEventListener("pagehide", () => {
       if (activityTimer) clearInterval(activityTimer);
     }, { once: true });
+  }
+
+  let banRedirecting = false;
+  async function forceBannedLogout(banInfo) {
+    if (banRedirecting) return;
+    banRedirecting = true;
+    try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
+    clearTimeout(saveTimer);
+    clearAppData();
+    sessionStorage.removeItem("kryntTrackUsername");
+    localStorage.setItem(MODE_KEY, "none");
+    const until = encodeURIComponent(banInfo?.bannedUntil || "");
+    location.replace("index.html?banned=1&until=" + until);
+  }
+
+  let banMonitor = null;
+  function startBanMonitor() {
+    if (banMonitor) clearInterval(banMonitor);
+    banMonitor = window.setInterval(async () => {
+      if (banRedirecting || localStorage.getItem(MODE_KEY) !== "account") return;
+      try {
+        const { data } = await client.auth.getSession();
+        if (!data.session) return;
+        const status = await callEdge("account-status", {}, data.session.access_token);
+        if (status.banned) await forceBannedLogout(status);
+      } catch (error) {
+        // A temporary network issue must not sign out or lock out a different account.
+        console.warn("KryntTrack ban status check failed:", error);
+      }
+    }, 15000);
   }
 
   let saveTimer = null;
@@ -604,6 +657,11 @@
 
     const token = sessionData.session.access_token;
     const statusData = await callEdge("account-status", {}, token);
+    if (statusData.banned) {
+      await forceBannedLogout(statusData);
+      return false;
+    }
+    startBanMonitor();
     accountUserId = sessionData.session.user.id;
     accountName = statusData.username || "User";
     sessionStorage.setItem("kryntTrackUsername", accountName);
