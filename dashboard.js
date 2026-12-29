@@ -790,6 +790,7 @@ if (debtForm) {
         if (paymentType === "installment" && (
             !Number.isInteger(installmentMonths) || installmentMonths < 1 ||
             !Number.isFinite(monthlyPayment) || monthlyPayment <= 0 ||
+            installmentMonths * monthlyPayment < amount ||
             !Number.isInteger(monthsAlreadyPaid) || monthsAlreadyPaid < 0 || monthsAlreadyPaid > installmentMonths ||
             installmentDates.length !== installmentMonths ||
             installmentDates.some(date => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date + "T00:00:00").getTime())) ||
