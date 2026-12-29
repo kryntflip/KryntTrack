@@ -1,93 +1,124 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#08060d"><title>Welcome to KryntTrack</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=welcome-copy-footer-clean-20261228">
-<style>
-/* Startup and transition loading screens */
-.kt-start-loader,.kt-transition-loader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#08060d;color:#f8f5ff;font-family:Inter,sans-serif;transition:opacity .2s ease,visibility .2s ease}
-.kt-start-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.kt-loader-inner{text-align:center;width:min(280px,80vw)}
-.kt-loader-mark{width:62px;height:52px;margin:0 auto 18px;filter:drop-shadow(0 0 16px rgba(168,85,247,.35));animation:ktFloat 1.4s ease-in-out infinite}
-.kt-loader-mark svg{width:100%;height:100%}
-.kt-loader-title{font-size:17px;font-weight:800;letter-spacing:-.4px;margin-bottom:7px}
-.kt-loader-subtitle{font-size:9px;letter-spacing:1.8px;color:#a99bbd}
-.kt-loader-percent{margin-top:18px;font-size:14px;font-weight:700;color:#c084fc;font-variant-numeric:tabular-nums}.kt-loader-initializing{margin-top:12px;font-size:10px;letter-spacing:1.5px;color:#a99bbd;text-transform:uppercase}.kt-loader-track{height:4px;margin-top:10px;border-radius:10px;background:#241a30;overflow:hidden}
-.kt-loader-progress{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#c084fc);animation:ktLoadProgress 1.05s ease forwards}
-.kt-transition-loader{display:none;z-index:100000;background:rgba(8,6,13,.94);backdrop-filter:blur(7px)}
-.kt-transition-loader.active{display:flex}
-.kt-spinner{width:42px;height:42px;border:3px solid rgba(192,132,252,.2);border-top-color:#c084fc;border-right-color:#8b5cf6;border-radius:50%;animation:ktSpin .7s linear infinite;margin:0 auto 15px}
-.kt-transition-text{font-size:12px;color:#cfc2df;letter-spacing:.3px}
-@keyframes ktSpin{to{transform:rotate(360deg)}}
-@keyframes ktFloat{50%{transform:translateY(-5px)}}
-@keyframes ktLoadProgress{to{width:100%}}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08060d">
+  <title>KryntTrack — Log In or Continue as Guest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=krynt-auth-20261229">
+  <style>
+    html,body{min-height:100%;margin:0}
+    body{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 14px!important;background:radial-gradient(ellipse at 50% 0%,rgba(126,58,242,.2),transparent 58%),#100b18!important}
+    .login-container{width:min(100%,450px);max-width:450px}
+    .login-card{padding:clamp(23px,5vw,38px);background:rgba(20,15,31,.96);border:1px solid rgba(168,85,247,.24);border-radius:22px}
+    .brand{margin-bottom:26px}
+    .brand-logo{width:62px;height:51px;margin-bottom:12px}
+    .brand h1{font-size:21px;font-weight:800;opacity:1}
+    .brand-subtitle{font-size:9px;letter-spacing:1.8px}
+    .auth-heading{text-align:center;margin-bottom:22px}
+    .auth-heading h2{font-size:25px;letter-spacing:-.8px;margin:0 0 8px;font-weight:800}
+    .auth-heading p{color:#aaa0b5;font-size:12px;line-height:1.6;margin:0}
+    .auth-form{display:grid;gap:12px}
+    .auth-form .form-group{margin:0}
+    .auth-form .form-group input{font-size:14px}
+    .auth-form .login-button{margin-top:5px}
+    .auth-message{min-height:18px;margin:2px 0 10px;color:#c4b5d3;font-size:11px;line-height:1.6;text-align:center}
+    .auth-message[data-state="error"]{color:#fb7185}
+    .auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+    .auth-link{border:0;background:none;color:#c084fc;font:600 11px Inter,sans-serif;cursor:pointer;padding:4px}
+    .auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#786b86;font-size:10px}
+    .auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:rgba(255,255,255,.08)}
+    .guest-button{width:100%;height:47px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:rgba(255,255,255,.035);color:#f5efff;font:700 13px Inter,sans-serif;cursor:pointer}
+    .guest-button:hover{border-color:rgba(192,132,252,.5);background:rgba(168,85,247,.08)}
+    .auth-footer{text-align:center;color:#766b83;font-size:10px;margin-top:22px;line-height:1.6}
+    .auth-terms{margin-top:16px;color:#8c8099;font-size:10px;line-height:1.6;text-align:center}
+    .auth-terms summary{cursor:pointer;color:#b7a9c7}
+    .auth-terms p{text-align:left;margin-top:9px}
+    .auth-hidden[hidden],[hidden]{display:none!important}
+    .guest-warning-overlay{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,2,7,.78);backdrop-filter:blur(8px)}
+    .guest-warning-card{width:min(100%,430px);padding:24px;border:1px solid rgba(245,158,11,.3);border-radius:18px;background:#17111f;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+    .guest-warning-card h3{margin:0 0 10px;color:#f8e8c5;font-size:19px}
+    .guest-warning-card p{font-size:12px;color:#c7b9ce;line-height:1.7;margin:0 0 12px}
+    .guest-warning-card strong{color:#ffe0a3}
+    .guest-warning-actions{display:flex;gap:10px;margin-top:18px}
+    .guest-warning-actions button{flex:1;min-height:44px;border-radius:9px;font:700 12px Inter,sans-serif;cursor:pointer}
+    #confirmGuestButton{border:0;color:white;background:linear-gradient(110deg,#8b5cf6,#a855f7)}
+    #cancelGuestButton{border:1px solid #45384f;color:#e6ddeb;background:transparent}
+    @media(max-width:480px){body{padding:14px 10px!important}.login-card{border-radius:17px}.auth-heading h2{font-size:23px}}
+  </style>
+</head>
+<body>
+  <main class="login-container" id="authApp">
+    <section class="login-card">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="12,10 43,0 43,42 12,72" fill="#a855f7"/>
+            <polygon points="43,42 87,0 118,0 53,58" fill="#fff"/>
+            <polygon points="43,58 53,58 118,100 77,100" fill="#888"/>
+            <polygon points="12,72 43,42 53,58 12,88" fill="#fff"/>
+          </svg>
+        </div>
+        <h1>Krynt<span>Track</span></h1>
+        <p class="brand-subtitle">YOUR PERSONAL FINANCE WORKSPACE</p>
+      </div>
 
-.welcome-container{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:32px 18px;background:transparent;color:#f8f5ff;font-family:Inter,sans-serif}
-/* Welcome page layout overrides: remove the inset dark frame from the global body styles. */
-html,body{width:100%;min-height:100%;margin:0!important;padding:0!important}
-body{display:block!important;align-items:initial!important;justify-content:initial!important;background:radial-gradient(ellipse at 50% 0%,rgba(126,58,242,.18),transparent 58%),#100b18!important;overflow-x:hidden}
-.welcome-container{width:100%;min-height:100svh;margin:0;padding:32px 18px;background:transparent!important}
-.welcome-card{background:rgba(20,15,31,.97);}
-.welcome-card{width:min(100%,600px);margin:auto;padding:clamp(24px,5vw,44px);border:1px solid rgba(168,85,247,.25);border-radius:24px;background:rgba(20,15,31,.97);box-shadow:0 24px 80px rgba(0,0,0,.4)}
-.welcome-brand{text-align:center;margin:0 auto 30px}.welcome-logo{width:68px;height:58px;margin:0 auto 12px}.welcome-brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.5px}.welcome-brand p{font-size:9px;letter-spacing:1.8px;color:#a99bbd;font-weight:700;margin:7px 0 0}
-#welcomeStep,#termsStep{width:100%;max-width:480px;margin:0 auto}.welcome-copy{text-align:center;max-width:450px;margin:0 auto 22px}.welcome-copy h2{font-size:clamp(34px,7vw,44px);line-height:1.1;letter-spacing:-1.5px;margin:0 0 13px;font-weight:800}.welcome-copy p{color:#b9afc8;line-height:1.7;font-size:13px;margin:0}
-.welcome-points{display:grid;gap:10px;margin:24px auto;padding:0;list-style:none;text-align:left}.welcome-points li{padding:14px 16px;border:1px solid rgba(255,255,255,.055);border-radius:12px;background:rgba(255,255,255,.035);color:#d8d0e2;font-size:12.5px;line-height:1.6}.welcome-points li strong{color:#eadcff}
-.terms-box{padding:18px 20px;border:1px solid rgba(168,85,247,.2);border-radius:14px;background:rgba(168,85,247,.045);margin:20px auto 0;text-align:left}.terms-box ul{padding-left:19px;margin:0;color:#c9bdd8;font-size:12px;line-height:1.75}.terms-box li+li{margin-top:9px}
-.agree-row{display:flex;gap:11px;align-items:flex-start;margin:18px auto 0;max-width:440px;color:#e5deee;font-size:12px;line-height:1.6;text-align:left}.agree-row input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:#a855f7}
-#showTermsButton,#proceedButton{display:block;width:100%;max-width:440px;margin:24px auto 0;padding:14px 18px;border:0;border-radius:12px;background:linear-gradient(110deg,#8b5cf6,#a855f7);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;transition:transform .18s ease,opacity .18s ease,box-shadow .18s ease;box-shadow:0 8px 24px rgba(139,92,246,.2)}#showTermsButton:active,#proceedButton:active{transform:scale(.985)}#proceedButton:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.35);box-shadow:none}
-.welcome-foot{text-align:center;color:#82768f;font-size:10px;margin:24px 0 0}
-@media(max-width:480px){.welcome-container{padding:18px 12px;align-items:center}.welcome-card{padding:25px 19px;border-radius:19px}.welcome-brand{margin-bottom:26px}.welcome-points li{padding:12px 13px}.terms-box{padding:15px 16px}}
+      <section id="loginPanel">
+        <div class="auth-heading"><h2>Welcome back</h2><p>Log in to access your saved finance records.</p></div>
+        <form class="auth-form" id="loginForm">
+          <div class="form-group"><label for="loginIdentifier">Username or verified Gmail</label><input id="loginIdentifier" type="text" maxlength="254" autocomplete="username" placeholder="Enter username or Gmail" required></div>
+          <div class="form-group"><label for="loginPassword">Password</label><div class="password-wrapper"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" type="button" data-toggle-password="loginPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div></div>
+          <button class="login-button" id="loginSubmit" type="submit">Log In</button>
+        </form>
+        <div class="auth-links"><button class="auth-link" id="showForgotButton" type="button">Forgot Password?</button><button class="auth-link" id="showSignupButton" type="button">Create Account</button></div>
+      </section>
 
+      <section id="signupPanel" hidden>
+        <div class="auth-heading"><h2>Create your account</h2><p>Register using a username and password. Gmail can be connected later for recovery.</p></div>
+        <form class="auth-form" id="signupForm">
+          <div class="form-group"><label for="signupUsername">Username</label><input id="signupUsername" type="text" minlength="3" maxlength="32" autocomplete="username" placeholder="Choose a username" required></div>
+          <div class="form-group"><label for="signupPassword">Password</label><div class="password-wrapper"><input id="signupPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters" required><button class="toggle-password" type="button" data-toggle-password="signupPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div></div>
+          <div class="form-group"><label for="signupConfirmPassword">Confirm Password</label><input id="signupConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Enter your password again" required></div>
+          <button class="login-button" id="signupSubmit" type="submit">Create Account</button>
+        </form>
+        <div class="auth-links"><span></span><button class="auth-link" id="showLoginButton" type="button">Already have an account? Log In</button></div>
+      </section>
 
-/* Clean, centered entry screen */
-.welcome-card{width:min(100%,560px);padding:clamp(26px,5vw,42px);border:1px solid rgba(168,85,247,.2);border-radius:22px;background:rgba(20,15,31,.94);box-shadow:0 22px 70px rgba(0,0,0,.32)}
-.welcome-brand{margin-bottom:30px}
-.welcome-brand h1{font-size:22px;letter-spacing:-.7px}
-.welcome-brand p{font-size:9px;letter-spacing:1.6px}
-.welcome-logo{width:58px;height:49px;margin-bottom:13px}
-.welcome-copy{margin-bottom:22px}
-.welcome-copy h2{font-size:clamp(32px,7vw,40px);letter-spacing:-1.4px;margin-bottom:10px}
-.welcome-copy p{font-size:13px;line-height:1.75;color:#bdb2ca}
-.welcome-points{gap:9px;margin:22px auto}
-.welcome-points li{padding:13px 15px;border:1px solid rgba(255,255,255,.065);border-radius:11px;background:rgba(255,255,255,.025);font-size:12px;line-height:1.6}
-#showTermsButton,#proceedButton{margin-top:22px;height:48px;border-radius:11px}
-.welcome-foot{margin-top:22px}
-@media(max-width:480px){.welcome-container{padding:18px 12px}.welcome-card{padding:25px 18px;border-radius:18px}.welcome-brand{margin-bottom:26px}}
+      <section id="forgotPanel" hidden>
+        <div class="auth-heading"><h2>Recover your account</h2><p>Enter the exact verified Gmail address connected to your KryntTrack account.</p></div>
+        <form class="auth-form" id="forgotForm">
+          <div class="form-group"><label for="forgotEmail">Verified Gmail address</label><input id="forgotEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com" required></div>
+          <button class="login-button" id="forgotSubmit" type="submit">Send Recovery Email</button>
+        </form>
+        <div class="auth-links"><span></span><button class="auth-link" id="backToLoginButton" type="button">Back to Log In</button></div>
+      </section>
 
+      <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      <div class="auth-divider">OR</div>
+      <button class="guest-button" id="guestModeButton" type="button">Continue as Guest</button>
 
-@media (pointer: coarse) and (hover: none) {
-  .welcome-container { min-height:100dvh; padding:18px 12px calc(18px + env(safe-area-inset-bottom)); }
-  .welcome-card { width:min(100%,600px); padding:clamp(20px,5vw,34px); }
-  .welcome-copy h2 { font-size:clamp(29px,7vw,40px); }
-  .welcome-points li { overflow-wrap:anywhere; }
-  #showTermsButton,#proceedButton { min-height:48px; font-size:16px; }
-  .terms-box { max-height:48dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
-  .agree-row { align-items:flex-start; }
-  .agree-row input { min-width:20px; min-height:20px; }
-}
+      <details class="auth-terms">
+        <summary>Terms &amp; data storage information</summary>
+        <p>KryntTrack is a personal record-keeping tool, not a bank or payment provider. Registered-account records are synced to your KryntTrack account. Guest Mode records are stored only in this browser on this device. Guest records can only be recovered using Guest Mode Backup &amp; Restore. Clearing browser data or losing the device without a backup may permanently remove guest records. Keep important records and backups secure.</p>
+      </details>
+      <div class="auth-footer">KryntTrack © 2026. All rights reserved.</div>
+    </section>
+  </main>
 
-</style></head><body>
-<div class="kt-start-loader" id="ktStartLoader" aria-label="Loading KryntTrack">
-  <div class="kt-loader-inner">
-    <div class="kt-loader-mark"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"><polygon points="12,10 43,0 43,42 12,72" fill="#a855f7"/><polygon points="43,42 87,0 118,0 53,58" fill="#fff"/><polygon points="43,58 53,58 118,100 77,100" fill="#888"/><polygon points="12,72 43,42 53,58 12,88" fill="#fff"/></svg></div>
-    <div class="kt-loader-title">KryntTrack</div><div class="kt-loader-subtitle">PERSONAL FINANCE WORKSPACE</div>
-    <div class="kt-loader-percent" id="ktLoaderPercent">0%</div>
-    <div class="kt-loader-track"><div class="kt-loader-progress" id="ktLoaderProgress"></div></div>
-    <div class="kt-loader-initializing" id="ktLoaderStatus">Initializing...</div>
+  <div class="guest-warning-overlay" id="guestWarning" hidden>
+    <div class="guest-warning-card" role="dialog" aria-modal="true" aria-labelledby="guestWarningTitle">
+      <h3 id="guestWarningTitle">Important: Guest Mode</h3>
+      <p>You are continuing without an account. Your records will be saved only in this browser on this device.</p>
+      <p><strong>Guest data can only be recovered using the Backup &amp; Restore feature.</strong> If you clear browser data, lose your device, or switch browsers without a backup, your records may be permanently lost.</p>
+      <p>Guest records are separate from registered accounts and will not automatically transfer when you sign up or log in.</p>
+      <div class="guest-warning-actions"><button id="cancelGuestButton" type="button">Cancel</button><button id="confirmGuestButton" type="button">Continue as Guest</button></div>
+    </div>
   </div>
-</div>
-<div class="kt-transition-loader" id="ktTransitionLoader" role="status" aria-live="polite">
-  <div class="kt-loader-inner"><div class="kt-spinner"></div><div class="kt-transition-text">Preparing your workspace...</div></div>
-</div>
-<main class="welcome-container"><section class="welcome-card">
-<div class="welcome-brand"><div class="welcome-logo"><svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"><polygon points="12,10 43,0 43,42 12,72" fill="#a855f7"/><polygon points="43,42 87,0 118,0 53,58" fill="#fff"/><polygon points="43,58 53,58 118,100 77,100" fill="#888"/><polygon points="12,72 43,42 53,58 12,88" fill="#fff"/></svg></div><h1>Krynt<span>Track</span></h1><p>YOUR PERSONAL FINANCE WORKSPACE</p></div>
-<section id="welcomeStep">
-<div class="welcome-copy"><h2>Welcome to KryntTrack</h2><p>Manage your personal finances and business records in one place.</p></div>
-<ul class="welcome-points"><li><strong>Personal Mode</strong> — track wallets, income, expenses, savings, and debts.</li><li><strong>Business Mode</strong> — manage business records separately.</li><li><strong>Your data stays on this device</strong> — use Backup &amp; Restore to move your records.</li></ul>
-<button id="showTermsButton" type="button">Proceed</button>
-</section>
-<section id="termsStep" hidden>
-<div class="welcome-copy"><h2>Terms &amp; Conditions</h2><p>Please read the following information carefully before entering KryntTrack.</p></div>
-<div class="terms-box"><ul><li>KryntTrack is a personal record-keeping and budgeting tool. It is not a bank, payment provider, accountant, or financial adviser.</li><li>All amounts and records are entered and maintained by you. Check your entries for accuracy; KryntTrack does not verify transactions with banks or e-wallets.</li><li>Your records are stored in this browser on this device. Clearing browser data, changing browsers, or using another device may make those records unavailable.</li><li>You are responsible for downloading and safely keeping backup files. Anyone who can access your device or an unprotected backup file may be able to view your financial records.</li><li>Restoring a backup replaces the saved data for the selected mode on that device. Make a backup of current records first if you need to keep them.</li><li>KryntTrack is provided as-is. Keep your own independent records for important financial, tax, or business decisions.</li></ul></div>
-<label class="agree-row"><input type="checkbox" id="agreeTerms"><span>I have read and agree to the Terms &amp; Conditions and understand how my data is stored and backed up.</span></label>
-<button id="proceedButton" type="button" disabled>Agree &amp; Continue to KryntTrack</button>
-</section>
-<p class="welcome-foot">KryntTrack © 2026. All rights reserved.</p>
-</section></main><script src="script.js?v=welcome-copy-footer-clean-20261228"></script></body></html>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js?v=krynt-auth-cloud-20261229"></script>
+</body>
+</html>
