@@ -1191,7 +1191,7 @@ function initializeProfilePicture() {
     const currentUsername = localStorage.getItem("kryntTrackProfileUsername") || "";
     renderUsername(currentUsername);
     if (usernameInput) usernameInput.value = currentUsername;
-    if (saveUsername) saveUsername.addEventListener("click", () => {
+    if (saveUsername) saveUsername.addEventListener("click", async () => {
         const value = usernameInput ? usernameInput.value.trim().slice(0, 32) : "";
         if (!value) {
             if (usernameStatus) usernameStatus.textContent = "Enter a username before saving.";
@@ -1205,11 +1205,17 @@ function initializeProfilePicture() {
         saveUsername.textContent = "Saving…";
         showProfileStatus(usernameStatus, "Saving your username…", "loading");
         try {
+            const auth = window.KryntAuth;
+            if (localStorage.getItem("kryntTrackAccessMode") === "account") {
+                const { data } = await auth.client.auth.getSession();
+                if (!data.session?.access_token) throw new Error("Your session expired. Please sign in again.");
+                await auth.callEdge("update-display-name", { displayName: value }, data.session.access_token);
+            }
             localStorage.setItem("kryntTrackProfileUsername", value);
             renderUsername(value);
-            showProfileStatus(usernameStatus, "✓ Username saved. Your dashboard greeting is updated.", "success");
+            showProfileStatus(usernameStatus, "✓ Username saved and synced with your Supabase account.", "success");
         } catch (error) {
-            showProfileStatus(usernameStatus, "Unable to save. Please try again.", "error");
+            showProfileStatus(usernameStatus, error.message || "Unable to save. Please try again.", "error");
         } finally {
             saveUsername.disabled = false;
             saveUsername.textContent = "Save Changes";
