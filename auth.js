@@ -343,6 +343,8 @@
     section.id = "ktAccountPanel";
     section.className = "panel settings-panel kt-account-panel";
     const isGuest = localStorage.getItem(MODE_KEY) === "guest";
+    const storageValue = document.querySelector("#settings .settings-row strong");
+    if (storageValue) storageValue.textContent = isGuest ? "This device only (Guest Mode)" : "Supabase cloud account";
 
     if (isGuest) {
       section.innerHTML = \`
