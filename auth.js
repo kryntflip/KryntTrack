@@ -214,7 +214,7 @@
       if (button) { button.disabled = true; button.textContent = "Creating account..."; }
       setMessage(message, "Creating your account...");
       try {
-        const result = await callEdge("signup", signup);
+        const result = await callEdge("signup", { ...signup, termsAccepted: true });
         await finishAccountLogin(result);
       } catch (error) {
         setMessage(message, error.message || "Unable to create the account.", true);
