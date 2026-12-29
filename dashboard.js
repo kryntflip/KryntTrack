@@ -747,8 +747,11 @@ function updateDebtPaymentFields() {
     const installment = debtPaymentType && debtPaymentType.value === "installment";
     if (debtInstallmentMonthsGroup) debtInstallmentMonthsGroup.hidden = !installment;
     if (debtMonthlyPaymentGroup) debtMonthlyPaymentGroup.hidden = !installment;
+    if ($("debtMonthsPaidGroup")) $("debtMonthsPaidGroup").hidden = !installment;
+    if ($("debtPaymentDatesGroup")) $("debtPaymentDatesGroup").hidden = !installment;
     if ($("debtInstallmentMonths")) $("debtInstallmentMonths").required = !!installment;
     if ($("debtMonthlyPayment")) $("debtMonthlyPayment").required = !!installment;
+    if ($("debtPaymentDates")) $("debtPaymentDates").required = !!installment;
 }
 if (debtPaymentType) {
     debtPaymentType.addEventListener("change", updateDebtPaymentFields);
@@ -776,20 +779,38 @@ if (debtForm) {
         const paymentType = debtPaymentType ? debtPaymentType.value : "one-time";
         const installmentMonths = paymentType === "installment" ? Number($("debtInstallmentMonths").value) : null;
         const monthlyPayment = paymentType === "installment" ? Number($("debtMonthlyPayment").value) : null;
+        const monthsAlreadyPaid = paymentType === "installment" ? Number($("debtMonthsPaid").value || 0) : 0;
+        const installmentDates = paymentType === "installment"
+            ? $("debtPaymentDates").value.split(/\\r?\\n/).map(value => value.trim()).filter(Boolean)
+            : [];
         if (!provider || (provider === "Other" && !customName) || !Number.isFinite(amount) || amount <= 0) {
             alert("Choose a lender or platform, enter a name for Other / Personal, and provide a valid amount.");
             return;
         }
-        if (paymentType === "installment" && (!Number.isInteger(installmentMonths) || installmentMonths < 1 || !Number.isFinite(monthlyPayment) || monthlyPayment <= 0)) {
-            alert("Enter a valid number of months and a monthly payment greater than ₱0.");
+        if (paymentType === "installment" && (
+            !Number.isInteger(installmentMonths) || installmentMonths < 1 ||
+            !Number.isFinite(monthlyPayment) || monthlyPayment <= 0 ||
+            !Number.isInteger(monthsAlreadyPaid) || monthsAlreadyPaid < 0 || monthsAlreadyPaid > installmentMonths ||
+            installmentDates.length !== installmentMonths ||
+            installmentDates.some(date => !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || Number.isNaN(new Date(date + "T00:00:00").getTime())) ||
+            monthsAlreadyPaid * monthlyPayment > amount
+        )) {
+            alert("Check your installment months, monthly amount, months already paid, and enter one valid due date for every installment.");
             return;
         }
         debts.unshift({
             id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
             direction, provider, person, amount, dueDate, note, paymentType,
             installmentMonths, monthlyPayment,
+            installmentDates,
+            installmentsPaid: monthsAlreadyPaid,
             createdAt: new Date().toISOString(),
-            payments: []
+            payments: Array.from({ length: monthsAlreadyPaid }, (_, index) => ({
+                id: "prior-" + index + "-" + Date.now(),
+                amount: Math.min(monthlyPayment, Math.max(0, amount - index * monthlyPayment)),
+                note: "Previously paid installment " + (index + 1),
+                date: installmentDates[index] + "T12:00:00"
+            }))
         });
         saveDebts();
         debtForm.reset();
@@ -865,8 +886,18 @@ function renderDebts() {
             (debt.paymentType === "installment" ? " • Installment plan" : " • One-time payment");
         info.append(title, meta);
         const status = document.createElement("span");
-        status.className = "debt-status " + (remaining <= 0 ? "settled" : "pending");
-        status.textContent = remaining <= 0 ? "Settled" : "Outstanding";
+        const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+        const nextInstallmentDate = debt.paymentType === "installment" && Array.isArray(debt.installmentDates)
+            ? debt.installmentDates[Number(debt.installmentsPaid || 0)] : "";
+        const daysUntilDue = nextInstallmentDate
+            ? Math.ceil((new Date(nextInstallmentDate + "T00:00:00").getTime() - new Date(todayKey + "T00:00:00").getTime()) / 86400000)
+            : null;
+        const dueLabel = remaining <= 0 ? "Settled" :
+            (nextInstallmentDate && daysUntilDue < 0 ? "Overdue" :
+            (nextInstallmentDate && daysUntilDue === 0 ? "Due today" :
+            (nextInstallmentDate && daysUntilDue <= 5 ? "Due soon" : "Outstanding")));
+        status.className = "debt-status " + (remaining <= 0 ? "settled" : (dueLabel === "Overdue" ? "pending" : "pending"));
+        status.textContent = dueLabel;
         top.append(info, status);
         const amounts = document.createElement("div");
         amounts.className = "debt-amounts";
@@ -877,7 +908,9 @@ function renderDebts() {
             plan.className = "debt-note debt-installment-plan";
             plan.textContent = "Installment plan: " + Number(debt.installmentMonths || 0) +
                 " months × " + money(debt.monthlyPayment || 0) + " per month" +
-                " • Planned total: " + money(Number(debt.installmentMonths || 0) * Number(debt.monthlyPayment || 0));
+                " • Paid months: " + Number(debt.installmentsPaid || 0) +
+                " • Planned total: " + money(Number(debt.installmentMonths || 0) * Number(debt.monthlyPayment || 0)) +
+                (nextInstallmentDate ? " • Next due: " + new Date(nextInstallmentDate + "T00:00:00").toLocaleDateString("en-PH") : "");
             card.appendChild(plan);
         }
         if (debt.note) {
