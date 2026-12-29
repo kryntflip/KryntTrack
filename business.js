@@ -105,7 +105,7 @@ document.addEventListener("click", event => {
         }
     }
 
-    photoInput.addEventListener("change", () => {
+    photoInput.addEventListener("change", async () => {
         chosenPhoto = photoInput.files?.[0] || null;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = "";
@@ -124,10 +124,25 @@ document.addEventListener("click", event => {
             chosenPhoto = null;
             return;
         }
+        try {
+            if (typeof createImageBitmap === "function") {
+                const bitmap = await createImageBitmap(chosenPhoto);
+                const validDimensions = bitmap.width > 0 && bitmap.height > 0 &&
+                    bitmap.width <= 8000 && bitmap.height <= 8000 &&
+                    bitmap.width * bitmap.height <= 25000000;
+                bitmap.close?.();
+                if (!validDimensions) throw new Error("This image has unsupported or excessively large dimensions.");
+            }
+        } catch (error) {
+            setStatus(error.message || "This file could not be decoded as a valid image.", true);
+            photoInput.value = "";
+            chosenPhoto = null;
+            return;
+        }
         previewUrl = URL.createObjectURL(chosenPhoto);
         preview.querySelector("img").src = previewUrl;
         preview.style.display = "block";
-        setStatus("Photo ready to upload securely.");
+        setStatus("Photo validated and ready to upload securely.");
     });
 
     form.addEventListener("submit", async event => {
