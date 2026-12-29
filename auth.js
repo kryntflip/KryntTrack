@@ -451,8 +451,20 @@
   }
 
   async function signOutAccount() {
-    try { await syncNow(); } catch (error) { console.warn("Final cloud sync failed:", error); }
-    await client.auth.signOut();
+    try {
+      await syncNow();
+    } catch (error) {
+      console.error("Final cloud sync failed:", error);
+      alert("KryntTrack could not confirm that your latest changes were saved to the cloud. You are still logged in. Check your connection and try logging out again.");
+      return;
+    }
+
+    const { error } = await client.auth.signOut();
+    if (error) {
+      alert("KryntTrack could not complete sign out. Your local session and records have been kept. Please try again.");
+      return;
+    }
+
     clearAppData();
     sessionStorage.removeItem("kryntTrackUsername");
     localStorage.setItem(MODE_KEY, "none");
@@ -476,6 +488,9 @@
       if (sessionData.session) await client.auth.signOut();
       restoreGuestSnapshot();
       accountName = "Guest";
+      if (!localStorage.getItem("kryntTrackProfileUsername")) {
+        localStorage.setItem("kryntTrackProfileUsername", "Guest");
+      }
       sessionStorage.setItem("kryntTrackUsername", "Guest");
       document.body.dataset.ktMode = "guest";
       mountSessionControl();
@@ -509,6 +524,9 @@
 
     document.body.dataset.ktMode = "account";
     installCloudStorageSync();
+    if (!localStorage.getItem("kryntTrackProfileUsername")) {
+      localStorage.setItem("kryntTrackProfileUsername", accountName);
+    }
     mountSessionControl();
     await renderAccountSettings(statusData);
     return true;
