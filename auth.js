@@ -135,6 +135,7 @@
   function initAuthPage() {
     const root = document.getElementById("authApp");
     if (!root) return;
+    startActivityTracking();
 
     const loginPanel = document.getElementById("loginPanel");
     const signupPanel = document.getElementById("signupPanel");
@@ -267,6 +268,44 @@
         location.replace("dashboard.html");
       }
     });
+  }
+
+  let activityTimer = null;
+  let activityStarted = false;
+  function startActivityTracking() {
+    if (activityStarted) return;
+    activityStarted = true;
+    let sessionId = sessionStorage.getItem("kryntTrackActivitySession");
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      sessionStorage.setItem("kryntTrackActivitySession", sessionId);
+    }
+    const pill = document.createElement("div");
+    pill.id = "ktActivityStats";
+    pill.textContent = "Checking activity...";
+    document.body.appendChild(pill);
+    if (!document.getElementById("ktActivityStyle")) {
+      const style = document.createElement("style");
+      style.id = "ktActivityStyle";
+      style.textContent = "#ktActivityStats{position:fixed;right:14px;bottom:12px;z-index:9998;padding:8px 11px;border:1px solid rgba(168,85,247,.24);border-radius:999px;background:rgba(18,13,27,.94);color:#cfc2dc;font:10px Inter,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.2);pointer-events:none} @media(max-width:600px){#ktActivityStats{font-size:9px;right:8px;bottom:8px;padding:7px 9px}}";
+      document.head.appendChild(style);
+    }
+    const ping = async () => {
+      try {
+        const result = await callEdge("activity-ping", { sessionId });
+        pill.textContent = "Active now: " + result.activeNow + "  •  Today: " + result.activeToday;
+      } catch (_) {
+        pill.textContent = "Activity count unavailable";
+      }
+    };
+    ping();
+    activityTimer = window.setInterval(ping, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") ping();
+    });
+    window.addEventListener("pagehide", () => {
+      if (activityTimer) clearInterval(activityTimer);
+    }, { once: true });
   }
 
   let saveTimer = null;
@@ -502,6 +541,7 @@
 
   async function bootApp() {
     addCloudStyles();
+    startActivityTracking();
     const mode = localStorage.getItem(MODE_KEY) || "none";
 
     if (mode === "guest") {
