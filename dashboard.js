@@ -1231,11 +1231,12 @@ function initializeProfilePicture() {
             }
 
             localStorage.setItem("kryntTrackProfileUsername", value);
-            if (localStorage.getItem("kryntTrackAccessMode") === "account") {
-                sessionStorage.setItem("kryntTrackUsername", value);
-            }
+            sessionStorage.setItem("kryntTrackUsername", value);
             renderUsername(value);
-            showProfileStatus(usernameStatus, "✓ Username saved and synced with your Supabase account.", "success");
+            showProfileStatus(usernameStatus, "✓ Username saved and synced with your Supabase account. Refreshing…", "success");
+            // accounts.js captures the username-based wallet storage key at startup.
+            // Reload so it reopens the migrated wallet namespace under the new username.
+            window.setTimeout(() => window.location.reload(), 450);
         } catch (error) {
             showProfileStatus(usernameStatus, error.message || "Unable to save. Please try again.", "error");
         } finally {
