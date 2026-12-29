@@ -340,23 +340,20 @@
   }
 
   function createAccountPanel() {
-    const overview = document.getElementById('overview');
-    const stats = overview?.querySelector('.stats-grid');
-    if (!stats) return;
+    const accountsPage = document.getElementById('accounts');
+    if (!accountsPage) return;
 
     let panel = document.getElementById('ktAccountsPanel');
-
     if (!panel) {
       panel = document.createElement('section');
       panel.id = 'ktAccountsPanel';
       panel.className = 'kt-accounts-panel';
-      stats.insertAdjacentElement('afterend', panel);
+      accountsPage.appendChild(panel);
     }
 
     panel.innerHTML = panelHTML();
   }
 
-  // Preserve the dedicated Digital Banks directory; wallet cards stay on Overview.
   function createBankPanel() { return; }
 
   function modal() {
