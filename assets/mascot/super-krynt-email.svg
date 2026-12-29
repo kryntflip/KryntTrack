@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="560" viewBox="0 0 100 112" role="img" aria-labelledby="title">
+<title id="title">Super Krynt</title>
+<defs><linearGradient id="maleArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9ddff"/><stop offset=".5" stop-color="#9874df"/><stop offset="1" stop-color="#482477"/></linearGradient></defs>
+<path d="M32 48 12 56 5 94 25 84 39 62Z M68 48 88 56 95 94 75 84 61 62Z" fill="#7e22ce" stroke="#c4b5fd" stroke-width="1.5"/>
+<path d="M50 7V14" stroke="#9b7ad8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="5" r="4" fill="#c084fc"/>
+<path d="M29 20Q29 14 37 14H63Q71 14 71 22V40Q71 50 62 52H38Q29 50 29 40Z" fill="url(#maleArmor)" stroke="#e9d5ff" stroke-width="2.5"/>
+<path d="M29 29H22V40H30M71 29H78V40H70" fill="none" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/>
+<path d="M35 32h9v6h-9z M56 32h9v6h-9z" fill="#fff"/><path d="m34 29 11-2m10 0 11 2M43 44Q50 48 57 44" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<path d="M32 55 19 48 12 36M68 55 81 48 88 36" fill="none" stroke="#9b7ad8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 35Q3 29 8 25L14 23 19 29 15 39 9 41Z M94 35Q97 29 92 25L86 23 81 29 85 39 91 41Z" fill="url(#maleArmor)" stroke="#e9d5ff" stroke-width="2"/>
+<path d="M32 52Q50 56 68 52L74 65 68 81Q50 88 32 81L26 65Z" fill="url(#maleArmor)" stroke="#e9d5ff" stroke-width="2.5"/>
+<g transform="translate(41 59) scale(.15 .18)"><path d="M12 10 43 0V42L12 72Z" fill="#a855f7"/><path d="M43 58H53L118 100H77Z" fill="#888"/><path d="M12 72 43 42 87 0H118L53 58 12 88Z" fill="#fff"/></g>
+<path d="M32 79Q50 84 68 79L69 87Q50 93 31 87Z" fill="#40205f" stroke="#c4b5fd" stroke-width="1.5"/><path d="M46 81H54L55 88H45Z" fill="#f5d0fe" stroke="#fff"/>
+<path d="M39 88 37 101M61 88 63 101" fill="none" stroke="#7950ad" stroke-width="8" stroke-linecap="round"/>
+<path d="M31 98H44L46 108H26L28 103Z M56 98H69L72 103 74 108H54Z" fill="#4a286f" stroke="#d8b4fe" stroke-width="1.5"/>
+</svg>
