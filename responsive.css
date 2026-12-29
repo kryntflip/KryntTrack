@@ -101,3 +101,24 @@ button, a, input, select, textarea { touch-action:manipulation; }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+/* Touch-first devices may request desktop-site mode, so adapt by input type too. */
+@media (pointer:coarse) and (hover:none) and (max-width:1100px) {
+  .main-content { width:100%; margin-left:0; }
+  .sidebar { width:min(310px,86vw); min-width:0; max-width:calc(100vw - 42px); }
+  .topbar { min-height:66px; height:auto; padding:10px 14px; }
+  .page-container { padding:16px 13px calc(28px + env(safe-area-inset-bottom)); }
+  .stats-grid, .debt-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+  .content-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .data-form { grid-template-columns:minmax(0,1fr) !important; }
+  .panel { padding:15px; }
+  .form-group input, .form-group select, .form-group textarea { font-size:16px; min-height:45px; }
+  .record-item { flex-wrap:wrap; }
+  .record-main { flex:1 1 180px; }
+}
+@media (pointer:coarse) and (hover:none) and (max-width:520px) {
+  .stats-grid, .debt-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .stat-card { min-height:100px; padding:12px 9px !important; }
+  .stat-card h3 { font-size:clamp(15px,4vw,21px) !important; }
+  .page-container { padding-inline:10px; }
+}
