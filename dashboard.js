@@ -71,6 +71,8 @@ const pageNames = {
     goals: "Savings Goals",
     debts: "Debt Tracker",
     support: "Support the Creator",
+    referral: "Referral",
+    reviews: "Rate KryntTrack",
     faq: "Frequently Asked Questions",
     settings: "Settings"
 };
@@ -114,6 +116,125 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape") setSidebarOpen(false);
 });
 
+
+/* PUBLIC WEBSITE RATINGS */
+(() => {
+    const form = $("websiteRatingForm");
+    if (!form) return;
+    const starWrap = $("websiteRatingStars");
+    const ratingValue = $("websiteRatingValue");
+    const commentInput = $("websiteRatingComment");
+    const status = $("websiteRatingStatus");
+    const list = $("websiteRatingList");
+    const summary = $("websiteRatingSummary");
+    const submit = $("websiteRatingSubmit");
+    const client = window.KryntAuth?.client;
+    let selectedStars = 0;
+    let loaded = false;
+
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[char]);
+
+    function paintStars() {
+        starWrap.querySelectorAll("[data-rating]").forEach(button => {
+            const value = Number(button.dataset.rating);
+            button.style.color = value <= selectedStars ? "#f5b301" : "var(--muted)";
+            button.style.borderColor = value <= selectedStars ? "#f5b301" : "var(--border)";
+            button.setAttribute("aria-pressed", value === selectedStars ? "true" : "false");
+        });
+        ratingValue.value = selectedStars ? String(selectedStars) : "";
+    }
+
+    starWrap.addEventListener("click", event => {
+        const button = event.target.closest("[data-rating]");
+        if (!button) return;
+        selectedStars = Number(button.dataset.rating);
+        paintStars();
+    });
+
+    async function loadReviews() {
+        if (!client) {
+            summary.textContent = "Public reviews are unavailable in Guest Mode. Sign in to submit a rating.";
+            list.innerHTML = '<p style="color:var(--muted);">Please sign in to access community reviews.</p>';
+            return;
+        }
+        summary.textContent = "Loading public reviews…";
+        try {
+            const { data, error } = await client.from("kt_website_ratings")
+                .select("id,username,stars,comment,created_at,updated_at")
+                .order("created_at", { ascending: false })
+                .limit(100);
+            if (error) throw error;
+            const rows = data || [];
+            if (!rows.length) {
+                summary.textContent = "No reviews yet. Be the first to rate KryntTrack.";
+                list.innerHTML = '<p style="color:var(--muted);">No community reviews yet.</p>';
+            } else {
+                const average = rows.reduce((sum, row) => sum + Number(row.stars), 0) / rows.length;
+                summary.textContent = average.toFixed(1) + " out of 5 stars · " + rows.length + (rows.length === 100 ? "+":"") + " recent review" + (rows.length === 1 ? "" : "s");
+                list.innerHTML = rows.map(row => {
+                    const date = new Date(row.updated_at || row.created_at).toLocaleDateString("en-PH", {year:"numeric",month:"short",day:"numeric"});
+                    return '<article style="border:1px solid var(--border);border-radius:12px;padding:14px;">' +
+                        '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+                        '<strong>' + escapeHTML(row.username || "KryntTrack User") + '</strong>' +
+                        '<span style="color:#f5b301;letter-spacing:2px;" aria-label="' + Number(row.stars) + ' out of 5 stars">' + "★".repeat(Number(row.stars)) + "☆".repeat(5-Number(row.stars)) + '</span></div>' +
+                        '<p style="white-space:pre-wrap;line-height:1.6;margin:10px 0;">' + escapeHTML(row.comment) + '</p>' +
+                        '<small style="color:var(--muted);">' + escapeHTML(date) + '</small></article>';
+                }).join("");
+            }
+            loaded = true;
+        } catch (error) {
+            summary.textContent = "Could not load public reviews.";
+            list.textContent = error.message || "Please refresh and try again.";
+        }
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!client) {
+            status.textContent = "Please sign in to submit a rating.";
+            return;
+        }
+        const stars = selectedStars;
+        const comment = commentInput.value.trim();
+        if (!stars) {
+            status.textContent = "Please choose a star rating from 1 to 5.";
+            return;
+        }
+        if (comment.length < 3 || comment.length > 1000) {
+            status.textContent = "Your comment must be between 3 and 1,000 characters.";
+            return;
+        }
+        submit.disabled = true;
+        submit.textContent = "Submitting…";
+        status.textContent = "Saving your public review…";
+        try {
+            const { data: sessionData, error: sessionError } = await client.auth.getSession();
+            if (sessionError) throw sessionError;
+            const userId = sessionData.session?.user?.id;
+            if (!userId) throw new Error("Your session expired. Please sign in again.");
+            const { error } = await client.from("kt_website_ratings").upsert({
+                user_id: userId, stars, comment
+            }, { onConflict: "user_id" });
+            if (error) throw error;
+            status.textContent = "Your rating has been published. You can update it anytime.";
+            await loadReviews();
+        } catch (error) {
+            status.textContent = error.message || "Unable to submit your rating. Please try again.";
+        } finally {
+            submit.disabled = false;
+            submit.textContent = "Submit Rating";
+        }
+    });
+
+    $("refreshWebsiteRatings")?.addEventListener("click", loadReviews);
+    document.querySelector('[data-page="reviews"]')?.addEventListener("click", () => {
+        if (!loaded) loadReviews();
+    });
+    loadReviews();
+    paintStars();
+})();
 
 /* SUPPORT THE CREATOR — reliable clipboard with a mobile-friendly fallback */
 const copyGcashButton = $("copyGcashNumber");
