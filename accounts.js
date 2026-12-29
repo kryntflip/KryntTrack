@@ -100,7 +100,7 @@
     ofbank: { name: 'OFBank', logo: 'https://www.google.com/s2/favicons?domain=ofbank.com.ph&sz=128', color: '#006b3f' },
     ownbank: { name: 'OwnBank', logo: 'https://www.google.com/s2/favicons?domain=ownbank.com.ph&sz=128', color: '#005a9c' },
     pagibig: { name: 'Pag-IBIG', logo: 'https://www.google.com/s2/favicons?domain=pagibigfund.gov.ph&sz=128', color: '#00529b' },
-    pbb: { name: 'PBB', logo: 'https://www.google.com/s2/favicons?domain= Philippinebusinessbank.com.ph&sz=128', color: '#005a9c' },
+    pbb: { name: 'PBB', logo: 'https://www.google.com/s2/favicons?domain=pbb.com.ph&sz=128', color: '#005a9c' },
     pbcom: { name: 'PBCOM', logo: 'https://www.google.com/s2/favicons?domain=pbcom.com.ph&sz=128', color: '#006b52' },
     pnb: { name: 'PNB', logo: 'https://www.google.com/s2/favicons?domain=pnb.com.ph&sz=128', color: '#006b45' },
     psbank: { name: 'PSBank', logo: 'https://www.google.com/s2/favicons?domain=psbank.com.ph&sz=128', color: '#ed1c24' },
