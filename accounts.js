@@ -112,7 +112,7 @@
     tonik: { name: 'Tonik', logo: 'https://www.google.com/s2/favicons?domain=tonikbank.com&sz=128', color: '#7a4db5' },
     unionbank: { name: 'UnionBank', logo: 'https://www.google.com/s2/favicons?domain=unionbankph.com&sz=128', color: '#b51f2b' },
     uniondigital: { name: 'UnionDigital', logo: 'https://www.google.com/s2/favicons?domain=uniondigitalbank.io&sz=128', color: '#1b5f9e' },
-    unobank: { name: 'UNO Bank', logo: 'https://www.google.com/s2/favicons?domain=unobank.asia&sz=128', color: '#087b7b' }
+    unobank: { name: 'UNO Bank', logo: 'https://www.google.com/s2/favicons?domain=unobank.asia&sz=128', color: '#087b7b' },
     wise: { name: 'Wise', logo: 'https://www.google.com/s2/favicons?domain=wise.com&sz=128', color: '#9fe870' }
   };
 
