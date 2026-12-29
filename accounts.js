@@ -59,19 +59,60 @@
     autosweep: { name: 'Autosweep', logo: 'https://www.google.com/s2/favicons?domain=autosweeprfid.com&sz=128', color: '#0b5ca8' },
     beep: { name: 'Beep', logo: 'https://www.google.com/s2/favicons?domain=beep.com.ph&sz=128', color: '#ef7d00' },
     grabpay: { name: 'GrabPay', logo: 'https://www.google.com/s2/favicons?domain=grab.com&sz=128', color: '#00a859' },
-    hellomoney: { name: 'HelloMoney', logo: 'https://www.google.com/s2/favicons?domain=hellomoney.com.ph&sz=128', color: '#ef7d00' },
-    hellopagibig: { name: 'Hello-Pag-IBIG', logo: 'https://www.google.com/s2/favicons?domain=pagibigfund.gov.ph&sz=128', color: '#00529b' },
+    hellomoney: { name: 'HelloMoney', logo: 'https://www.google.com/s2/favicons?domain=aub.com.ph&sz=128', color: '#ef7d00' },
+    hellopagibig: { name: 'HelloPag-IBIG', logo: 'https://www.google.com/s2/favicons?domain=pagibigfund.gov.ph&sz=128', color: '#00529b' },
     joyridepay: { name: 'JoyRide Pay', logo: 'https://www.google.com/s2/favicons?domain=joyride.com.ph&sz=128', color: '#e31e25' },
     marcopay: { name: 'MarCoPay', logo: 'https://www.google.com/s2/favicons?domain=marcopay.com&sz=128', color: '#173d75' },
-    mcash: { name: 'MCash', logo: 'https://www.google.com/s2/favicons?domain=mcash.ph&sz=128', color: '#ed1c24' },
-    pandapay: { name: 'PandaPay', logo: 'https://www.google.com/s2/favicons?domain=pandapay.com&sz=128', color: '#e83e8c' },
+    mcash: { name: 'MCash', logo: 'https://www.google.com/s2/favicons?domain=mlhuillier.com&sz=128', color: '#ed1c24' },
+    pandapay: { name: 'PandaPay', logo: 'https://www.google.com/s2/favicons?domain=foodpanda.ph&sz=128', color: '#e83e8c' },
     payoneer: { name: 'Payoneer', logo: 'https://www.google.com/s2/favicons?domain=payoneer.com&sz=128', color: '#ff4800' },
     peddlr: { name: 'Peddlr', logo: 'https://www.google.com/s2/favicons?domain=peddlr.io&sz=128', color: '#6b4eff' },
     raketph: { name: 'Raket.PH', logo: 'https://www.google.com/s2/favicons?domain=raket.ph&sz=128', color: '#ff6b35' },
     shopback: { name: 'ShopBack', logo: 'https://www.google.com/s2/favicons?domain=shopback.ph&sz=128', color: '#f15a29' },
     starbucks: { name: 'Starbucks', logo: 'https://www.google.com/s2/favicons?domain=starbucks.com.ph&sz=128', color: '#00704a' },
     tripko: { name: 'TRIPKO', logo: 'https://www.google.com/s2/favicons?domain=tripko.com.ph&sz=128', color: '#008a9b' },
-    vybe: { name: 'VYBE', logo: 'https://www.google.com/s2/favicons?domain=vybe.com.ph&sz=128', color: '#b41f35' },
+    vybe: { name: 'VYBE', logo: 'https://www.google.com/s2/favicons?domain=bpi.com.ph&sz=128', color: '#b41f35' },
+    afsplai: { name: 'AFSPLAI', logo: 'https://www.google.com/s2/favicons?domain=afpslai.com&sz=128', color: '#164b82' },
+    atome: { name: 'Atome', logo: 'https://www.google.com/s2/favicons?domain=atome.ph&sz=128', color: '#252b56' },
+    aub: { name: 'AUB', logo: 'https://www.google.com/s2/favicons?domain=aub.com.ph&sz=128', color: '#ef7d00' },
+    bankcom: { name: 'BankCom', logo: 'https://www.google.com/s2/favicons?domain=bankcom.com.ph&sz=128', color: '#004b8d' },
+    banko: { name: 'BanKo', logo: 'https://www.google.com/s2/favicons?domain=banko.com.ph&sz=128', color: '#e85d26' },
+    bdo: { name: 'BDO', logo: 'https://www.google.com/s2/favicons?domain=bdo.com.ph&sz=128', color: '#003b71' },
+    bankofmakati: { name: 'Bank of Makati', logo: 'https://www.google.com/s2/favicons?domain=bankofmakati.com.ph&sz=128', color: '#087c49' },
+    bpi: { name: 'BPI', logo: 'https://www.google.com/s2/favicons?domain=bpi.com.ph&sz=128', color: '#b21f2d' },
+    cbs: { name: 'CBS', logo: 'https://www.google.com/s2/favicons?domain=cbs.com.ph&sz=128', color: '#145c9e' },
+    cebuana: { name: 'Cebuana', logo: 'https://www.google.com/s2/favicons?domain=cebuanalhuillier.com&sz=128', color: '#087d46' },
+    chinabank: { name: 'China Bank', logo: 'https://www.google.com/s2/favicons?domain=chinabank.ph&sz=128', color: '#b51f2b' },
+    cimb: { name: 'CIMB', logo: 'https://www.google.com/s2/favicons?domain=cimbbank.com.ph&sz=128', color: '#7a1d4a' },
+    citysavings: { name: 'City Savings', logo: 'https://www.google.com/s2/favicons?domain=citysavings.com.ph&sz=128', color: '#006b9b' },
+    cooperativebank: { name: 'Cooperative Bank', logo: 'https://www.google.com/s2/favicons?domain=coopbank.com.ph&sz=128', color: '#287a48' },
+    ctbc: { name: 'CTBC', logo: 'https://www.google.com/s2/favicons?domain=ctbcbank.com.ph&sz=128', color: '#d22c2c' },
+    dbp: { name: 'DBP', logo: 'https://www.google.com/s2/favicons?domain=dbp.ph&sz=128', color: '#007c45' },
+    diskartech: { name: 'DiskarTech', logo: 'https://www.google.com/s2/favicons?domain=diskartech.ph&sz=128', color: '#ed6b25' },
+    eastwest: { name: 'EastWest', logo: 'https://www.google.com/s2/favicons?domain=eastwestbanker.com&sz=128', color: '#ed1c24' },
+    farmbank: { name: 'FarmBank', logo: 'https://www.google.com/s2/favicons?domain=farmbank.com.ph&sz=128', color: '#3b7c3f' },
+    hsbc: { name: 'HSBC', logo: 'https://www.google.com/s2/favicons?domain=hsbc.com.ph&sz=128', color: '#db0011' },
+    komo: { name: 'Komo', logo: 'https://www.google.com/s2/favicons?domain=komo.ph&sz=128', color: '#007f8b' },
+    landbank: { name: 'Landbank', logo: 'https://www.google.com/s2/favicons?domain=landbank.com&sz=128', color: '#007a3d' },
+    maybank: { name: 'Maybank', logo: 'https://www.google.com/s2/favicons?domain=maybank.com.ph&sz=128', color: '#f5c400' },
+    metrobank: { name: 'Metrobank', logo: 'https://www.google.com/s2/favicons?domain=metrobank.com.ph&sz=128', color: '#003b70' },
+    netbank: { name: 'Netbank', logo: 'https://www.google.com/s2/favicons?domain=netbank.ph&sz=128', color: '#007c91' },
+    ofbank: { name: 'OFBank', logo: 'https://www.google.com/s2/favicons?domain=ofbank.com.ph&sz=128', color: '#006b3f' },
+    ownbank: { name: 'OwnBank', logo: 'https://www.google.com/s2/favicons?domain=ownbank.com.ph&sz=128', color: '#005a9c' },
+    pagibig: { name: 'Pag-IBIG', logo: 'https://www.google.com/s2/favicons?domain=pagibigfund.gov.ph&sz=128', color: '#00529b' },
+    pbb: { name: 'PBB', logo: 'https://www.google.com/s2/favicons?domain= Philippinebusinessbank.com.ph&sz=128', color: '#005a9c' },
+    pbcom: { name: 'PBCOM', logo: 'https://www.google.com/s2/favicons?domain=pbcom.com.ph&sz=128', color: '#006b52' },
+    pnb: { name: 'PNB', logo: 'https://www.google.com/s2/favicons?domain=pnb.com.ph&sz=128', color: '#006b45' },
+    psbank: { name: 'PSBank', logo: 'https://www.google.com/s2/favicons?domain=psbank.com.ph&sz=128', color: '#ed1c24' },
+    rcbc: { name: 'RCBC', logo: 'https://www.google.com/s2/favicons?domain=rcbc.com&sz=128', color: '#b21f2d' },
+    ruralbank: { name: 'Rural Bank', logo: 'https://www.google.com/s2/favicons?domain=bsp.gov.ph&sz=128', color: '#387a45' },
+    salmon: { name: 'Salmon', logo: 'https://www.google.com/s2/favicons?domain=salmon.ph&sz=128', color: '#e65a3b' },
+    securitybank: { name: 'Security Bank', logo: 'https://www.google.com/s2/favicons?domain=securitybank.com&sz=128', color: '#d51f2a' },
+    singlife: { name: 'Singlife', logo: 'https://www.google.com/s2/favicons?domain=singlife.com&sz=128', color: '#ef7d00' },
+    tonik: { name: 'Tonik', logo: 'https://www.google.com/s2/favicons?domain=tonikbank.com&sz=128', color: '#7a4db5' },
+    unionbank: { name: 'UnionBank', logo: 'https://www.google.com/s2/favicons?domain=unionbankph.com&sz=128', color: '#b51f2b' },
+    uniondigital: { name: 'UnionDigital', logo: 'https://www.google.com/s2/favicons?domain=uniondigitalbank.io&sz=128', color: '#1b5f9e' },
+    unobank: { name: 'UNO Bank', logo: 'https://www.google.com/s2/favicons?domain=unobank.asia&sz=128', color: '#087b7b' }
     wise: { name: 'Wise', logo: 'https://www.google.com/s2/favicons?domain=wise.com&sz=128', color: '#9fe870' }
   };
 
@@ -201,8 +242,6 @@
       .kt-delete-account-modal .kt-confirm-delete { background:#be3454; }
       .kt-account-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
       .kt-account-title-wrap { min-width:0; flex:1; }
-      .kt-account-delete { width:30px;height:30px;flex:0 0 30px;border:1px solid rgba(248,113,113,.28);border-radius:9px;background:rgba(239,68,68,.08);color:#fca5a5;font:600 20px/1 Inter,sans-serif;cursor:pointer; }
-      .kt-account-delete:hover { background:rgba(239,68,68,.18);border-color:rgba(248,113,113,.55); }
       .kt-account-logo, .kt-picker-logo { display:block; flex-shrink:0; border-radius:10px; object-fit:contain; background:transparent; }
       .kt-account-logo { width:40px; height:40px; }
       .kt-picker-logo { width:32px; height:32px; }
@@ -299,7 +338,6 @@
               <div class="kt-account-name">${safe(accountTitle)}</div>
               ${serviceSubtitle}
             </div>
-            <button type="button" class="kt-account-delete" data-delete-account="${safe(item.id)}" aria-label="Remove ${safe(accountTitle)}" title="Remove wallet">×</button>
           </div>
           <div class="kt-account-balance">${money(item.balance)}</div>
 `;
@@ -506,6 +544,7 @@
         <div class="kt-account-history-list"></div>
         <div class="kt-modal-actions kt-history-actions">
           <button type="button" class="cancel">Close</button>
+          <button type="button" class="kt-history-delete-account">Delete Account</button>
           <button type="button" class="kt-add-button kt-history-add">+ Add Transaction</button>
         </div>
       </div>`;
@@ -556,6 +595,10 @@
     }
 
     box.querySelector('.cancel').onclick = () => box.remove();
+    box.querySelector('.kt-history-delete-account').onclick = () => {
+      box.remove();
+      showDeleteAccountPrompt(item.id);
+    };
     box.querySelector('.kt-history-add').onclick = () => {
       box.remove();
       openWalletTransaction(item.id);
@@ -1387,13 +1430,6 @@
     });
 
     document.addEventListener('click', event => {
-      const deleteButton = event.target.closest('[data-delete-account]');
-      if (deleteButton) {
-        event.preventDefault();
-        event.stopPropagation();
-        showDeleteAccountPrompt(deleteButton.dataset.deleteAccount);
-        return;
-      }
       const card = event.target.closest('.kt-account-card');
       if (card) {
         if (longPressTriggered) {
