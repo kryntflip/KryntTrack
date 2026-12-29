@@ -165,7 +165,12 @@
     });
     if (error) throw error;
     localStorage.setItem(MODE_KEY, "account");
-    if (result.session.username) sessionStorage.setItem("kryntTrackUsername", result.session.username);
+    if (result.session.username) {
+      sessionStorage.setItem("kryntTrackUsername", result.session.username);
+      if (!localStorage.getItem("kryntTrackProfileUsername")) {
+        localStorage.setItem("kryntTrackProfileUsername", result.session.username);
+      }
+    }
     location.replace("dashboard.html");
   }
 
