@@ -29,6 +29,7 @@ function saveStorage(key, data) {
 
 let transactions = readStorage("kryntTrackTransactions");
 let goals = readStorage("kryntTrackGoals");
+let selectedGoalId = null;
 
 
 /* =====================================
@@ -65,7 +66,7 @@ function setSidebarOpen(open) {
 const pageNames = {
     overview: "Overview",
 
-    banks: "Digital Banks",
+    accounts: "Accounts",
     history: "Transaction History",
     goals: "Savings Goals",
     debts: "Debt Tracker",
@@ -394,6 +395,7 @@ function deleteGoal(id) {
     if (!confirm("Delete this savings goal and its transaction history?")) return;
 
     goals = goals.filter(item => String(item.id) !== String(id));
+    if (String(selectedGoalId) === String(id)) selectedGoalId = null;
     persistGoals();
     renderDashboard();
 }
@@ -557,7 +559,7 @@ function renderGoals() {
 
         const details = document.createElement("div");
         details.className = "goal-expanded-details";
-        details.hidden = true;
+        details.hidden = !(allowActions && String(selectedGoalId) === String(goal.id));
 
         if (goal.targetDate) {
             const deadline = new Date(goal.targetDate + "T00:00:00");
@@ -640,7 +642,18 @@ function renderGoals() {
             details.appendChild(history);
         }
 
+        const isSelected = allowActions && String(selectedGoalId) === String(goal.id);
+        if (isSelected) {
+            item.classList.add("expanded");
+            summary.setAttribute("aria-expanded", "true");
+            arrow.textContent = "Goal details";
+        }
         summary.addEventListener("click",()=>{
+            if (allowActions) {
+                selectedGoalId = goal.id;
+                renderGoals();
+                return;
+            }
             const expanded=!item.classList.contains("expanded");
             item.classList.toggle("expanded",expanded);
             details.hidden=!expanded;
@@ -656,6 +669,23 @@ function renderGoals() {
         if (!goals.length) {
             list.className = "empty-state";
             list.textContent = "No savings goals created yet.";
+        } else if (selectedGoalId !== null) {
+            const selectedGoal = goals.find(goal => String(goal.id) === String(selectedGoalId));
+            if (!selectedGoal) {
+                selectedGoalId = null;
+                renderGoals();
+                return;
+            }
+            list.className = "goal-detail-view";
+            const back = document.createElement("button");
+            back.type = "button";
+            back.className = "secondary-button goal-back-button";
+            back.textContent = "← All Savings Goals";
+            back.addEventListener("click", () => {
+                selectedGoalId = null;
+                renderGoals();
+            });
+            list.append(back, createGoalItem(selectedGoal));
         } else {
             list.className = "goal-summary-list";
             goals.forEach(goal => list.appendChild(createGoalItem(goal)));
