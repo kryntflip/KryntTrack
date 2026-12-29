@@ -1085,7 +1085,7 @@
             actions.append(make('small', 'kt-transfer-badge', 'TRANSFER'));
           }
 
-remove transaction page actions          row.append(main, actions);
+          row.append(main, actions);
           element.append(row);
         });
       }
@@ -1130,10 +1130,15 @@ remove transaction page actions          row.append(main, actions);
   function deleteTx(id, afterChange) {
     const list = txRead();
     const item = list.find(t => String(t.id) === String(id));
-    if (!item || !confirm(
-      'Delete this transaction? The account balance will be reversed.'
-    )) return;
-    if (!changeBalances(item, null)) return;
+    if (!item) return;
+    if (!confirm('Delete this transaction? The account balance will be reversed.')) {
+      if (typeof afterChange === 'function') afterChange();
+      return;
+    }
+    if (!changeBalances(item, null)) {
+      if (typeof afterChange === 'function') afterChange();
+      return;
+    }
 
     txSave(list.filter(t => t !== item));
     announceTransactionsChanged();
