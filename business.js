@@ -52,7 +52,7 @@ document.addEventListener("click", event => {
     const list = $("businessInventoryList");
     const client = window.KryntAuth?.client;
     const accountMode = localStorage.getItem("kryntTrackAccessMode") === "account";
-    const inventoryKey = "kryntTrackBusinessInventory_" + username;
+    const inventoryKey = "kryntTrackBusinessInventory";
     let chosenPhoto = null;
     let previewUrl = "";
 
