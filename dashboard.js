@@ -751,8 +751,54 @@ function updateDebtPaymentFields() {
     if ($("debtPaymentDatesGroup")) $("debtPaymentDatesGroup").hidden = !installment;
     if ($("debtInstallmentMonths")) $("debtInstallmentMonths").required = !!installment;
     if ($("debtMonthlyPayment")) $("debtMonthlyPayment").required = !!installment;
-    if ($("debtPaymentDates")) $("debtPaymentDates").required = !!installment;
+    if ($("debtFirstDueDate")) $("debtFirstDueDate").required = !!installment;
+    if ($("debtOneTimeDueDateGroup")) $("debtOneTimeDueDateGroup").hidden = !!installment;
 }
+function dateOnlyLocal(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+}
+function monthlyInstallmentDates(firstDate, count) {
+    if (!firstDate || !Number.isInteger(count) || count < 1) return [];
+    const [year, month, day] = firstDate.split("-").map(Number);
+    return Array.from({ length: count }, (_, index) => {
+        const monthIndex = month - 1 + index;
+        const targetYear = year + Math.floor(monthIndex / 12);
+        const targetMonth = monthIndex % 12;
+        const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+        return dateOnlyLocal(new Date(targetYear, targetMonth, Math.min(day, lastDay)));
+    });
+}
+function buildCustomInstallmentDateFields() {
+    const group = $("debtCustomDatesGroup");
+    if (!group) return;
+    const count = Number($("debtInstallmentMonths")?.value || 0);
+    const first = $("debtFirstDueDate")?.value || "";
+    group.replaceChildren();
+    if (!Number.isInteger(count) || count < 1 || count > 600 || !first) return;
+    monthlyInstallmentDates(first, count).forEach((date, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "form-group";
+        const label = document.createElement("label");
+        label.textContent = "Installment " + (index + 1) + " due date";
+        const input = document.createElement("input");
+        input.type = "date";
+        input.className = "debt-custom-installment-date";
+        input.value = date;
+        input.required = true;
+        wrap.append(label, input);
+        group.appendChild(wrap);
+    });
+}
+$("debtDateMode")?.addEventListener("change", () => {
+    const custom = $("debtDateMode").value === "custom";
+    if ($("debtCustomDatesGroup")) $("debtCustomDatesGroup").hidden = !custom;
+    if (custom) buildCustomInstallmentDateFields();
+});
+$("debtInstallmentMonths")?.addEventListener("input", buildCustomInstallmentDateFields);
+$("debtFirstDueDate")?.addEventListener("change", buildCustomInstallmentDateFields);
 if (debtPaymentType) {
     debtPaymentType.addEventListener("change", updateDebtPaymentFields);
     updateDebtPaymentFields();
@@ -781,7 +827,9 @@ if (debtForm) {
         const monthlyPayment = paymentType === "installment" ? Number($("debtMonthlyPayment").value) : null;
         const monthsAlreadyPaid = paymentType === "installment" ? Number($("debtMonthsPaid").value || 0) : 0;
         const installmentDates = paymentType === "installment"
-            ? $("debtPaymentDates").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean)
+            ? ($("debtDateMode")?.value === "custom"
+                ? Array.from(document.querySelectorAll(".debt-custom-installment-date")).map(input => input.value.trim())
+                : monthlyInstallmentDates($("debtFirstDueDate")?.value || "", installmentMonths))
             : [];
         if (!provider || (provider === "Other" && !customName) || !Number.isFinite(amount) || amount <= 0) {
             alert("Choose a lender or platform, enter a name for Other / Personal, and provide a valid amount.");
@@ -796,7 +844,7 @@ if (debtForm) {
             installmentDates.some(date => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date + "T00:00:00").getTime())) ||
             monthsAlreadyPaid * monthlyPayment > amount
         )) {
-            alert("Check your installment months, monthly amount, months already paid, and enter one valid due date for every installment.");
+            alert("Check the installment months, monthly amount, months already paid, and due dates.");
             return;
         }
         debts.unshift({
