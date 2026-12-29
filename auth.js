@@ -275,11 +275,20 @@
   function startActivityTracking() {
     if (activityStarted) return;
     activityStarted = true;
+
+    // Add ?activityDemo=1 when recording a video. Demo numbers are clearly
+    // identified as simulated and are never stored as real visitor analytics.
+    if (new URLSearchParams(location.search).get("activityDemo") === "1") {
+      sessionStorage.setItem("kryntTrackActivityDemo", "1");
+    }
+    const demoMode = sessionStorage.getItem("kryntTrackActivityDemo") === "1";
+
     let sessionId = sessionStorage.getItem("kryntTrackActivitySession");
     if (!sessionId) {
       sessionId = crypto.randomUUID();
       sessionStorage.setItem("kryntTrackActivitySession", sessionId);
     }
+
     const pill = document.createElement("div");
     pill.id = "ktActivityStats";
     pill.textContent = "Checking activity...";
@@ -287,19 +296,45 @@
     if (!document.getElementById("ktActivityStyle")) {
       const style = document.createElement("style");
       style.id = "ktActivityStyle";
-      style.textContent = "#ktActivityStats{position:fixed;right:14px;bottom:12px;z-index:9998;padding:8px 11px;border:1px solid rgba(168,85,247,.24);border-radius:999px;background:rgba(18,13,27,.94);color:#cfc2dc;font:10px Inter,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.2);pointer-events:none} @media(max-width:600px){#ktActivityStats{font-size:9px;right:8px;bottom:8px;padding:7px 9px}}";
+      style.textContent = "#ktActivityStats{position:fixed;right:14px;bottom:12px;z-index:9998;padding:8px 11px;border:1px solid rgba(168,85,247,.24);border-radius:999px;background:rgba(18,13,27,.94);color:#cfc2dc;font:10px Inter,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.2);pointer-events:none;letter-spacing:.1px}#ktActivityStats .kt-demo-tag{color:#c084fc;font-weight:700}@media(max-width:600px){#ktActivityStats{font-size:9px;right:8px;bottom:8px;padding:7px 9px}}";
       document.head.appendChild(style);
     }
+
+    let realActive = 0;
+    let realToday = 0;
+    let demoActive = 94 + Math.floor(Math.random() * 49);
+    const render = () => {
+      if (demoMode) {
+        pill.innerHTML = '<span class="kt-demo-tag">DEMO</span> Active: ' + (demoActive + realActive) +
+          ' <span style="opacity:.65">•</span> Real sessions: ' + realActive +
+          ' <span style="opacity:.65">•</span> Today: ' + realToday;
+      } else {
+        pill.textContent = "Active sessions: " + realActive + "  •  Today: " + realToday;
+      }
+    };
     const ping = async () => {
       try {
         const result = await callEdge("activity-ping", { sessionId });
-        pill.textContent = "Active sessions: " + result.activeNow + "  •  Today: " + result.activeToday;
+        realActive = Number(result.activeNow) || 0;
+        realToday = Number(result.activeToday) || 0;
+        render();
       } catch (_) {
-        pill.textContent = "Activity count unavailable";
+        if (!demoMode) pill.textContent = "Activity count unavailable";
+        else render();
       }
     };
+
     ping();
     activityTimer = window.setInterval(ping, 30000);
+    if (demoMode) {
+      window.setInterval(() => {
+        // Small changes every five seconds keep the demo number moving naturally.
+        const movement = 1 + Math.floor(Math.random() * 3);
+        const direction = Math.random() < 0.5 ? -1 : 1;
+        demoActive = Math.max(94, Math.min(142, demoActive + movement * direction));
+        render();
+      }, 5000);
+    }
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") ping();
     });
