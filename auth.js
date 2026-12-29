@@ -136,6 +136,24 @@
     element.dataset.state = isError ? "error" : "success";
   }
 
+  function showResetSuccess(message) {
+    const panel = document.getElementById("resetPanel");
+    const status = document.getElementById("resetMessage");
+    const title = document.getElementById("resetHeadingTitle");
+    const intro = document.getElementById("resetIntro");
+    const mark = document.getElementById("resetSuccessMark");
+    if (panel) panel.hidden = true;
+    if (status) status.textContent = "";
+    if (title) title.textContent = "Password updated";
+    if (intro) intro.textContent = message || "Your password has been changed successfully.";
+    if (mark) mark.hidden = false;
+    const link = document.getElementById("returnToLogin");
+    if (link) {
+      link.hidden = false;
+      link.textContent = "Back to Log In";
+    }
+  }
+
   async function finishAccountLogin(result) {
     if (!result?.session?.access_token || !result?.session?.refresh_token) {
       throw new Error("The account was created, but a secure session could not be started. Please log in.");
@@ -672,8 +690,7 @@
             try {
               const result = await callEdge("complete-reset", { token, password });
               if (resetPanel) resetPanel.hidden = true;
-              setMessage(message, result.message || "Password updated successfully. You can now log in.");
-              if (loginLink) loginLink.hidden = false;
+              showResetSuccess("Your password has been changed successfully. You can now sign in with your new password.");
             } catch (error) {
               setMessage(message, error.message || "Unable to update the password.", true);
             } finally {
@@ -734,8 +751,7 @@
             await callEdge("complete-reset", { password }, recoverySession.access_token);
             await recoveryClient.auth.signOut();
             if (resetPanel) resetPanel.hidden = true;
-            setMessage(message, "Password updated successfully. You can now log in using your username or verified Gmail.");
-            if (loginLink) loginLink.hidden = false;
+            showResetSuccess("Your password has been changed successfully. You can now sign in with your new password.");
           } catch (error) {
             setMessage(message, error.message || "Unable to update the password.", true);
           } finally {
