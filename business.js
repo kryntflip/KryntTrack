@@ -2,7 +2,7 @@
    KRYNTTRACK - BUSINESS MODE
 ===================================== */
 const $ = id => document.getElementById(id);
-const username = "Admin";
+const username = sessionStorage.getItem("kryntTrackUsername") || "Guest";
 if ($("displayUsername")) $("displayUsername").textContent = username;
 if ($("userAvatar")) $("userAvatar").textContent = username.charAt(0).toUpperCase();
 const pageNames = {
