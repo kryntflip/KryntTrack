@@ -36,6 +36,177 @@ document.addEventListener("click", event => {
     }
 });
 /* =====================================
+   BUSINESS INVENTORY + PRIVATE CLOUD PHOTOS
+===================================== */
+(function initializeBusinessInventory() {
+    const form = $("businessInventoryForm");
+    if (!form) return;
+    const nameInput = $("inventoryName");
+    const skuInput = $("inventorySku");
+    const quantityInput = $("inventoryQuantity");
+    const priceInput = $("inventoryPrice");
+    const photoInput = $("inventoryPhoto");
+    const preview = $("inventoryPhotoPreview");
+    const status = $("inventoryStatus");
+    const saveButton = $("inventorySaveButton");
+    const list = $("businessInventoryList");
+    const client = window.KryntAuth?.client;
+    const accountMode = localStorage.getItem("kryntTrackAccessMode") === "account";
+    const inventoryKey = "kryntTrackBusinessInventory_" + username;
+    let chosenPhoto = null;
+    let previewUrl = "";
+
+    function readItems() {
+        try {
+            const value = JSON.parse(localStorage.getItem(inventoryKey) || "[]");
+            return Array.isArray(value) ? value : [];
+        } catch (_) { return []; }
+    }
+    function writeItems(items) {
+        localStorage.setItem(inventoryKey, JSON.stringify(items));
+    }
+    function safe(value) {
+        return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function setStatus(message, error = false) {
+        status.textContent = message;
+        status.style.color = error ? "#fb7185" : "var(--muted)";
+    }
+    async function photoUrl(path) {
+        if (!path || !client || !accountMode) return "";
+        const { data, error } = await client.storage.from("kt-business-inventory").createSignedUrl(path, 3600);
+        if (error) throw error;
+        return data.signedUrl;
+    }
+    async function render() {
+        const items = readItems();
+        if (!items.length) {
+            list.innerHTML = '<p style="color:var(--muted);">No inventory items yet. Add your first product above.</p>';
+            return;
+        }
+        list.innerHTML = "";
+        for (const item of items) {
+            let image = "";
+            if (item.photoPath) {
+                try { image = await photoUrl(item.photoPath); }
+                catch (error) { console.warn("Inventory photo preview unavailable:", error); }
+            }
+            const card = document.createElement("article");
+            card.style.cssText = "display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:12px;padding:12px;min-width:0;";
+            const photo = image
+                ? '<img src="' + safe(image) + '" alt="' + safe(item.name) + '" style="width:76px;height:76px;object-fit:cover;border-radius:10px;flex:0 0 76px;">'
+                : '<div aria-label="No product photo" style="width:76px;height:76px;display:grid;place-items:center;border-radius:10px;background:var(--surface,#211a2c);color:var(--muted);font-size:24px;flex:0 0 76px;">▤</div>';
+            card.innerHTML = photo +
+                '<div style="min-width:0;flex:1;"><strong style="display:block;overflow-wrap:anywhere;">' + safe(item.name) + '</strong>' +
+                '<small style="display:block;color:var(--muted);margin-top:4px;">' + (item.sku ? "SKU: " + safe(item.sku) + " · " : "") +
+                "Stock: " + Number(item.quantity || 0) + " · ₱" + Number(item.price || 0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2}) +
+                '</small></div><button type="button" class="danger-button" data-remove-inventory="' + safe(item.id) + '">Delete</button>';
+            list.appendChild(card);
+        }
+    }
+
+    photoInput.addEventListener("change", () => {
+        chosenPhoto = photoInput.files?.[0] || null;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = "";
+        preview.style.display = "none";
+        if (!chosenPhoto) return;
+        const allowed = ["image/jpeg","image/png","image/webp"];
+        if (!allowed.includes(chosenPhoto.type) || chosenPhoto.size > 5 * 1024 * 1024) {
+            setStatus("Choose a JPG, PNG, or WebP image no larger than 5 MB.", true);
+            photoInput.value = "";
+            chosenPhoto = null;
+            return;
+        }
+        if (!accountMode || !client) {
+            setStatus("Sign in with a KryntTrack account to upload and sync product photos. Guest Mode can save item details only.", true);
+            photoInput.value = "";
+            chosenPhoto = null;
+            return;
+        }
+        previewUrl = URL.createObjectURL(chosenPhoto);
+        preview.querySelector("img").src = previewUrl;
+        preview.style.display = "block";
+        setStatus("Photo ready to upload securely.");
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const name = nameInput.value.trim();
+        const sku = skuInput.value.trim();
+        const quantity = Number(quantityInput.value);
+        const price = Number(priceInput.value);
+        if (!name || name.length > 100 || !Number.isInteger(quantity) || quantity < 0 || !Number.isFinite(price) || price < 0) {
+            setStatus("Check the product name, quantity, and price.", true);
+            return;
+        }
+        if (chosenPhoto && (!accountMode || !client)) {
+            setStatus("Sign in to upload a synced product photo.", true);
+            return;
+        }
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving…";
+        try {
+            let photoPath = "";
+            if (chosenPhoto) {
+                const { data: sessionData, error: sessionError } = await client.auth.getSession();
+                if (sessionError) throw sessionError;
+                const userId = sessionData.session?.user?.id;
+                if (!userId) throw new Error("Your session expired. Please sign in again.");
+                const extension = chosenPhoto.type === "image/png" ? "png" : chosenPhoto.type === "image/webp" ? "webp" : "jpg";
+                const id = crypto.randomUUID();
+                photoPath = userId + "/" + id + "." + extension;
+                const { error } = await client.storage.from("kt-business-inventory").upload(photoPath, chosenPhoto, {
+                    cacheControl:"3600", upsert:false, contentType:chosenPhoto.type
+                });
+                if (error) throw error;
+            }
+            const items = readItems();
+            items.unshift({id:crypto.randomUUID(),name,sku,quantity,price,photoPath,createdAt:new Date().toISOString()});
+            writeItems(items);
+            form.reset();
+            chosenPhoto = null;
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = "";
+            preview.style.display = "none";
+            setStatus("Inventory item saved. " + (photoPath ? "Photo uploaded to your private cloud storage." : "Item details saved."));
+            await render();
+        } catch (error) {
+            console.error("Inventory save failed:", error);
+            setStatus(error.message || "Unable to save this inventory item.", true);
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Add Inventory Item";
+        }
+    });
+
+    list.addEventListener("click", async event => {
+        const button = event.target.closest("[data-remove-inventory]");
+        if (!button) return;
+        const item = readItems().find(row => row.id === button.dataset.removeInventory);
+        if (!item || !confirm("Delete " + item.name + " from your inventory?")) return;
+        button.disabled = true;
+        try {
+            if (item.photoPath && client && accountMode) {
+                const { error } = await client.storage.from("kt-business-inventory").remove([item.photoPath]);
+                if (error) console.warn("Could not remove inventory photo:", error);
+            }
+            writeItems(readItems().filter(row => row.id !== item.id));
+            await render();
+            setStatus("Inventory item deleted.");
+        } catch (error) {
+            setStatus(error.message || "Unable to delete this item.", true);
+            button.disabled = false;
+        }
+    });
+
+    if (!accountMode) {
+        setStatus("Guest Mode: item details stay on this device. Sign in to upload product photos that sync across devices.");
+    }
+    render();
+})();
+
+/* =====================================
    BUSINESS MODE BACKUP & RESTORE
 ===================================== */
 (function initializeBusinessBackupRestore() {
