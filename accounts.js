@@ -85,6 +85,7 @@
     }
   };
 
+  const MAX_WALLET_ACCOUNTS = 4;
   let accounts = read(accountKey).filter(item => services[item.type]);
 
   function transactionTimestamp(tx) {
@@ -314,6 +315,21 @@
       });
     });
 
+    const addButtons = ['ktAddAccount', 'ktAddAccountBank']
+      .map(id => document.getElementById(id)).filter(Boolean);
+    const atLimit = accounts.length >= MAX_WALLET_ACCOUNTS;
+    addButtons.forEach(button => {
+      button.disabled = atLimit;
+      button.setAttribute('aria-disabled', String(atLimit));
+      button.title = atLimit ? 'Maximum of 4 wallet accounts reached.' : 'Add a wallet account';
+    });
+    const limitNote = document.getElementById('ktAccountLimit');
+    if (limitNote) {
+      limitNote.textContent = atLimit
+        ? 'You have reached the maximum of 4 wallet accounts.'
+        : accounts.length + ' of 4 wallet accounts added.';
+    }
+
     refreshAccountPickers();
 
     if (typeof window.renderDashboard === 'function') {
@@ -336,7 +352,8 @@
         Total Account Balance
       </div>
       <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
-      <div class="kt-account-grid" id="ktAccountGrid"></div>`;
+      <div class="kt-account-grid" id="ktAccountGrid"></div>
+      <p class="kt-account-limit" id="ktAccountLimit" aria-live="polite"></p>`;
   }
 
   function createAccountPanel() {
@@ -413,6 +430,12 @@
         return alert('Enter a valid account and balance.');
       }
 
+      if (accounts.length >= MAX_WALLET_ACCOUNTS) {
+        element.classList.remove('open');
+        renderAccounts();
+        return alert('You can add a maximum of 4 wallet accounts.');
+      }
+
       if (accounts.some(item => item.type === type)) {
         return alert('This account type is already added.');
       }
@@ -444,6 +467,11 @@
   }
 
   function openAccountModal() {
+    if (accounts.length >= MAX_WALLET_ACCOUNTS) {
+      renderAccounts();
+      alert('You can add a maximum of 4 wallet accounts.');
+      return;
+    }
     const select = document.getElementById('ktAccountType');
 
     select.innerHTML = '<option value="">Choose account</option>';
@@ -1378,6 +1406,11 @@
       const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
       if (add) {
+        if (accounts.length >= MAX_WALLET_ACCOUNTS) {
+          renderAccounts();
+          alert('You can add a maximum of 4 wallet accounts.');
+          return;
+        }
         openAccountModal();
         showTypeLogos();
       }
