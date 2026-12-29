@@ -183,6 +183,22 @@ document.addEventListener("keydown", event => {
                         '<small style="color:var(--muted);">' + escapeHTML(date) + '</small></article>';
                 }).join("");
             }
+            const { data: sessionData } = await client.auth.getSession();
+            const currentUserId = sessionData.session?.user?.id;
+            if (currentUserId) {
+                const { data: ownReview, error: ownReviewError } = await client
+                    .from("kt_website_ratings")
+                    .select("stars,comment")
+                    .eq("user_id", currentUserId)
+                    .maybeSingle();
+                if (ownReviewError) throw ownReviewError;
+                if (ownReview) {
+                    selectedStars = Number(ownReview.stars);
+                    commentInput.value = ownReview.comment || "";
+                    submit.textContent = "Update Rating";
+                    paintStars();
+                }
+            }
             loaded = true;
         } catch (error) {
             summary.textContent = "Could not load public reviews.";
