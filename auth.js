@@ -437,6 +437,8 @@
       .kt-account-panel input:focus{outline:2px solid rgba(168,85,247,.35);border-color:#a855f7}
       .kt-account-panel .kt-account-status{font-size:11px;color:#a99bbd;line-height:1.6;margin-top:10px}
       .kt-account-panel .kt-account-status[data-state="error"]{color:#fb7185}
+      .kt-email-verified{display:inline-flex;align-items:center;gap:6px;color:#86efac;font-weight:700}
+      .kt-email-verified .kt-verified-check{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(34,197,94,.16);color:#4ade80;font-size:12px}
       .kt-guest-warning{border:1px solid rgba(245,158,11,.25);background:rgba(245,158,11,.06);color:#f5d9a4;border-radius:10px;padding:12px;margin-top:10px;font-size:11px;line-height:1.6}
       @media(max-width:700px){.kt-auth-user strong{max-width:100px}.kt-auth-action{padding:8px 9px;font-size:10px}.kt-auth-mount{gap:6px}}
     `;
@@ -475,17 +477,35 @@
         <p class="kt-account-status" id="ktCloudStatus" role="status" aria-live="polite">Your account data is securely synced to the cloud.</p>
         <div class="backup-actions"><button class="danger-button" type="button" id="ktAccountSignOut">Log Out</button></div>`;
       section.querySelector("#ktAccountUsername").textContent = statusData.username || accountName;
-      section.querySelector("#ktRecoveryCurrent").textContent = statusData.emailExact || "Not connected";
+      const currentEmail = section.querySelector("#ktRecoveryCurrent");
+      if (statusData.emailExact) {
+        currentEmail.innerHTML = "";
+        const address = document.createElement("span");
+        address.textContent = statusData.emailExact;
+        const verified = document.createElement("span");
+        verified.className = "kt-email-verified";
+        verified.innerHTML = '<span class="kt-verified-check" aria-hidden="true">✓</span> Verified';
+        currentEmail.append(address, document.createTextNode(" "), verified);
+      } else {
+        currentEmail.textContent = "Not connected";
+      }
       const input = section.querySelector("#ktRecoveryEmail");
+      const bindButton = section.querySelector("#ktLinkRecovery");
+      if (statusData.emailExact) {
+        input.hidden = true;
+        bindButton.hidden = true;
+        const lockNote = document.createElement("p");
+        lockNote.className = "kt-account-status";
+        lockNote.textContent = "This verified email is permanently bound to your account and cannot be unbound here. If you need it unbound, contact the KryntTrack admin.";
+        section.querySelector("#ktRecoveryStatus").before(lockNote);
+      }
       if (statusData.pendingEmailExact) {
         input.value = statusData.pendingEmailExact;
         setMessage(section.querySelector("#ktRecoveryStatus"),
           "Verification is pending for " + statusData.pendingEmailExact + ". Open the verification link in this same browser while you are signed in.");
-      } else if (statusData.emailExact) {
-        input.value = statusData.emailExact;
       }
 
-      section.querySelector("#ktLinkRecovery").addEventListener("click", async event => {
+      if (!statusData.emailExact) section.querySelector("#ktLinkRecovery").addEventListener("click", async event => {
         const button = event.currentTarget;
         const email = input.value;
         button.disabled = true;
