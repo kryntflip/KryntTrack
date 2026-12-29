@@ -370,8 +370,13 @@
       section.querySelector("#ktAccountUsername").textContent = statusData.username || accountName;
       section.querySelector("#ktRecoveryCurrent").textContent = statusData.emailExact || "Not connected";
       const input = section.querySelector("#ktRecoveryEmail");
-      if (statusData.pendingEmailExact) input.value = statusData.pendingEmailExact;
-      else if (statusData.emailExact) input.value = statusData.emailExact;
+      if (statusData.pendingEmailExact) {
+        input.value = statusData.pendingEmailExact;
+        setMessage(section.querySelector("#ktRecoveryStatus"),
+          "Verification is pending for " + statusData.pendingEmailExact + ". Open the verification link in this same browser while you are signed in.");
+      } else if (statusData.emailExact) {
+        input.value = statusData.emailExact;
+      }
 
       section.querySelector("#ktLinkRecovery").addEventListener("click", async event => {
         const button = event.currentTarget;
