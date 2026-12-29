@@ -840,6 +840,11 @@ function recordDebtPayment(id) {
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
         amount, note: note.trim(), date: new Date().toISOString()
     });
+    if (debt.paymentType === "installment" && Number(debt.monthlyPayment) > 0) {
+        const totalPaid = debt.payments.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        debt.installmentsPaid = Math.min(Number(debt.installmentMonths || 0),
+            Math.floor((totalPaid + 0.005) / Number(debt.monthlyPayment)));
+    }
     saveDebts();
     renderDebts();
 }
