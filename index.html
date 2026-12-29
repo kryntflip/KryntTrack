@@ -48,6 +48,23 @@
     #confirmGuestButton{border:0;color:white;background:linear-gradient(110deg,#8b5cf6,#a855f7)}
     #cancelGuestButton{border:1px solid #45384f;color:#e6ddeb;background:transparent}
     .signup-terms-card{max-height:88vh;display:flex;flex-direction:column}.signup-terms-scroll{overflow:auto;max-height:45vh;padding-right:5px}.signup-terms-scroll p{margin:0 0 12px}.signup-terms-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:#e8dff0;font-size:11px;line-height:1.55}.signup-terms-check input{margin-top:2px;accent-color:#a855f7;flex:0 0 auto}#acceptSignupTerms:disabled{opacity:.45;cursor:not-allowed}
+    .login-card{box-shadow:0 24px 80px rgba(0,0,0,.42),0 0 0 1px rgba(192,132,252,.035);backdrop-filter:blur(18px)}
+    .brand h1{letter-spacing:-.8px}.auth-heading h2{line-height:1.15}
+    .auth-heading p{max-width:310px;margin:0 auto}
+    .auth-form .form-group label{display:block;margin:0 0 8px;color:#d9cde5;font-size:11px;font-weight:650;letter-spacing:.15px}
+    .auth-form .form-group input{width:100%;height:49px;box-sizing:border-box;padding:0 14px;border:1px solid #382a48;border-radius:11px;background:rgba(8,6,13,.72);color:#f8f4ff;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+    .auth-form .form-group input::placeholder{color:#71677d}
+    .auth-form .form-group input:focus{border-color:#a855f7;background:#0d0914;box-shadow:0 0 0 3px rgba(168,85,247,.14)}
+    .auth-form .login-button{height:49px;border-radius:11px;font-size:13px;font-weight:750;letter-spacing:.15px;box-shadow:0 8px 22px rgba(126,34,206,.18);transition:transform .18s,filter .18s,box-shadow .18s}
+    .auth-form .login-button:hover{filter:brightness(1.08);box-shadow:0 10px 26px rgba(126,34,206,.28)}
+    .auth-form .login-button:active{transform:translateY(1px)}
+    .auth-form .login-button:disabled{opacity:.65;cursor:wait}
+    .auth-links{align-items:center;margin-top:17px}.auth-link{font-size:11px;transition:color .18s}
+    .auth-link:hover{color:#e9d5ff}.password-wrapper{position:relative}
+    .password-wrapper input{padding-right:48px!important}
+    .toggle-password{right:9px;width:34px;height:34px;border-radius:8px;color:#a99ab8}
+    .toggle-password:hover{background:rgba(168,85,247,.1);color:#e9d5ff}
+    .guest-button{height:46px;border-radius:11px;font-size:12px}.auth-footer{margin-top:21px}
     @media(max-width:480px){body{padding:14px 10px!important}.login-card{border-radius:17px}.auth-heading h2{font-size:23px}}
   </style>
 </head>
@@ -70,7 +87,7 @@
       <section id="loginPanel">
         <div class="auth-heading"><h2>Welcome back</h2><p>Log in to access your saved finance records.</p></div>
         <form class="auth-form" id="loginForm">
-          <div class="form-group"><label for="loginIdentifier">Username or verified Gmail</label><input id="loginIdentifier" type="text" maxlength="254" autocomplete="username" placeholder="Enter username or Gmail" required></div>
+          <div class="form-group"><label for="loginIdentifier">Username/Email</label><input id="loginIdentifier" type="text" maxlength="254" autocomplete="username" placeholder="Enter username or email" required></div>
           <div class="form-group"><label for="loginPassword">Password</label><div class="password-wrapper"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" type="button" data-toggle-password="loginPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div></div>
           <button class="login-button" id="loginSubmit" type="submit">Log In</button>
         </form>
@@ -100,11 +117,6 @@
       <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
       <div class="auth-divider">OR</div>
       <button class="guest-button" id="guestModeButton" type="button">Continue as Guest</button>
-
-      <details class="auth-terms">
-        <summary>Terms &amp; data storage information</summary>
-        <p>KryntTrack is a personal record-keeping tool, not a bank or payment provider. Registered-account records are synced to your KryntTrack account. Guest Mode records are stored only in this browser on this device. Guest records can only be recovered using Guest Mode Backup &amp; Restore. Clearing browser data or losing the device without a backup may permanently remove guest records. Keep important records and backups secure.</p>
-      </details>
       <div class="auth-footer">KryntTrack © 2026. All rights reserved.</div>
     </section>
   </main>
@@ -138,6 +150,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=krynt-custom-domain-20261229-1"></script>
+  <script src="auth.js?v=20261229-authfix-2"></script>
 </body>
 </html>
