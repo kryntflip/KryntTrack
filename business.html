@@ -75,7 +75,7 @@
             <section class="page-section" id="sales"><div class="section-heading"><h2>Sales</h2></div><div class="placeholder-panel"><div class="placeholder-icon">↗</div><h3>Sales Tracking</h3><span class="business-coming">Coming soon</span></div></section>
             <section class="page-section" id="purchases"><div class="section-heading"><h2>Purchases</h2></div><div class="placeholder-panel"><div class="placeholder-icon">＋</div><h3>Purchases</h3><span class="business-coming">Coming soon</span></div></section>
             <section class="page-section" id="reports"><div class="section-heading"><h2>Business Reports</h2></div><div class="placeholder-panel"><div class="placeholder-icon">▥</div><h3>Business Reports</h3><span class="business-coming">Coming soon</span></div></section>
-            <section class="page-section" id="businessSettings"><div class="section-heading"><h2>Business Settings</h2></div>            <section class="panel settings-panel">
+            <section class="page-section" id="businessSettings"><div class="section-heading"><h2>Business Settings</h2></div>            <section class="panel settings-panel" data-guest-only>
                 <h3>Backup &amp; Restore</h3>
                 <p class="settings-description">Download a separate copy of your Business Mode data or restore it on this device or another device.</p>
                 <div class="backup-actions">
@@ -113,6 +113,28 @@
     });
 })();
 </script>
-<script src="business.js?v=no-login-welcome-20261228"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js?v=krynt-auth-cloud-20261229"></script>
+<script>
+  (async function () {
+    try {
+      const ready = await window.KryntAuth.bootApp();
+      if (!ready) return;
+      const script = document.createElement("script");
+      script.src = "business.js?v=krynt-auth-cloud-20261229";
+      script.onload = () => {
+        const name = sessionStorage.getItem("kryntTrackUsername") || "Guest";
+        const display = document.getElementById("displayUsername");
+        const avatar = document.getElementById("userAvatar");
+        if (display) display.textContent = name;
+        if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
+      };
+      document.body.appendChild(script);
+    } catch (error) {
+      console.error("KryntTrack startup failed:", error);
+      document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#08060d;color:#f8f5ff;font:14px Inter,sans-serif;padding:24px;text-align:center"><div><h2>KryntTrack could not start</h2><p>Please check your connection and refresh the page.</p></div></main>';
+    }
+  })();
+</script>
 </body>
 </html>
