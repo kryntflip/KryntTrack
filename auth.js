@@ -267,7 +267,7 @@
       if (button) { button.disabled = true; button.textContent = "Sending..."; }
       try {
         const result = await callEdge("request-reset", { email });
-        setMessage(message, result.message || "If that exact verified recovery Gmail is connected, a recovery email will be sent.");
+        setMessage(message, result.message || "If that verified email is connected to your account, a recovery email will be sent.");
       } catch (error) {
         setMessage(message, error.message || "Unable to request password recovery.", true);
       } finally {
@@ -464,12 +464,12 @@
     } else {
       section.innerHTML = `
         <h3>Account &amp; Recovery</h3>
-        <p class="settings-description">Your records are synced to your KryntTrack account. Connect a verified Gmail address so you can recover your password if you forget it.</p>
+        <p class="settings-description">Your records are synced to your KryntTrack account. Connect a verified email address so you can recover your password if you forget it.</p>
         <div class="settings-row"><span>Username</span><strong id="ktAccountUsername"></strong></div>
-        <div class="settings-row"><span>Recovery Gmail</span><strong id="ktRecoveryCurrent"></strong></div>
+        <div class="settings-row"><span>Recovery email</span><strong id="ktRecoveryCurrent"></strong></div>
         <div class="kt-recovery-row">
-          <input id="ktRecoveryEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter your Gmail address">
-          <button class="primary-button" type="button" id="ktLinkRecovery">Connect &amp; Verify Gmail</button>
+          <input id="ktRecoveryEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter your email address">
+          <button class="primary-button" type="button" id="ktLinkRecovery">Connect &amp; Verify email</button>
         </div>
         <p class="kt-account-status" id="ktRecoveryStatus" role="status" aria-live="polite"></p>
         <p class="kt-account-status" id="ktCloudStatus" role="status" aria-live="polite">Your account data is securely synced to the cloud.</p>
@@ -494,12 +494,12 @@
         try {
           const { data } = await client.auth.getSession();
           const result = await callEdge("link-recovery", { email }, data.session?.access_token || "");
-          setMessage(status, result.message || "Check your Gmail for a verification link.");
+          setMessage(status, result.message || "Check your email for a verification link.");
         } catch (error) {
           setMessage(status, error.message || "Unable to send the verification email.", true);
         } finally {
           button.disabled = false;
-          button.textContent = "Connect & Verify Gmail";
+          button.textContent = "Connect & Verify email";
         }
       });
       section.querySelector("#ktAccountSignOut").addEventListener("click", signOutAccount);
@@ -661,7 +661,7 @@
         if (mode === "link") {
           const result = await callEdge("verify-link", { token });
           if (linkPanel) linkPanel.hidden = false;
-          setMessage(message, result.message || "Your Gmail address has been verified and connected.");
+          setMessage(message, result.message || "Your email address has been verified and connected.");
           if (loginLink) loginLink.hidden = false;
           return;
         }
@@ -719,7 +719,7 @@
       try {
         const { data: primaryData } = await client.auth.getSession();
         if (!primaryData.session) {
-          setMessage(message, "Gmail was verified, but this browser is not signed in to the KryntTrack account. Sign in on the same browser, then request Gmail verification again.", true);
+          setMessage(message, "email was verified, but this browser is not signed in to the KryntTrack account. Sign in on the same browser, then request email verification again.", true);
           return;
         }
         await callEdge("finish-link", {
@@ -727,9 +727,9 @@
         }, primaryData.session.access_token);
         await recoveryClient.auth.signOut();
         if (linkPanel) linkPanel.hidden = false;
-        setMessage(message, "Your Gmail address has been verified and connected to your KryntTrack account.");
+        setMessage(message, "Your email address has been verified and connected to your KryntTrack account.");
       } catch (error) {
-        setMessage(message, error.message || "Unable to finish linking Gmail.", true);
+        setMessage(message, error.message || "Unable to finish linking email.", true);
       }
       return;
     }
