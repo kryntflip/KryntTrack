@@ -2459,3 +2459,12 @@ body[data-theme="pink"] .sidebar-bottom .business-mode-link.nav-item:hover {
 .support-copy-button.is-copied{border-color:#22c55e!important;color:#22c55e!important}
 .support-copy-status{min-height:18px;margin:8px 0 0;color:#22c55e;font-size:12px;line-height:1.45}
 @media(max-width:600px){.goal-section-heading{margin-bottom:14px}.add-record-button{width:42px;height:42px;flex-basis:42px}.goal-form-actions{flex-direction:column-reverse}.goal-form-actions button{width:100%}}
+
+
+/* Support-the-Creator copy action polish */
+.support-copy-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 17px;border:1px solid rgba(168,85,247,.35);border-radius:11px;background:linear-gradient(135deg,rgba(126,34,206,.16),rgba(168,85,247,.08));color:var(--text,#f5efff);font-size:12.5px;font-weight:700;letter-spacing:.1px;box-shadow:0 5px 16px rgba(0,0,0,.12);transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.support-copy-button:hover{border-color:rgba(192,132,252,.65);background:rgba(168,85,247,.18);transform:translateY(-1px);box-shadow:0 7px 18px rgba(126,34,206,.16)}
+.support-copy-button:active{transform:translateY(0) scale(.98)}
+.support-copy-button.is-copied{background:rgba(34,197,94,.1)!important;border-color:rgba(34,197,94,.55)!important;color:#22c55e!important}
+body[data-theme="pink"] .support-copy-button{color:#783b59;background:linear-gradient(135deg,#f9e6ef,#f4d8e5);border-color:#e3b3c9}
+body[data-theme="pink"] .support-copy-button.is-copied{color:#16834b!important;background:#e8f8ee!important;border-color:#8bd5a8!important}

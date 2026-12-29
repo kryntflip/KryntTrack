@@ -147,18 +147,19 @@ if (copyGcashButton) {
         } catch (_) {
             copied = legacyCopy();
         }
+        const label = copyGcashButton.querySelector("span:last-child");
         if (copied) {
-            copyGcashButton.textContent = "✓ Copied";
+            if (label) label.textContent = "Copied successfully";
             copyGcashButton.classList.add("is-copied");
-            if (status) status.textContent = "GCash number copied. Open your payment app and paste it.";
+            if (status) status.textContent = "GCash number copied. You can now paste it into your payment app.";
         } else {
-            if (status) status.textContent = "Copy was blocked by this browser. Select and copy the number: " + number;
+            if (status) status.textContent = "Automatic copy was blocked. Use the prompt to copy the number.";
             window.prompt("Copy this GCash number:", number);
         }
         window.setTimeout(() => {
-            copyGcashButton.textContent = originalLabel;
+            if (label) label.textContent = originalLabel;
             copyGcashButton.classList.remove("is-copied");
-        }, 2200);
+        }, 2400);
     });
 }
 

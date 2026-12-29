@@ -55,7 +55,24 @@
       name: 'MariBank',
       logo: 'https://play-lh.googleusercontent.com/pcsb/AEecphYFMjtagVOwv6J0T37pe66zBgWr9zbJaYgoPgWJfMP4Ycejf2A19T-vDpWCu5tb3mGFXkDYFeaOhsvkUPYQlpiXfhdJOVI=w240-h480',
       color: '#f28b22'
-    }
+    },
+    autosweep: { name: 'Autosweep', logo: 'https://www.google.com/s2/favicons?domain=autosweeprfid.com&sz=128', color: '#0b5ca8' },
+    beep: { name: 'Beep', logo: 'https://www.google.com/s2/favicons?domain=beep.com.ph&sz=128', color: '#ef7d00' },
+    grabpay: { name: 'GrabPay', logo: 'https://www.google.com/s2/favicons?domain=grab.com&sz=128', color: '#00a859' },
+    hellomoney: { name: 'HelloMoney', logo: 'https://www.google.com/s2/favicons?domain=hellomoney.com.ph&sz=128', color: '#ef7d00' },
+    hellopagibig: { name: 'Hello-Pag-IBIG', logo: 'https://www.google.com/s2/favicons?domain=pagibigfund.gov.ph&sz=128', color: '#00529b' },
+    joyridepay: { name: 'JoyRide Pay', logo: 'https://www.google.com/s2/favicons?domain=joyride.com.ph&sz=128', color: '#e31e25' },
+    marcopay: { name: 'MarCoPay', logo: 'https://www.google.com/s2/favicons?domain=marcopay.com&sz=128', color: '#173d75' },
+    mcash: { name: 'MCash', logo: 'https://www.google.com/s2/favicons?domain=mcash.ph&sz=128', color: '#ed1c24' },
+    pandapay: { name: 'PandaPay', logo: 'https://www.google.com/s2/favicons?domain=pandapay.com&sz=128', color: '#e83e8c' },
+    payoneer: { name: 'Payoneer', logo: 'https://www.google.com/s2/favicons?domain=payoneer.com&sz=128', color: '#ff4800' },
+    peddlr: { name: 'Peddlr', logo: 'https://www.google.com/s2/favicons?domain=peddlr.io&sz=128', color: '#6b4eff' },
+    raketph: { name: 'Raket.PH', logo: 'https://www.google.com/s2/favicons?domain=raket.ph&sz=128', color: '#ff6b35' },
+    shopback: { name: 'ShopBack', logo: 'https://www.google.com/s2/favicons?domain=shopback.ph&sz=128', color: '#f15a29' },
+    starbucks: { name: 'Starbucks', logo: 'https://www.google.com/s2/favicons?domain=starbucks.com.ph&sz=128', color: '#00704a' },
+    tripko: { name: 'TRIPKO', logo: 'https://www.google.com/s2/favicons?domain=tripko.com.ph&sz=128', color: '#008a9b' },
+    vybe: { name: 'VYBE', logo: 'https://www.google.com/s2/favicons?domain=vybe.com.ph&sz=128', color: '#b41f35' },
+    wise: { name: 'Wise', logo: 'https://www.google.com/s2/favicons?domain=wise.com&sz=128', color: '#9fe870' }
   };
 
 
@@ -68,7 +85,7 @@
     }
   };
 
-  let accounts = read(accountKey).filter(item => services[item.type]).slice(0, 4);
+  let accounts = read(accountKey).filter(item => services[item.type]);
 
   function transactionTimestamp(tx) {
     const value = tx?.date || tx?.createdAt;
@@ -227,6 +244,12 @@
       .kt-transfer-badge { color:#60a5fa; font-size:10.35px; font-weight:800; letter-spacing:.7px; }
       .kt-transaction-account { color:#95899f; font-size:11.5px; margin-top:4px; }
       .kt-account-history-list { max-height:55vh; overflow:auto; }
+      .kt-account-history-actions { display:flex; gap:7px; flex:0 0 auto; margin-left:8px; }
+      .kt-account-history-actions button { min-height:34px; padding:6px 11px; border:1px solid rgba(168,85,247,.25); border-radius:8px; color:#d8b4fe; background:rgba(168,85,247,.1); font-size:11px; font-weight:700; cursor:pointer; }
+      .kt-account-history-actions .kt-history-delete { color:#fb7185; border-color:rgba(251,113,133,.25); background:rgba(190,52,84,.1); }
+      body[data-theme="pink"] .kt-account-history-actions button { color:#9d315f; background:#f5e0e9; border-color:#e2b8ca; }
+      body[data-theme="pink"] .kt-account-history-actions .kt-history-delete { color:#be3454; }
+      @media(max-width:420px) { .kt-account-history-actions { margin:8px 0 0; width:100%; } .kt-account-history-actions button { flex:1; } }
       @media(max-width:600px) {
         .kt-accounts-panel { padding:16px; }
         .kt-account-grid { gap:9px; }
@@ -333,34 +356,8 @@
     panel.innerHTML = panelHTML();
   }
 
-  function createBankPanel() {
-    const page = document.getElementById('banks');
-    if (!page) return;
-
-    page.innerHTML = `
-      <div class="section-heading">
-        <div>
-          <h2>My Accounts</h2>
-          <p>Manage your cash and digital wallet balances.</p>
-        </div>
-      </div>
-      <div class="kt-accounts-panel">
-        <div class="kt-accounts-heading">
-          <div>
-            <h3>Account Management</h3>
-            <p>Manage all available account types.</p>
-          </div>
-          <button class="kt-add-button" id="ktAddAccountBank">
-            + Add Account
-          </button>
-        </div>
-        <div style="color:#95899f;font-size:11.5px">
-          Total Account Balance
-        </div>
-        <div class="kt-account-total" id="ktAccountTotalBank">₱0.00</div>
-        <div class="kt-account-grid" id="ktAccountGridBank"></div>
-      </div>`;
-  }
+  // Preserve the dedicated Digital Banks directory; wallet cards stay on Overview.
+  function createBankPanel() { return; }
 
   function modal() {
     if (document.getElementById('ktAccountModal')) return;
@@ -417,10 +414,6 @@
 
       if (!type || !Number.isFinite(balance) || balance < 0) {
         return alert('Enter a valid account and balance.');
-      }
-
-      if (accounts.length >= 4) {
-        return alert('All available account types have been added.');
       }
 
       if (accounts.some(item => item.type === type)) {
@@ -527,7 +520,19 @@
         const value = document.createElement('span');
         value.className = 'record-amount ' + amountClass;
         value.textContent = sign + money(tx.amount);
-        row.append(main, value);
+        const actions = document.createElement('div');
+        actions.className = 'kt-account-history-actions';
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.textContent = 'Edit';
+        editButton.onclick = () => { box.remove(); editTx(tx.id, () => openAccountHistory(id)); };
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Delete';
+        deleteButton.className = 'kt-history-delete';
+        deleteButton.onclick = () => { box.remove(); deleteTx(tx.id, () => openAccountHistory(id)); };
+        actions.append(editButton, deleteButton);
+        row.append(main, value, actions);
         list.appendChild(row);
       });
     }
@@ -1080,231 +1085,17 @@
             actions.append(make('small', 'kt-transfer-badge', 'TRANSFER'));
           }
 
-          if (editable) {
-            [['Edit', editTx], ['Delete', deleteTx]].forEach(([text, action]) => {
-              const button = make('button', 'delete-button', text);
-              button.onclick = () => runProtectedTransactionAction(action, item.id);
-              actions.append(button);
-            });
-          }
-
-          row.append(main, actions);
+remove transaction page actions          row.append(main, actions);
           element.append(row);
         });
       }
 
-      renderList('transactionHistory', newestFirst(periodTransactions), forceEditDeleteEnabled());
+      renderList('transactionHistory', newestFirst(periodTransactions), false);
       renderList('recentTransactions', newestFirst(transactions).slice(0, 5), false);
       window.renderGoals?.();
     };
   }
 
-
-  // Force Edit or Delete: each protected action requires a fresh password check.
-  const VOID_HASH_KEY = 'kryntTrackVoidPasswordHash';
-  const VOID_SALT_KEY = 'kryntTrackVoidPasswordSalt';
-  const VOID_ENABLED_KEY = 'kryntTrackForceEditDeleteEnabled';
-  const forceEditDeleteEnabled = () =>
-    localStorage.getItem(VOID_ENABLED_KEY) === 'true' &&
-    !!localStorage.getItem(VOID_HASH_KEY) &&
-    !!localStorage.getItem(VOID_SALT_KEY);
-
-  function bytesToBase64(bytes) {
-    let binary = '';
-    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-    return btoa(binary);
-  }
-
-  function base64ToBytes(value) {
-    return Uint8Array.from(atob(value), char => char.charCodeAt(0));
-  }
-
-  async function deriveVoidHash(password, salt) {
-    if (!window.crypto?.subtle) {
-      throw new Error('Secure password protection is not supported by this browser.');
-    }
-    const encoder = new TextEncoder();
-    const key = await crypto.subtle.importKey(
-      'raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']
-    );
-    const bits = await crypto.subtle.deriveBits({
-      name: 'PBKDF2',
-      salt,
-      iterations: 250000,
-      hash: 'SHA-256'
-    }, key, 256);
-    return new Uint8Array(bits);
-  }
-
-  async function verifyVoidPassword(password) {
-    const savedHash = localStorage.getItem(VOID_HASH_KEY);
-    const savedSalt = localStorage.getItem(VOID_SALT_KEY);
-    if (!savedHash || !savedSalt) return false;
-    const candidate = await deriveVoidHash(password, base64ToBytes(savedSalt));
-    const expected = base64ToBytes(savedHash);
-    if (candidate.length !== expected.length) return false;
-    let difference = 0;
-    for (let i = 0; i < candidate.length; i++) difference |= candidate[i] ^ expected[i];
-    return difference === 0;
-  }
-
-  function showVoidPasswordPrompt(actionLabel, onVerified) {
-    const box = document.createElement('div');
-    box.className = 'kt-modal open';
-    box.innerHTML = `
-      <div class="kt-modal-box">
-        <h3>Confirm ${safe(actionLabel)}</h3>
-        <p>Enter your Force Edit or Delete password to continue. You will need to enter it again for your next action.</p>
-        <form>
-          <label for="ktVoidActionPassword">Security password</label>
-          <input id="ktVoidActionPassword" type="password" autocomplete="current-password" required>
-          <p class="kt-void-error" role="alert" style="min-height:18px;margin:8px 0 0;color:#fb7185"></p>
-          <div class="kt-modal-actions">
-            <button type="button" class="cancel">Cancel</button>
-            <button type="submit">Verify &amp; Continue</button>
-          </div>
-        </form>
-      </div>`;
-    document.body.appendChild(box);
-    const input = box.querySelector('#ktVoidActionPassword');
-    const error = box.querySelector('.kt-void-error');
-    box.querySelector('.cancel').onclick = () => box.remove();
-    box.querySelector('form').onsubmit = async event => {
-      event.preventDefault();
-      const submit = box.querySelector('button[type="submit"]');
-      submit.disabled = true;
-      submit.textContent = 'Verifying…';
-      error.textContent = '';
-      try {
-        const valid = await verifyVoidPassword(input.value);
-        if (!valid) {
-          error.textContent = 'Incorrect password. The action was blocked.';
-          input.value = '';
-          input.focus();
-          submit.disabled = false;
-          submit.textContent = 'Verify & Continue';
-          return;
-        }
-        box.remove();
-        onVerified();
-      } catch (errorValue) {
-        error.textContent = errorValue.message || 'Unable to verify password.';
-        submit.disabled = false;
-        submit.textContent = 'Verify & Continue';
-      }
-    };
-    setTimeout(() => input.focus(), 0);
-  }
-
-  function runProtectedTransactionAction(action, id) {
-    if (!forceEditDeleteEnabled()) {
-      alert('Force Edit or Delete is not enabled. Open Settings to set up your security password.');
-      return;
-    }
-    showVoidPasswordPrompt(action === editTx ? 'Edit Transaction' : 'Delete Transaction', () => action(id));
-  }
-
-  function installForceEditDeleteSettings() {
-    const settings = document.getElementById('settings');
-    if (!settings || document.getElementById('ktForceEditDeleteSettings')) return;
-    const panel = document.createElement('div');
-    panel.id = 'ktForceEditDeleteSettings';
-    panel.className = 'panel settings-panel';
-    panel.innerHTML = `
-      <h3>Force Edit or Delete</h3>
-      <p class="settings-description">Protect transaction changes with a password. Edit and Delete buttons stay hidden until this feature is enabled. Your password is requested every time you edit or delete a transaction.</p>
-      <div class="settings-row" style="align-items:center;gap:14px;flex-wrap:wrap">
-        <span id="ktVoidProtectionStatus">Protection is not set up.</span>
-        <strong id="ktVoidProtectionBadge" style="color:#fb7185">Disabled</strong>
-      </div>
-      <form id="ktVoidPasswordSetup" style="margin-top:14px">
-        <label for="ktVoidNewPassword">Create security password</label>
-        <input id="ktVoidNewPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required>
-        <label for="ktVoidConfirmPassword">Confirm security password</label>
-        <input id="ktVoidConfirmPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="Enter the password again" required>
-        <button class="primary-button" type="submit" style="margin-top:12px">Save Password &amp; Enable</button>
-      </form>
-      <div id="ktVoidManageActions" style="display:none;gap:10px;flex-wrap:wrap;margin-top:14px">
-        <button class="primary-button" id="ktVoidChangePassword" type="button">Change Password</button>
-        <button class="danger-button" id="ktVoidDisable" type="button">Disable Protection</button>
-      </div>
-      <p id="ktVoidSettingsMessage" class="backup-status" role="status" aria-live="polite"></p>
-      <small class="settings-description">This is an extra safeguard for casual access, not server-level security. KryntTrack stores data in this browser, so someone with access to browser storage or the app code could bypass it.</small>`;
-    const backupPanel = settings.querySelector('#downloadBackupButton')?.closest('.settings-panel');
-    if (backupPanel) backupPanel.insertAdjacentElement('afterend', panel);
-    else settings.appendChild(panel);
-
-    const form = panel.querySelector('#ktVoidPasswordSetup');
-    const passwordInput = panel.querySelector('#ktVoidNewPassword');
-    const confirmInput = panel.querySelector('#ktVoidConfirmPassword');
-    const message = panel.querySelector('#ktVoidSettingsMessage');
-    const status = panel.querySelector('#ktVoidProtectionStatus');
-    const badge = panel.querySelector('#ktVoidProtectionBadge');
-    const manage = panel.querySelector('#ktVoidManageActions');
-
-    const refresh = () => {
-      const enabled = forceEditDeleteEnabled();
-      status.textContent = enabled
-        ? 'Password protection is active. Every transaction edit or delete requires verification.'
-        : 'Set a password to unlock transaction editing and deletion.';
-      badge.textContent = enabled ? 'Enabled' : 'Disabled';
-      badge.style.color = enabled ? '#22c55e' : '#fb7185';
-      form.style.display = enabled ? 'none' : 'grid';
-      manage.style.display = enabled ? 'flex' : 'none';
-      if (typeof window.renderDashboard === 'function') window.renderDashboard();
-    };
-
-    form.onsubmit = async event => {
-      event.preventDefault();
-      const password = passwordInput.value;
-      if (password.length < 6) {
-        message.textContent = 'Use at least 6 characters.';
-        return;
-      }
-      if (password !== confirmInput.value) {
-        message.textContent = 'The passwords do not match.';
-        return;
-      }
-      const submit = form.querySelector('button[type="submit"]');
-      submit.disabled = true;
-      submit.textContent = 'Saving…';
-      try {
-        const salt = crypto.getRandomValues(new Uint8Array(16));
-        const hash = await deriveVoidHash(password, salt);
-        localStorage.setItem(VOID_SALT_KEY, bytesToBase64(salt));
-        localStorage.setItem(VOID_HASH_KEY, bytesToBase64(hash));
-        localStorage.setItem(VOID_ENABLED_KEY, 'true');
-        passwordInput.value = '';
-        confirmInput.value = '';
-        message.textContent = 'Password saved. Force Edit or Delete is now enabled.';
-        refresh();
-      } catch (errorValue) {
-        message.textContent = errorValue.message || 'Could not save the password.';
-      } finally {
-        submit.disabled = false;
-        submit.textContent = 'Save Password & Enable';
-      }
-    };
-
-    panel.querySelector('#ktVoidChangePassword').onclick = () => {
-      showVoidPasswordPrompt('Change Password', () => {
-        form.style.display = 'grid';
-        manage.style.display = 'none';
-        passwordInput.value = '';
-        confirmInput.value = '';
-        message.textContent = 'Enter and confirm your new password.';
-        passwordInput.focus();
-      });
-    };
-    panel.querySelector('#ktVoidDisable').onclick = () => {
-      showVoidPasswordPrompt('Disable Protection', () => {
-        localStorage.setItem(VOID_ENABLED_KEY, 'false');
-        message.textContent = 'Protection disabled. Transaction records are read-only again.';
-        refresh();
-      });
-    };
-    refresh();
-  }
 
   // Undo oldTx, apply newTx (or nothing when deleting), block negative balances
   function changeBalances(oldTx, newTx) {
@@ -1336,7 +1127,7 @@
     return true;
   }
 
-  function deleteTx(id) {
+  function deleteTx(id, afterChange) {
     const list = txRead();
     const item = list.find(t => String(t.id) === String(id));
     if (!item || !confirm(
@@ -1347,9 +1138,10 @@
     txSave(list.filter(t => t !== item));
     announceTransactionsChanged();
     renderAccounts();
+    if (typeof afterChange === 'function') afterChange();
   }
 
-  function editTx(id) {
+  function editTx(id, afterChange) {
     const list = txRead();
     const item = list.find(t => String(t.id) === String(id));
     if (!item) return;
@@ -1430,6 +1222,7 @@
       box.remove();
       announceTransactionsChanged();
       renderAccounts();
+      if (typeof afterChange === 'function') afterChange();
     };
   }
 
@@ -1534,7 +1327,6 @@
     document.head.appendChild(blue);
 
     createAccountPanel();
-    installForceEditDeleteSettings();
     createBankPanel();
     modal();
     addTransactionAccountField();
@@ -1583,13 +1375,10 @@
       }
       const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
 
-      if (add && accounts.length >= 4) {
-        alert('All available account types have already been added.');
-      } else if (add) {
+      if (add) {
         openAccountModal();
         showTypeLogos();
       }
-      if (remove) removeAccount(remove.dataset.remove);
     });
 
     document.getElementById('transactionForm')
