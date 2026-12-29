@@ -384,6 +384,16 @@
                                 <label for="debtMonthlyPayment">Payment per Month (₱)</label>
                                 <input id="debtMonthlyPayment" type="number" min="0.01" step="0.01" placeholder="e.g. 1500.00">
                             </div>
+                            <div class="form-group" id="debtMonthsPaidGroup" hidden>
+                                <label for="debtMonthsPaid">Installment Months Already Paid</label>
+                                <input id="debtMonthsPaid" type="number" min="0" step="1" value="0" placeholder="e.g. 2">
+                                <small>Enter how many monthly installments were paid before adding this record.</small>
+                            </div>
+                            <div class="form-group debt-full-width" id="debtPaymentDatesGroup" hidden>
+                                <label for="debtPaymentDates">Payment Due Dates (one date per line)</label>
+                                <textarea id="debtPaymentDates" rows="4" placeholder="2027-01-15&#10;2027-02-15&#10;2027-03-15"></textarea>
+                                <small>Enter one date for every installment month. Use the same date format as transaction dates.</small>
+                            </div>
                             <div class="form-group">
                                 <label for="debtDueDate">Due Date (optional)</label>
                                 <input id="debtDueDate" type="date">
