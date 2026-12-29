@@ -1,0 +1,564 @@
+/* KRYNTTRACK AUTH + GUEST MODE + CLOUD STORAGE */
+(() => {
+  "use strict";
+
+  const SUPABASE_URL = "https://fhoxxhpfwjmjmecrrsqv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Eety9mq5liP8G3aOPlqAOA_9LOzlznc";
+  const APP_BASE = "https://kryntflip.github.io/KryntTrack/";
+  const MODE_KEY = "kryntTrackAccessMode";
+  const GUEST_SNAPSHOT_KEY = "kryntTrackGuestSnapshot";
+  const resetPage = location.pathname.toLowerCase().endsWith("/reset-password.html");
+
+  if (!window.supabase?.createClient) {
+    console.error("Supabase JavaScript library did not load.");
+    return;
+  }
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false
+    }
+  });
+
+  const recoveryClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+      storageKey: "kryntTrackRecoverySession",
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: resetPage
+    }
+  });
+
+  const dataKey = key =>
+    key.startsWith("kryntTrack") &&
+    key !== MODE_KEY &&
+    key !== GUEST_SNAPSHOT_KEY &&
+    key !== "kryntTrackTermsAccepted" &&
+    key !== "kryntTrackTermsAcceptedAt" &&
+    !key.startsWith("kryntTrackRecovery");
+
+  function collectAppData() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && dataKey(key)) data[key] = localStorage.getItem(key);
+    }
+    return data;
+  }
+
+  function clearAppData() {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && dataKey(key)) keys.push(key);
+    }
+    keys.forEach(key => localStorage.removeItem(key));
+  }
+
+  function saveGuestSnapshot(data = collectAppData()) {
+    if (Object.keys(data).length) {
+      localStorage.setItem(GUEST_SNAPSHOT_KEY, JSON.stringify(data));
+    }
+  }
+
+  function restoreGuestSnapshot() {
+    let snapshot = null;
+    try {
+      snapshot = JSON.parse(localStorage.getItem(GUEST_SNAPSHOT_KEY) || "null");
+    } catch (_) {}
+    if (snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)) {
+      clearAppData();
+      Object.entries(snapshot).forEach(([key, value]) => {
+        if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
+      });
+    }
+    const guestKey = "kryntTrackAccounts_Guest";
+    const oldKey = "kryntTrackAccounts_Admin";
+    if (!localStorage.getItem(guestKey) && localStorage.getItem(oldKey)) {
+      localStorage.setItem(guestKey, localStorage.getItem(oldKey));
+    }
+  }
+
+  function prepareLocalDataForAccount() {
+    const mode = localStorage.getItem(MODE_KEY);
+    const localData = collectAppData();
+    if (Object.keys(localData).length && mode !== "account") {
+      saveGuestSnapshot(localData);
+    }
+  }
+
+  async function callEdge(action, body = {}, accessToken = "") {
+    const headers = {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    };
+    if (accessToken) headers.Authorization = "Bearer " + accessToken;
+    const response = await fetch(SUPABASE_URL + "/functions/v1/krynt-auth", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ action, ...body })
+    });
+    let result = {};
+    try { result = await response.json(); } catch (_) {}
+    if (!response.ok || result.error) {
+      throw new Error(result.error || "The authentication request could not be completed.");
+    }
+    return result;
+  }
+
+  function setMessage(element, message, isError = false) {
+    if (!element) return;
+    element.textContent = message || "";
+    element.dataset.state = isError ? "error" : "success";
+  }
+
+  async function finishAccountLogin(result) {
+    if (!result?.session?.access_token || !result?.session?.refresh_token) {
+      throw new Error("The account was created, but a secure session could not be started. Please log in.");
+    }
+    prepareLocalDataForAccount();
+    const { error } = await client.auth.setSession({
+      access_token: result.session.access_token,
+      refresh_token: result.session.refresh_token
+    });
+    if (error) throw error;
+    localStorage.setItem(MODE_KEY, "account");
+    if (result.session.username) sessionStorage.setItem("kryntTrackUsername", result.session.username);
+    location.replace("dashboard.html");
+  }
+
+  function initAuthPage() {
+    const root = document.getElementById("authApp");
+    if (!root) return;
+
+    const loginPanel = document.getElementById("loginPanel");
+    const signupPanel = document.getElementById("signupPanel");
+    const forgotPanel = document.getElementById("forgotPanel");
+    const warning = document.getElementById("guestWarning");
+    const message = document.getElementById("authMessage");
+
+    const show = panel => {
+      [loginPanel, signupPanel, forgotPanel].forEach(item => {
+        if (item) item.hidden = item !== panel;
+      });
+      setMessage(message, "");
+    };
+
+    document.getElementById("showSignupButton")?.addEventListener("click", () => show(signupPanel));
+    document.getElementById("showLoginButton")?.addEventListener("click", () => show(loginPanel));
+    document.getElementById("showForgotButton")?.addEventListener("click", () => show(forgotPanel));
+    document.getElementById("backToLoginButton")?.addEventListener("click", () => show(loginPanel));
+
+    document.querySelectorAll("[data-toggle-password]").forEach(button => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.togglePassword);
+        if (!input) return;
+        input.type = input.type === "password" ? "text" : "password";
+        button.setAttribute("aria-label", input.type === "password" ? "Show password" : "Hide password");
+      });
+    });
+
+    document.getElementById("loginForm")?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("loginSubmit");
+      const identifier = document.getElementById("loginIdentifier")?.value || "";
+      const password = document.getElementById("loginPassword")?.value || "";
+      if (button) { button.disabled = true; button.textContent = "Logging in..."; }
+      setMessage(message, "Checking your account...");
+      try {
+        const result = await callEdge("login", { identifier, password });
+        await finishAccountLogin(result);
+      } catch (error) {
+        setMessage(message, error.message || "Unable to log in.", true);
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Log In"; }
+      }
+    });
+
+    document.getElementById("signupForm")?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("signupSubmit");
+      const username = document.getElementById("signupUsername")?.value || "";
+      const password = document.getElementById("signupPassword")?.value || "";
+      const confirmPassword = document.getElementById("signupConfirmPassword")?.value || "";
+      if (password !== confirmPassword) {
+        setMessage(message, "The passwords do not match. Remember that passwords are case-sensitive.", true);
+        return;
+      }
+      if (button) { button.disabled = true; button.textContent = "Creating account..."; }
+      setMessage(message, "Creating your account...");
+      try {
+        const result = await callEdge("signup", { username, password });
+        await finishAccountLogin(result);
+      } catch (error) {
+        setMessage(message, error.message || "Unable to create the account.", true);
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Create Account"; }
+      }
+    });
+
+    document.getElementById("forgotForm")?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("forgotSubmit");
+      const email = document.getElementById("forgotEmail")?.value || "";
+      if (button) { button.disabled = true; button.textContent = "Sending..."; }
+      try {
+        const result = await callEdge("request-reset", { email });
+        setMessage(message, result.message || "If that exact verified recovery Gmail is connected, a recovery email will be sent.");
+      } catch (error) {
+        setMessage(message, error.message || "Unable to request password recovery.", true);
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Send Recovery Email"; }
+      }
+    });
+
+    document.getElementById("guestModeButton")?.addEventListener("click", () => {
+      if (warning) warning.hidden = false;
+    });
+    document.getElementById("cancelGuestButton")?.addEventListener("click", () => {
+      if (warning) warning.hidden = true;
+    });
+    document.getElementById("confirmGuestButton")?.addEventListener("click", async () => {
+      const button = document.getElementById("confirmGuestButton");
+      if (button) { button.disabled = true; button.textContent = "Opening Guest Mode..."; }
+      try {
+        const { data } = await client.auth.getSession();
+        if (data.session) await client.auth.signOut();
+        localStorage.setItem(MODE_KEY, "guest");
+        restoreGuestSnapshot();
+        sessionStorage.setItem("kryntTrackUsername", "Guest");
+        location.replace("dashboard.html");
+      } catch (error) {
+        setMessage(message, "Guest Mode could not be opened: " + error.message, true);
+        if (button) { button.disabled = false; button.textContent = "Continue as Guest"; }
+      }
+    });
+
+    const resetSuccess = new URLSearchParams(location.search).get("reset");
+    if (resetSuccess === "success") setMessage(message, "Your password has been changed. You can now log in.");
+    client.auth.getSession().then(({ data }) => {
+      if (data.session && localStorage.getItem(MODE_KEY) === "account") {
+        location.replace("dashboard.html");
+      }
+    });
+  }
+
+  let saveTimer = null;
+  let saveInProgress = Promise.resolve();
+  let accountUserId = null;
+  let accountName = "User";
+
+  function queueCloudSave() {
+    if (localStorage.getItem(MODE_KEY) !== "account" || !accountUserId) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveInProgress = saveInProgress.then(syncNow).catch(error => {
+        console.error("KryntTrack cloud save failed:", error);
+        const status = document.getElementById("ktCloudStatus");
+        setMessage(status, "Cloud save issue. Your latest changes are still on this device; check your connection.", true);
+      });
+    }, 700);
+  }
+
+  async function syncNow() {
+    if (localStorage.getItem(MODE_KEY) !== "account" || !accountUserId) return;
+    const { data: sessionData } = await client.auth.getSession();
+    const session = sessionData.session;
+    if (!session) throw new Error("Your session expired. Please log in again.");
+    const data = collectAppData();
+    const { error } = await client.from("kt_user_data").upsert({
+      user_id: accountUserId,
+      data,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+    const status = document.getElementById("ktCloudStatus");
+    if (status) setMessage(status, "All changes saved to your account.");
+  }
+
+  function installCloudStorageSync() {
+    if (window.__kryntCloudStorageHooked) return;
+    window.__kryntCloudStorageHooked = true;
+    const originalSet = Storage.prototype.setItem;
+    const originalRemove = Storage.prototype.removeItem;
+    const originalClear = Storage.prototype.clear;
+    Storage.prototype.setItem = function(key, value) {
+      originalSet.call(this, key, value);
+      if (this === localStorage && dataKey(String(key))) queueCloudSave();
+    };
+    Storage.prototype.removeItem = function(key) {
+      originalRemove.call(this, key);
+      if (this === localStorage && dataKey(String(key))) queueCloudSave();
+    };
+    Storage.prototype.clear = function() {
+      originalClear.call(this);
+      if (this === localStorage) queueCloudSave();
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        clearTimeout(saveTimer);
+        saveInProgress = saveInProgress.then(syncNow).catch(error => console.warn("Cloud sync on hide:", error));
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      clearTimeout(saveTimer);
+      saveInProgress = saveInProgress.then(syncNow).catch(() => {});
+    });
+  }
+
+  function addCloudStyles() {
+    if (document.getElementById("ktAuthStyles")) return;
+    const style = document.createElement("style");
+    style.id = "ktAuthStyles";
+    style.textContent = \`
+      body[data-kt-mode="account"] [data-guest-only] { display:none !important; }
+      body[data-kt-mode="guest"] [data-account-only] { display:none !important; }
+      .kt-auth-mount{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+      .kt-auth-user{display:flex;flex-direction:column;gap:2px;min-width:0}
+      .kt-auth-user strong{font-size:12px;color:#f4eaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+      .kt-auth-user span{font-size:10px;color:#a99bbd}
+      .kt-auth-action{border:1px solid rgba(168,85,247,.3);background:rgba(168,85,247,.08);color:#e9d5ff;border-radius:9px;padding:9px 12px;font:600 11px Inter,sans-serif;cursor:pointer}
+      .kt-auth-action:hover{border-color:#a855f7;background:rgba(168,85,247,.16)}
+      .kt-account-panel{margin-top:16px}
+      .kt-account-panel .kt-recovery-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+      .kt-account-panel input{min-width:0;flex:1 1 220px;min-height:42px;border:1px solid #392b48;border-radius:9px;background:#0c0912;color:#f8f5ff;padding:0 12px;font:12px Inter,sans-serif}
+      .kt-account-panel input:focus{outline:2px solid rgba(168,85,247,.35);border-color:#a855f7}
+      .kt-account-panel .kt-account-status{font-size:11px;color:#a99bbd;line-height:1.6;margin-top:10px}
+      .kt-account-panel .kt-account-status[data-state="error"]{color:#fb7185}
+      .kt-guest-warning{border:1px solid rgba(245,158,11,.25);background:rgba(245,158,11,.06);color:#f5d9a4;border-radius:10px;padding:12px;margin-top:10px;font-size:11px;line-height:1.6}
+      @media(max-width:700px){.kt-auth-user strong{max-width:100px}.kt-auth-action{padding:8px 9px;font-size:10px}.kt-auth-mount{gap:6px}}
+    \`;
+    document.head.appendChild(style);
+  }
+
+  async function renderAccountSettings(statusData) {
+    const host = document.getElementById("settings") || document.getElementById("businessSettings");
+    if (!host || document.getElementById("ktAccountPanel")) return;
+    const section = document.createElement("section");
+    section.id = "ktAccountPanel";
+    section.className = "panel settings-panel kt-account-panel";
+    const isGuest = localStorage.getItem(MODE_KEY) === "guest";
+
+    if (isGuest) {
+      section.innerHTML = \`
+        <h3>Guest Mode</h3>
+        <p class="settings-description">You are using KryntTrack without a registered account. Your records stay on this browser and device.</p>
+        <div class="kt-guest-warning"><strong>Guest data recovery:</strong> Guest records can only be recovered with the Backup &amp; Restore feature. Clearing browser data or losing this device without a backup may permanently remove your records.</div>
+        <p class="kt-account-status">Backup &amp; Restore is available in Guest Mode. Guest records are not automatically transferred into registered accounts.</p>
+        <div class="backup-actions"><button class="danger-button" type="button" id="ktExitGuest">Exit Guest Mode</button></div>\`;
+      section.querySelector("#ktExitGuest").addEventListener("click", exitCurrentMode);
+    } else {
+      section.innerHTML = \`
+        <h3>Account &amp; Recovery</h3>
+        <p class="settings-description">Your records are synced to your KryntTrack account. Connect a verified Gmail address so you can recover your password if you forget it.</p>
+        <div class="settings-row"><span>Username</span><strong id="ktAccountUsername"></strong></div>
+        <div class="settings-row"><span>Recovery Gmail</span><strong id="ktRecoveryCurrent"></strong></div>
+        <div class="kt-recovery-row">
+          <input id="ktRecoveryEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter your Gmail address">
+          <button class="primary-button" type="button" id="ktLinkRecovery">Connect &amp; Verify Gmail</button>
+        </div>
+        <p class="kt-account-status" id="ktRecoveryStatus" role="status" aria-live="polite"></p>
+        <p class="kt-account-status" id="ktCloudStatus" role="status" aria-live="polite">Your account data is securely synced to the cloud.</p>
+        <div class="backup-actions"><button class="danger-button" type="button" id="ktAccountSignOut">Log Out</button></div>\`;
+      section.querySelector("#ktAccountUsername").textContent = statusData.username || accountName;
+      section.querySelector("#ktRecoveryCurrent").textContent = statusData.emailExact || "Not connected";
+      const input = section.querySelector("#ktRecoveryEmail");
+      if (statusData.pendingEmailExact) input.value = statusData.pendingEmailExact;
+      else if (statusData.emailExact) input.value = statusData.emailExact;
+
+      section.querySelector("#ktLinkRecovery").addEventListener("click", async event => {
+        const button = event.currentTarget;
+        const email = input.value;
+        button.disabled = true;
+        button.textContent = "Sending verification...";
+        const status = section.querySelector("#ktRecoveryStatus");
+        try {
+          const { data } = await client.auth.getSession();
+          const result = await callEdge("link-recovery", { email }, data.session?.access_token || "");
+          setMessage(status, result.message || "Check your Gmail for a verification link.");
+        } catch (error) {
+          setMessage(status, error.message || "Unable to send the verification email.", true);
+        } finally {
+          button.disabled = false;
+          button.textContent = "Connect & Verify Gmail";
+        }
+      });
+      section.querySelector("#ktAccountSignOut").addEventListener("click", signOutAccount);
+    }
+    host.appendChild(section);
+  }
+
+  function mountSessionControl() {
+    const topbar = document.querySelector(".topbar");
+    if (!topbar) return;
+    const old = document.getElementById("ktAuthMount");
+    if (old) old.remove();
+    const mount = document.createElement("div");
+    mount.id = "ktAuthMount";
+    mount.className = "kt-auth-mount";
+    const info = document.createElement("div");
+    info.className = "kt-auth-user";
+    const strong = document.createElement("strong");
+    strong.textContent = accountName;
+    const small = document.createElement("span");
+    const isGuest = localStorage.getItem(MODE_KEY) === "guest";
+    small.textContent = isGuest ? "Guest Mode · Local storage" : "Registered account · Cloud sync";
+    info.append(strong, small);
+    const button = document.createElement("button");
+    button.className = "kt-auth-action";
+    button.type = "button";
+    button.textContent = isGuest ? "Exit Guest" : "Log Out";
+    button.addEventListener("click", isGuest ? exitCurrentMode : signOutAccount);
+    mount.append(info, button);
+    topbar.appendChild(mount);
+  }
+
+  async function signOutAccount() {
+    try { await syncNow(); } catch (error) { console.warn("Final cloud sync failed:", error); }
+    await client.auth.signOut();
+    clearAppData();
+    sessionStorage.removeItem("kryntTrackUsername");
+    localStorage.setItem(MODE_KEY, "none");
+    location.replace("index.html");
+  }
+
+  function exitCurrentMode() {
+    saveGuestSnapshot(collectAppData());
+    clearAppData();
+    sessionStorage.removeItem("kryntTrackUsername");
+    localStorage.setItem(MODE_KEY, "none");
+    location.replace("index.html");
+  }
+
+  async function bootApp() {
+    addCloudStyles();
+    const mode = localStorage.getItem(MODE_KEY) || "none";
+
+    if (mode === "guest") {
+      const { data: sessionData } = await client.auth.getSession();
+      if (sessionData.session) await client.auth.signOut();
+      restoreGuestSnapshot();
+      accountName = "Guest";
+      sessionStorage.setItem("kryntTrackUsername", "Guest");
+      document.body.dataset.ktMode = "guest";
+      mountSessionControl();
+      await renderAccountSettings({});
+      return true;
+    }
+
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !sessionData.session) {
+      clearAppData();
+      localStorage.setItem(MODE_KEY, "none");
+      location.replace("index.html");
+      return false;
+    }
+
+    const token = sessionData.session.access_token;
+    const statusData = await callEdge("account-status", {}, token);
+    accountUserId = sessionData.session.user.id;
+    accountName = statusData.username || "User";
+    sessionStorage.setItem("kryntTrackUsername", accountName);
+    localStorage.setItem(MODE_KEY, "account");
+
+    clearAppData();
+    const { data: cloudRow, error: cloudError } = await client
+      .from("kt_user_data").select("data").eq("user_id", accountUserId).maybeSingle();
+    if (cloudError) throw cloudError;
+    const saved = cloudRow?.data && typeof cloudRow.data === "object" ? cloudRow.data : {};
+    Object.entries(saved).forEach(([key, value]) => {
+      if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
+    });
+
+    document.body.dataset.ktMode = "account";
+    installCloudStorageSync();
+    mountSessionControl();
+    await renderAccountSettings(statusData);
+    return true;
+  }
+
+  async function bootResetPage() {
+    const message = document.getElementById("resetMessage");
+    const mode = new URLSearchParams(location.search).get("mode");
+    const resetForm = document.getElementById("resetPasswordForm");
+    const resetPanel = document.getElementById("resetPanel");
+    const linkPanel = document.getElementById("linkCompletePanel");
+
+    await new Promise(resolve => setTimeout(resolve, 250));
+    const { data: recoveryData, error: recoveryError } = await recoveryClient.auth.getSession();
+    const recoverySession = recoveryData?.session;
+    if (recoveryError || !recoverySession) {
+      setMessage(message, "This verification or recovery link is invalid or has expired. Request a new email and open its link again.", true);
+      return;
+    }
+
+    if (mode === "link") {
+      try {
+        const { data: primaryData } = await client.auth.getSession();
+        if (!primaryData.session) {
+          setMessage(message, "Gmail was verified, but this browser is not signed in to the KryntTrack account. Sign in on the same browser, then request Gmail verification again.", true);
+          return;
+        }
+        await callEdge("finish-link", {
+          recoveryAccessToken: recoverySession.access_token
+        }, primaryData.session.access_token);
+        await recoveryClient.auth.signOut();
+        if (linkPanel) linkPanel.hidden = false;
+        setMessage(message, "Your Gmail address has been verified and connected to your KryntTrack account.");
+      } catch (error) {
+        setMessage(message, error.message || "Unable to finish linking Gmail.", true);
+      }
+      return;
+    }
+
+    if (mode === "reset") {
+      if (resetPanel) resetPanel.hidden = false;
+      if (resetForm) {
+        resetForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          const password = document.getElementById("newPassword")?.value || "";
+          const confirmPassword = document.getElementById("confirmNewPassword")?.value || "";
+          const submit = document.getElementById("resetSubmit");
+          if (password !== confirmPassword) {
+            setMessage(message, "The passwords do not match.", true);
+            return;
+          }
+          if (submit) { submit.disabled = true; submit.textContent = "Updating..."; }
+          try {
+            await callEdge("complete-reset", { password }, recoverySession.access_token);
+            await recoveryClient.auth.signOut();
+            if (resetPanel) resetPanel.hidden = true;
+            setMessage(message, "Password updated successfully. You can now log in using your username or verified Gmail.");
+            const loginLink = document.getElementById("returnToLogin");
+            if (loginLink) loginLink.hidden = false;
+          } catch (error) {
+            setMessage(message, error.message || "Unable to update the password.", true);
+          } finally {
+            if (submit) { submit.disabled = false; submit.textContent = "Save New Password"; }
+          }
+        }, { once: true });
+      }
+      return;
+    }
+
+    setMessage(message, "The link type is not recognized. Return to KryntTrack and request a new email.", true);
+  }
+
+  window.KryntAuth = {
+    client,
+    recoveryClient,
+    bootApp,
+    bootResetPage,
+    callEdge,
+    syncNow,
+    initAuthPage
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAuthPage, { once: true });
+  } else {
+    initAuthPage();
+  }
+})();
