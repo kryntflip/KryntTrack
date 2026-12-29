@@ -735,6 +735,11 @@ cancelDebtFormButton?.addEventListener("click", () => {
     debtForm?.reset();
     if (debtOtherGroup) debtOtherGroup.hidden = true;
     if ($("debtPerson")) $("debtPerson").required = false;
+    if ($("debtDateMode")) $("debtDateMode").value = "monthly";
+    if ($("debtCustomDatesGroup")) {
+        $("debtCustomDatesGroup").hidden = true;
+        $("debtCustomDatesGroup").replaceChildren();
+    }
     updateDebtPaymentFields();
     setDebtFormOpen(false);
 });
