@@ -68,12 +68,15 @@
     try {
       snapshot = JSON.parse(localStorage.getItem(GUEST_SNAPSHOT_KEY) || "null");
     } catch (_) {}
-    if (snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)) {
-      clearAppData();
+    // Prefer current local guest data on a normal reload. A saved snapshot is
+    // restored only when the active app-data namespace is empty.
+    if (!Object.keys(collectAppData()).length &&
+        snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)) {
       Object.entries(snapshot).forEach(([key, value]) => {
         if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
       });
     }
+    localStorage.removeItem(GUEST_SNAPSHOT_KEY);
     const guestKey = "kryntTrackAccounts_Guest";
     const oldKey = "kryntTrackAccounts_Admin";
     if (!localStorage.getItem(guestKey) && localStorage.getItem(oldKey)) {
@@ -393,6 +396,32 @@
   function mountSessionControl() {
     const topbar = document.querySelector(".topbar");
     if (!topbar) return;
+    const isGuest = localStorage.getItem(MODE_KEY) === "guest";
+    const action = isGuest ? exitCurrentMode : signOutAccount;
+    const label = isGuest ? "Guest Mode · Local storage" : "Registered account · Cloud sync";
+
+    // Business Mode already has a user capsule; reuse it instead of showing a duplicate.
+    const existingUser = topbar.querySelector(".topbar-user");
+    if (existingUser) {
+      const display = existingUser.querySelector("#displayUsername");
+      const avatar = existingUser.querySelector("#userAvatar");
+      const caption = existingUser.querySelector(".user-info span");
+      if (display) display.textContent = accountName;
+      if (avatar) avatar.textContent = accountName.charAt(0).toUpperCase();
+      if (caption) caption.textContent = isGuest ? "Guest Mode" : "Registered Account";
+      let button = existingUser.querySelector("#ktAuthAction");
+      if (!button) {
+        button = document.createElement("button");
+        button.id = "ktAuthAction";
+        button.className = "kt-auth-action";
+        button.type = "button";
+        existingUser.appendChild(button);
+      }
+      button.textContent = isGuest ? "Exit Guest" : "Log Out";
+      button.onclick = action;
+      return;
+    }
+
     const old = document.getElementById("ktAuthMount");
     if (old) old.remove();
     const mount = document.createElement("div");
@@ -403,14 +432,13 @@
     const strong = document.createElement("strong");
     strong.textContent = accountName;
     const small = document.createElement("span");
-    const isGuest = localStorage.getItem(MODE_KEY) === "guest";
-    small.textContent = isGuest ? "Guest Mode · Local storage" : "Registered account · Cloud sync";
+    small.textContent = label;
     info.append(strong, small);
     const button = document.createElement("button");
     button.className = "kt-auth-action";
     button.type = "button";
     button.textContent = isGuest ? "Exit Guest" : "Log Out";
-    button.addEventListener("click", isGuest ? exitCurrentMode : signOutAccount);
+    button.addEventListener("click", action);
     mount.append(info, button);
     topbar.appendChild(mount);
   }
