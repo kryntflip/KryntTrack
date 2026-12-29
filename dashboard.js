@@ -131,6 +131,7 @@ document.addEventListener("keydown", event => {
     const client = window.KryntAuth?.client;
     let selectedStars = 0;
     let loaded = false;
+    let hasExistingReview = false;
 
     const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
         "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -193,6 +194,7 @@ document.addEventListener("keydown", event => {
                     .maybeSingle();
                 if (ownReviewError) throw ownReviewError;
                 if (ownReview) {
+                    hasExistingReview = true;
                     selectedStars = Number(ownReview.stars);
                     commentInput.value = ownReview.comment || "";
                     submit.textContent = "Update Rating";
@@ -234,13 +236,14 @@ document.addEventListener("keydown", event => {
                 user_id: userId, stars, comment
             }, { onConflict: "user_id" });
             if (error) throw error;
+            hasExistingReview = true;
             status.textContent = "Your rating has been published. You can update it anytime.";
             await loadReviews();
         } catch (error) {
             status.textContent = error.message || "Unable to submit your rating. Please try again.";
         } finally {
             submit.disabled = false;
-            submit.textContent = "Submit Rating";
+            submit.textContent = hasExistingReview ? "Update Rating" : "Submit Rating";
         }
     });
 
