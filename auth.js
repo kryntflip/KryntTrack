@@ -315,7 +315,7 @@
     if (document.getElementById("ktAuthStyles")) return;
     const style = document.createElement("style");
     style.id = "ktAuthStyles";
-    style.textContent = \`
+    style.textContent = `
       body[data-kt-mode="account"] [data-guest-only] { display:none !important; }
       body[data-kt-mode="guest"] [data-account-only] { display:none !important; }
       .kt-auth-mount{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
@@ -332,7 +332,7 @@
       .kt-account-panel .kt-account-status[data-state="error"]{color:#fb7185}
       .kt-guest-warning{border:1px solid rgba(245,158,11,.25);background:rgba(245,158,11,.06);color:#f5d9a4;border-radius:10px;padding:12px;margin-top:10px;font-size:11px;line-height:1.6}
       @media(max-width:700px){.kt-auth-user strong{max-width:100px}.kt-auth-action{padding:8px 9px;font-size:10px}.kt-auth-mount{gap:6px}}
-    \`;
+    `;
     document.head.appendChild(style);
   }
 
@@ -347,15 +347,15 @@
     if (storageValue) storageValue.textContent = isGuest ? "This device only (Guest Mode)" : "Supabase cloud account";
 
     if (isGuest) {
-      section.innerHTML = \`
+      section.innerHTML = `
         <h3>Guest Mode</h3>
         <p class="settings-description">You are using KryntTrack without a registered account. Your records stay on this browser and device.</p>
         <div class="kt-guest-warning"><strong>Guest data recovery:</strong> Guest records can only be recovered with the Backup &amp; Restore feature. Clearing browser data or losing this device without a backup may permanently remove your records.</div>
         <p class="kt-account-status">Backup &amp; Restore is available in Guest Mode. Guest records are not automatically transferred into registered accounts.</p>
-        <div class="backup-actions"><button class="danger-button" type="button" id="ktExitGuest">Exit Guest Mode</button></div>\`;
+        <div class="backup-actions"><button class="danger-button" type="button" id="ktExitGuest">Exit Guest Mode</button></div>`;
       section.querySelector("#ktExitGuest").addEventListener("click", exitCurrentMode);
     } else {
-      section.innerHTML = \`
+      section.innerHTML = `
         <h3>Account &amp; Recovery</h3>
         <p class="settings-description">Your records are synced to your KryntTrack account. Connect a verified Gmail address so you can recover your password if you forget it.</p>
         <div class="settings-row"><span>Username</span><strong id="ktAccountUsername"></strong></div>
@@ -366,7 +366,7 @@
         </div>
         <p class="kt-account-status" id="ktRecoveryStatus" role="status" aria-live="polite"></p>
         <p class="kt-account-status" id="ktCloudStatus" role="status" aria-live="polite">Your account data is securely synced to the cloud.</p>
-        <div class="backup-actions"><button class="danger-button" type="button" id="ktAccountSignOut">Log Out</button></div>\`;
+        <div class="backup-actions"><button class="danger-button" type="button" id="ktAccountSignOut">Log Out</button></div>`;
       section.querySelector("#ktAccountUsername").textContent = statusData.username || accountName;
       section.querySelector("#ktRecoveryCurrent").textContent = statusData.emailExact || "Not connected";
       const input = section.querySelector("#ktRecoveryEmail");
