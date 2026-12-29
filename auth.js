@@ -93,26 +93,41 @@
   }
 
   async function callEdge(action, body = {}, accessToken = "") {
-    const headers = {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_KEY
-    };
+    const headers = {};
     if (accessToken) headers.Authorization = "Bearer " + accessToken;
-    const response = await fetch(SUPABASE_URL + "/functions/v1/krynt-auth", {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ action, ...body })
+
+    const { data, error: invokeError } = await client.functions.invoke("krynt-auth", {
+      body: { action, ...body },
+      headers
     });
-    let result = {};
-    try { result = await response.json(); } catch (_) {}
-    if (!response.ok || result.error) {
-      const error = new Error(result.error || "The authentication request could not be completed.");
-      error.code = result.code || "";
-      error.bannedUntil = result.bannedUntil || "";
-      error.remaining = result.remaining || "";
+
+    if (invokeError) {
+      let payload = {};
+      try {
+        if (invokeError.context && typeof invokeError.context.clone === "function") {
+          payload = await invokeError.context.clone().json();
+        }
+      } catch (_) {}
+
+      const message = payload.error ||
+        (invokeError.name === "FunctionsFetchError"
+          ? "Could not connect to KryntTrack's secure service. Check your internet connection and try again."
+          : invokeError.message || "The authentication request could not be completed.");
+      const error = new Error(message);
+      error.code = payload.code || "";
+      error.bannedUntil = payload.bannedUntil || "";
+      error.remaining = payload.remaining || "";
       throw error;
     }
-    return result;
+
+    if (data?.error) {
+      const error = new Error(data.error);
+      error.code = data.code || "";
+      error.bannedUntil = data.bannedUntil || "";
+      error.remaining = data.remaining || "";
+      throw error;
+    }
+    return data || {};
   }
 
   function setMessage(element, message, isError = false) {
@@ -139,7 +154,6 @@
   function initAuthPage() {
     const root = document.getElementById("authApp");
     if (!root) return;
-    startActivityTracking();
 
     const loginPanel = document.getElementById("loginPanel");
     const signupPanel = document.getElementById("signupPanel");
@@ -291,79 +305,6 @@
         location.replace("dashboard.html");
       }
     });
-  }
-
-  let activityTimer = null;
-  let activityStarted = false;
-  function startActivityTracking() {
-    if (activityStarted) return;
-    activityStarted = true;
-
-    // Add ?activityDemo=1 when recording a video. Demo numbers are clearly
-    // identified as simulated and are never stored as real visitor analytics.
-    if (new URLSearchParams(location.search).get("activityDemo") === "1") {
-      sessionStorage.setItem("kryntTrackActivityDemo", "1");
-    }
-    const demoMode = sessionStorage.getItem("kryntTrackActivityDemo") === "1";
-
-    let sessionId = sessionStorage.getItem("kryntTrackActivitySession");
-    if (!sessionId) {
-      sessionId = crypto.randomUUID();
-      sessionStorage.setItem("kryntTrackActivitySession", sessionId);
-    }
-
-    const pill = document.createElement("div");
-    pill.id = "ktActivityStats";
-    pill.textContent = "Checking activity...";
-    document.body.appendChild(pill);
-    if (!document.getElementById("ktActivityStyle")) {
-      const style = document.createElement("style");
-      style.id = "ktActivityStyle";
-      style.textContent = "#ktActivityStats{position:fixed;right:14px;bottom:12px;z-index:9998;padding:8px 11px;border:1px solid rgba(168,85,247,.24);border-radius:999px;background:rgba(18,13,27,.94);color:#cfc2dc;font:10px Inter,sans-serif;box-shadow:0 5px 22px rgba(0,0,0,.2);pointer-events:none;letter-spacing:.1px}#ktActivityStats .kt-demo-tag{color:#c084fc;font-weight:700}@media(max-width:600px){#ktActivityStats{font-size:9px;right:8px;bottom:8px;padding:7px 9px}}";
-      document.head.appendChild(style);
-    }
-
-    let realActive = 0;
-    let realToday = 0;
-    let demoActive = 94 + Math.floor(Math.random() * 49);
-    const render = () => {
-      if (demoMode) {
-        pill.innerHTML = '<span class="kt-demo-tag">DEMO</span> Active: ' + (demoActive + realActive) +
-          ' <span style="opacity:.65">•</span> Real sessions: ' + realActive +
-          ' <span style="opacity:.65">•</span> Today: ' + realToday;
-      } else {
-        pill.textContent = "Active sessions: " + realActive + "  •  Today: " + realToday;
-      }
-    };
-    const ping = async () => {
-      try {
-        const result = await callEdge("activity-ping", { sessionId });
-        realActive = Number(result.activeNow) || 0;
-        realToday = Number(result.activeToday) || 0;
-        render();
-      } catch (_) {
-        if (!demoMode) pill.textContent = "Activity count unavailable";
-        else render();
-      }
-    };
-
-    ping();
-    activityTimer = window.setInterval(ping, 30000);
-    if (demoMode) {
-      window.setInterval(() => {
-        // Small changes every five seconds keep the demo number moving naturally.
-        const movement = 1 + Math.floor(Math.random() * 3);
-        const direction = Math.random() < 0.5 ? -1 : 1;
-        demoActive = Math.max(94, Math.min(142, demoActive + movement * direction));
-        render();
-      }, 5000);
-    }
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") ping();
-    });
-    window.addEventListener("pagehide", () => {
-      if (activityTimer) clearInterval(activityTimer);
-    }, { once: true });
   }
 
   let banRedirecting = false;
@@ -629,7 +570,6 @@
 
   async function bootApp() {
     addCloudStyles();
-    startActivityTracking();
     const mode = localStorage.getItem(MODE_KEY) || "none";
 
     if (mode === "guest") {
