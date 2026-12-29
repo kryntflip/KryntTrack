@@ -114,14 +114,14 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth.js?v=krynt-auth-cloud-20261229"></script>
+<script src="auth.js?v=krynt-auth-cloud-20261229-2"></script>
 <script>
   (async function () {
     try {
       const ready = await window.KryntAuth.bootApp();
       if (!ready) return;
       const script = document.createElement("script");
-      script.src = "business.js?v=krynt-auth-cloud-20261229";
+      script.src = "business.js?v=krynt-auth-cloud-20261229-2";
       script.onload = () => {
         const name = sessionStorage.getItem("kryntTrackUsername") || "Guest";
         const display = document.getElementById("displayUsername");
