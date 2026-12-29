@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=clean-goals-debts-readonly-v2-20261228">
+    <link rel="stylesheet" href="dashboard.css?v=wallet-debt-referral-20261230-1">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; }
@@ -73,6 +73,10 @@
                 <button class="nav-item" data-page="support">
                     <span class="nav-icon">♡</span>
                     <span>Support the Creator</span>
+                </button>
+                <button class="nav-item" data-page="referral">
+                    <span class="nav-icon">♧</span>
+                    <span>Referral</span>
                 </button>
 
                 <button class="nav-item" data-page="faq">
@@ -212,12 +216,7 @@
                 </section>
 
                 <!-- ACCOUNTS -->
-                <section class="page-section" id="accounts">
-                    <div class="section-heading">
-                        <h2>Accounts</h2>
-                        <p>Manage your cash, digital wallets, and account balances.</p>
-                    </div>
-                </section>
+                <section class="page-section" id="accounts"></section>
         <!-- Wallet-only transaction form; accounts.js moves this into the wallet transaction dialog. -->
         <div id="ktTransactionFormSource" style="display:none">
             <form id="transactionForm" class="data-form">
@@ -394,12 +393,18 @@
                                 <small>Enter how many monthly installments were paid before adding this record.</small>
                             </div>
                             <div class="form-group debt-full-width" id="debtPaymentDatesGroup" hidden>
-                                <label for="debtPaymentDates">Payment Due Dates (one date per line)</label>
-                                <textarea id="debtPaymentDates" rows="4" placeholder="2027-01-15&#10;2027-02-15&#10;2027-03-15"></textarea>
-                                <small>Enter one date for every installment month. Use the same date format as transaction dates.</small>
+                                <label for="debtFirstDueDate">First Installment Due Date</label>
+                                <input id="debtFirstDueDate" type="date">
+                                <label for="debtDateMode" style="margin-top:10px;">Due Date Schedule</label>
+                                <select id="debtDateMode">
+                                    <option value="monthly">Repeat monthly on the same day</option>
+                                    <option value="custom">Customize each installment date</option>
+                                </select>
+                                <div id="debtCustomDatesGroup" hidden style="display:grid;gap:9px;margin-top:10px;"></div>
+                                <small>Example: choose June 25 to set July 25, August 25, and the following 25th dates automatically.</small>
                             </div>
-                            <div class="form-group">
-                                <label for="debtDueDate">Due Date (optional)</label>
+                            <div class="form-group" id="debtOneTimeDueDateGroup">
+                                <label for="debtDueDate">Due Date (optional for one-time payments)</label>
                                 <input id="debtDueDate" type="date">
                             </div>
                             <div class="form-group debt-full-width">
@@ -433,6 +438,15 @@
                             <button type="button" class="secondary-button support-copy-button" id="copyGcashNumber"><span aria-hidden="true">▢</span><span>Copy GCash Number</span></button><p class="support-copy-status" id="gcashCopyStatus" role="status" aria-live="polite"></p>
                         </div>
                         </div>
+                    </div>
+                </section>
+
+                <section class="page-section" id="referral">
+                    <div class="section-heading"><h2>Referral</h2></div>
+                    <div class="panel" style="max-width:680px;text-align:center;padding:38px 20px;">
+                        <div style="font-size:32px;color:var(--accent,#a855f7);margin-bottom:10px;" aria-hidden="true">♧</div>
+                        <h3>Coming Soon</h3>
+                        <p style="color:var(--muted);line-height:1.6;">The KryntTrack referral program is currently in development.</p>
                     </div>
                 </section>
 
@@ -622,9 +636,9 @@
           const ready = await window.KryntAuth.bootApp();
           if (!ready) return;
           const files = [
-            "dashboard.js?v=20261230-username-sync-3",
+            "dashboard.js?v=wallet-debt-referral-20261230-1",
             "krynt-chat.js?v=super-krynt-chat-natural-replies-20261228-3",
-            "accounts.js?v=20261230-wallet-limit-4"
+            "accounts.js?v=wallet-debt-referral-20261230-1"
           ];
           for (const src of files) {
             await new Promise((resolve, reject) => {
