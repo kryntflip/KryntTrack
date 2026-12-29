@@ -293,7 +293,7 @@
     const ping = async () => {
       try {
         const result = await callEdge("activity-ping", { sessionId });
-        pill.textContent = "Active now: " + result.activeNow + "  •  Today: " + result.activeToday;
+        pill.textContent = "Active sessions: " + result.activeNow + "  •  Today: " + result.activeToday;
       } catch (_) {
         pill.textContent = "Activity count unavailable";
       }
