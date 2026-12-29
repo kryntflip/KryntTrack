@@ -4,7 +4,7 @@
 
   const SUPABASE_URL = "https://fhoxxhpfwjmjmecrrsqv.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Eety9mq5liP8G3aOPlqAOA_9LOzlznc";
-  const APP_BASE = "https://kryntflip.github.io/KryntTrack/";
+  const APP_BASE = "https://krynttrack.site/";
   const MODE_KEY = "kryntTrackAccessMode";
   const GUEST_SNAPSHOT_KEY = "kryntTrackGuestSnapshot";
   const resetPage = location.pathname.toLowerCase().endsWith("/reset-password.html");
