@@ -153,30 +153,19 @@
     }[char]));
 
   function logoHTML(item, variant = 'picker') {
-    const service = services[item.type];
-    if (!service?.logo) return '';
-
-    const logoClass = variant === 'account'
-      ? 'kt-account-logo'
-      : 'kt-picker-logo';
+    const service = services[item.type] || { name: 'Wallet', color: '#7e22ce' };
+    const logoClass = variant === 'account' ? 'kt-account-logo' : 'kt-picker-logo';
     const size = variant === 'account' ? 40 : 32;
-    const isRemoteLogo = service.logo.startsWith('https://') || service.logo.startsWith('http://');
-    // Google Play serves the app icon as a square image. Request a compact
-    // square rendition and allow the browser's normal referrer behavior.
-    const logoSrc = isRemoteLogo
-      ? service.logo.replace(/=w\d+-h\d+(?:-[^?]*)?$/, '=s128-rw')
-      : new URL(service.logo, logoAssetBase).href;
-
-    return `<img
-      class="${logoClass}"
-      src="${logoSrc}"
-      alt="${safe(service.name)}"
-      width="${size}"
-      height="${size}"
-      loading="eager"
-      decoding="sync"
-      style="display:block;width:${size}px;height:${size}px;min-width:${size}px;min-height:${size}px;object-fit:contain;flex-shrink:0;"
-    >`;
+    const fallback = badge((service.name || 'W').trim().charAt(0).toUpperCase(), service.color || '#7e22ce');
+    const rawLogo = service.logo || '';
+    const isRemoteLogo = rawLogo.startsWith('https://') || rawLogo.startsWith('http://');
+    const logoSrc = rawLogo
+      ? (isRemoteLogo ? rawLogo.replace(/=w\d+-h\d+(?:-[^?]*)?$/, '=s128-rw') : new URL(rawLogo, logoAssetBase).href)
+      : fallback;
+    return `<img class="${logoClass}" src="${logoSrc}" alt="${safe(service.name)}"
+      width="${size}" height="${size}" loading="eager" decoding="async"
+      onerror="this.onerror=null;this.src='${fallback}';"
+      style="display:block;width:${size}px;height:${size}px;min-width:${size}px;min-height:${size}px;object-fit:contain;flex-shrink:0;">`;
   }
 
   function styles() {
@@ -211,6 +200,9 @@
       .kt-history-actions .kt-history-add { flex:1.3; }
       .kt-delete-account-modal .kt-confirm-delete { background:#be3454; }
       .kt-account-top { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+      .kt-account-title-wrap { min-width:0; flex:1; }
+      .kt-account-delete { width:30px;height:30px;flex:0 0 30px;border:1px solid rgba(248,113,113,.28);border-radius:9px;background:rgba(239,68,68,.08);color:#fca5a5;font:600 20px/1 Inter,sans-serif;cursor:pointer; }
+      .kt-account-delete:hover { background:rgba(239,68,68,.18);border-color:rgba(248,113,113,.55); }
       .kt-account-logo, .kt-picker-logo { display:block; flex-shrink:0; border-radius:10px; object-fit:contain; background:transparent; }
       .kt-account-logo { width:40px; height:40px; }
       .kt-picker-logo { width:32px; height:32px; }
@@ -303,10 +295,11 @@
         card.innerHTML = `
           <div class="kt-account-top">
             ${logoHTML(item, 'account')}
-            <div>
+            <div class="kt-account-title-wrap">
               <div class="kt-account-name">${safe(accountTitle)}</div>
               ${serviceSubtitle}
             </div>
+            <button type="button" class="kt-account-delete" data-delete-account="${safe(item.id)}" aria-label="Remove ${safe(accountTitle)}" title="Remove wallet">×</button>
           </div>
           <div class="kt-account-balance">${money(item.balance)}</div>
 `;
@@ -341,15 +334,15 @@
     return `
       <div class="kt-accounts-heading">
         <div>
-          <h3>My Accounts</h3>
+          <h3>Wallets</h3>
           <p>Your cash and digital wallet balances</p>
         </div>
         <button class="kt-add-button" id="ktAddAccount">
-          + Add Account
+          + Add Wallet
         </button>
       </div>
       <div style="color:#95899f;font-size:11.5px">
-        Total Account Balance
+        Total Wallet Balance
       </div>
       <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
       <div class="kt-account-grid" id="ktAccountGrid"></div>
@@ -1394,6 +1387,13 @@
     });
 
     document.addEventListener('click', event => {
+      const deleteButton = event.target.closest('[data-delete-account]');
+      if (deleteButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        showDeleteAccountPrompt(deleteButton.dataset.deleteAccount);
+        return;
+      }
       const card = event.target.closest('.kt-account-card');
       if (card) {
         if (longPressTriggered) {
