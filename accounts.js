@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const username = sessionStorage.getItem('kryntTrackUsername') || 'Admin';
+  const username = sessionStorage.getItem('kryntTrackUsername') || 'Guest';
   const accountKey = 'kryntTrackAccounts_' + username;
   const txKey = 'kryntTrackTransactions';
 
