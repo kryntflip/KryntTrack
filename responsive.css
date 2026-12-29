@@ -1,0 +1,103 @@
+/* KryntTrack adaptive layout layer — desktop, tablet and mobile */
+:root { color-scheme: dark; }
+html { width:100%; min-width:0; overflow-x:hidden; }
+body { width:100%; min-width:0; overflow-x:hidden; }
+*, *::before, *::after { box-sizing:border-box; }
+.app-layout, .main-content, .page-container, .page-section { min-width:0; max-width:100%; }
+.main-content { width:calc(100% - 255px); }
+.page-container { width:100%; padding:clamp(16px,2.5vw,32px); }
+.stats-grid, .content-grid, .debt-summary-grid { min-width:0; }
+.stat-card, .panel, .record-item, .goal-card, .debt-card { min-width:0; }
+.stat-card h3, .panel h3, .record-main, .record-main strong { overflow-wrap:anywhere; }
+img, video, canvas, iframe { max-width:100%; }
+input, select, textarea, button { max-width:100%; font:inherit; }
+input, select, textarea { min-width:0; }
+.table-wrap, .table-responsive, .history-table-wrap, .table-scroll, .transactions-table-wrap {
+  width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+table { max-width:100%; }
+button, a, input, select, textarea { touch-action:manipulation; }
+.menu-button { flex:0 0 40px; }
+.topbar-left { min-width:0; }
+.topbar-left > div { min-width:0; }
+.topbar h1 { overflow-wrap:anywhere; }
+.content-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.data-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.form-group { min-width:0; }
+.form-group input, .form-group select, .form-group textarea { width:100%; min-width:0; }
+.panel-heading { min-width:0; flex-wrap:wrap; }
+.record-item { flex-wrap:wrap; }
+.record-main { flex:1 1 180px; }
+.record-actions { flex:0 0 auto; max-width:100%; flex-wrap:wrap; }
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .page-container { padding:22px; }
+  .content-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .topbar { padding-inline:22px; }
+}
+
+/* Phones and narrow tablets */
+@media (max-width: 760px) {
+  html, body { width:100%; overflow-x:hidden; }
+  .main-content { width:100%; margin-left:0; }
+  .sidebar { width:min( min(86vw, 310px), 310px); min-width:0; max-width:calc(100vw - 42px); }
+  .topbar { width:100%; min-height:66px; height:auto; padding:10px 14px; gap:10px; }
+  .topbar-left { gap:11px; }
+  .topbar-label { font-size:8px; letter-spacing:1px; }
+  .topbar h1 { font-size:clamp(16px,4.5vw,20px); line-height:1.2; }
+  .topbar-user { min-width:0; }
+  .user-info { min-width:0; }
+  .page-container { padding:16px 13px calc(28px + env(safe-area-inset-bottom)); }
+  .welcome-heading, .section-heading { align-items:flex-start; gap:10px; }
+  .welcome-heading h2, .section-heading h2 { font-size:clamp(18px,5vw,22px); line-height:1.25; }
+  .stats-grid, .debt-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+  .stat-card { min-height:104px; padding:13px 11px !important; }
+  .stat-heading { gap:6px; font-size:clamp(10px,2.8vw,12px); }
+  .stat-icon { flex:0 0 auto; }
+  .stat-card h3 { margin-top:10px !important; font-size:clamp(16px,4.3vw,22px) !important; line-height:1.2; }
+  .content-grid { grid-template-columns:minmax(0,1fr) !important; gap:12px; }
+  .panel { padding:15px; margin-bottom:13px; border-radius:12px; }
+  .panel-heading { align-items:flex-start; gap:8px; }
+  .data-form { grid-template-columns:minmax(0,1fr) !important; gap:13px; }
+  .data-form > button, .data-form > .goal-form-actions { grid-column:1/-1; }
+  .form-group input, .form-group select, .form-group textarea { min-height:45px; font-size:16px; }
+  .goal-form-actions { flex-direction:column-reverse; }
+  .goal-form-actions button, .data-form > button { width:100%; min-height:46px; }
+  .record-item { align-items:flex-start; padding:11px; gap:8px; }
+  .record-actions { margin-left:auto; }
+  .date-display { font-size:10px; }
+  .profile-picture-controls { max-width:100%; }
+  .profile-name-controls { width:100%; }
+  .profile-name-controls input { width:100%; }
+  .placeholder-panel { padding:35px 16px; }
+  .table-wrap, .table-responsive, .history-table-wrap, .table-scroll, .transactions-table-wrap { margin-inline:0; }
+  table { min-width:560px; }
+}
+
+/* Small phones */
+@media (max-width: 390px) {
+  .page-container { padding-inline:10px; }
+  .topbar { padding-inline:10px; }
+  .topbar-left { gap:8px; }
+  .menu-button { width:36px; height:36px; flex-basis:36px; }
+  .stats-grid, .debt-summary-grid { gap:8px !important; }
+  .stat-card { min-height:98px; padding:11px 9px !important; }
+  .stat-heading { font-size:10px; }
+  .stat-card h3 { font-size:15.5px !important; }
+  .panel { padding:12px; }
+  .profile-picture-preview { max-width:100%; }
+}
+
+/* Landscape phones: preserve useful space without desktop overflow */
+@media (max-width: 900px) and (orientation:landscape) {
+  .topbar { min-height:58px; }
+  .page-container { padding-block:14px; }
+  .stats-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
