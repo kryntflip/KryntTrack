@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" width="256" height="256" viewBox="0 0 256 256">
   <title>KryntTrack</title>
-  <desc>The KryntTrack K brand mark on a deep purple background.</desc>
-  <rect width="256" height="256" rx="48" fill="#160e22"/>
+  <desc>The KryntTrack K brand mark on the website's deep plum background.</desc>
+  <rect width="256" height="256" fill="#100b18"/>
   <g transform="translate(24 43) scale(1.73)">
     <polygon points="12,10 43,0 43,42 12,72" fill="#a855f7"/>
     <polygon points="43,42 87,0 118,0 53,58" fill="#ffffff"/>
