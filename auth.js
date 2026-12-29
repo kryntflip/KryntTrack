@@ -688,11 +688,68 @@
 
   async function bootResetPage() {
     const message = document.getElementById("resetMessage");
-    const mode = new URLSearchParams(location.search).get("mode");
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("mode");
+    const token = params.get("token") || "";
     const resetForm = document.getElementById("resetPasswordForm");
     const resetPanel = document.getElementById("resetPanel");
     const linkPanel = document.getElementById("linkCompletePanel");
+    const loginLink = document.getElementById("returnToLogin");
 
+    // New Resend links use a one-time token and do not depend on a Supabase
+    // recovery session or on the same browser that requested the email.
+    if (token && (mode === "link" || mode === "reset")) {
+      try {
+        if (mode === "link") {
+          const result = await callEdge("verify-link", { token });
+          if (linkPanel) linkPanel.hidden = false;
+          setMessage(message, result.message || "Your Gmail address has been verified and connected.");
+          if (loginLink) loginLink.hidden = false;
+          return;
+        }
+
+        const check = await callEdge("validate-email-token", { token, purpose: "reset" });
+        if (!check.valid) {
+          setMessage(message, "This password reset link is invalid, expired, or already used. Request a new recovery email.", true);
+          return;
+        }
+        if (resetPanel) resetPanel.hidden = false;
+        if (resetForm) {
+          resetForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            const password = document.getElementById("newPassword")?.value || "";
+            const confirmPassword = document.getElementById("confirmNewPassword")?.value || "";
+            const submit = document.getElementById("resetSubmit");
+            if (password !== confirmPassword) {
+              setMessage(message, "The passwords do not match.", true);
+              return;
+            }
+            if (password.length < 8 || password.length > 128) {
+              setMessage(message, "Your password must be between 8 and 128 characters.", true);
+              return;
+            }
+            if (submit) { submit.disabled = true; submit.textContent = "Updating..."; }
+            try {
+              const result = await callEdge("complete-reset", { token, password });
+              if (resetPanel) resetPanel.hidden = true;
+              setMessage(message, result.message || "Password updated successfully. You can now log in.");
+              if (loginLink) loginLink.hidden = false;
+            } catch (error) {
+              setMessage(message, error.message || "Unable to update the password.", true);
+            } finally {
+              if (submit) { submit.disabled = false; submit.textContent = "Save New Password"; }
+            }
+          }, { once: true });
+        }
+        return;
+      } catch (error) {
+        setMessage(message, error.message || "This secure email link could not be completed.", true);
+        return;
+      }
+    }
+
+    // Compatibility for older Supabase Auth links that were sent before
+    // Resend was connected. New emails will always use the token flow above.
     await new Promise(resolve => setTimeout(resolve, 250));
     const { data: recoveryData, error: recoveryError } = await recoveryClient.auth.getSession();
     const recoverySession = recoveryData?.session;
@@ -738,7 +795,6 @@
             await recoveryClient.auth.signOut();
             if (resetPanel) resetPanel.hidden = true;
             setMessage(message, "Password updated successfully. You can now log in using your username or verified Gmail.");
-            const loginLink = document.getElementById("returnToLogin");
             if (loginLink) loginLink.hidden = false;
           } catch (error) {
             setMessage(message, error.message || "Unable to update the password.", true);
