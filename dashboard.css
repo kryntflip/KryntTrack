@@ -2936,3 +2936,10 @@ body[data-theme="pink"] .kt-global-actions button{background:#f9e6ef!important;c
 body[data-theme="pink"] .kt-fc-bubble.mine{background:linear-gradient(135deg,#bd4c80,#e879a8)!important}
 body[data-theme="pink"] .kt-fc-reply-quote{background:#f9e6ef!important;color:#873c5c!important;border-left-color:#d65b91!important}
 body[data-theme="pink"] .kt-fc-message-actions button{background:#f9e6ef!important;color:#873c5c!important;border-color:#e5b5ca!important}
+
+/* Pink mode: reaction menus must follow the pink social palette too. */
+body[data-theme="pink"] .kt-chat-action-menu{background:#fffafd!important;border-color:#e5b5ca!important;box-shadow:0 12px 35px rgba(117,42,77,.22)!important}
+body[data-theme="pink"] .kt-chat-action-menu button{background:#f9e6ef!important;color:#873c5c!important}
+body[data-theme="pink"] .kt-chat-action-menu button.active{background:#d65b91!important;color:#fff!important}
+body[data-theme="pink"] .kt-chat-reaction-chip{background:#f9e6ef!important;color:#873c5c!important;border-color:#e5b5ca!important}
+body[data-theme="pink"] .kt-chat-reaction-chip.selected{background:#f0cbd9!important;color:#8f2456!important;border-color:#d65b91!important}
