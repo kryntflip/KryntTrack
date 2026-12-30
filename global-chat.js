@@ -17,7 +17,7 @@ page.innerHTML=`
 <div class="section-heading"><div><h2>Global Chat</h2><p class="kt-fc-muted">Talk with the KryntTrack community. Keep it respectful.</p></div></div>
 ${guest?`<article class="panel"><h3>Register to join Global Chat</h3><p class="kt-fc-muted">Global Chat is available to registered KryntTrack accounts. Your Guest Mode finance records remain on this device.</p></article>`:`
 <div class="kt-global-layout"><section class="panel kt-global-chat-panel">
-<div class="kt-fc-chat-head"><div><strong>Community conversation</strong><div class="kt-fc-muted">Messages stay available until you hide them from your own inbox.</div></div><span id="ktGlobalUnread" class="kt-fc-muted">0 unread</span></div>
+<div class="kt-fc-chat-head"><div><strong>Community conversation</strong><div class="kt-fc-muted">Messages automatically disappear 24 hours after they are posted.</div></div><span id="ktGlobalUnread" class="kt-fc-muted">0 unread</span></div>
 <div id="ktGlobalMessages" class="kt-global-messages"><p class="kt-fc-muted">Loading global messages…</p></div>
 <div id="ktGlobalReplyPreview" class="kt-global-reply-preview" hidden></div>
 <form id="ktGlobalCompose" class="kt-global-compose"><textarea id="ktGlobalInput" class="kt-fc-input" maxlength="500" rows="2" placeholder="Message everyone…" required></textarea><button id="ktGlobalSend" class="kt-fc-btn primary" type="submit">Send</button></form>
@@ -42,13 +42,15 @@ const status=(m,bad=false)=>{const el=$('ktGlobalStatus');if(el){el.textContent=
 const username=()=>sessionStorage.getItem('kryntTrackUsername')||'KryntTrack User';
 function quoteText(id){return cache.get(id)?.body||'Earlier message';}
 function bubble(m,receipt){
- const mine=m.sender_id===me,el=document.createElement('article');
+ const isBot=Boolean(m.is_bot),mine=!isBot&&m.sender_id===me,el=document.createElement('article');
  el.className='kt-global-bubble'+(mine?' mine':'');el.dataset.messageId=m.id;
- const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=mine?username():(names.get(m.sender_id)||'KryntTrack User');
+ const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=isBot?(m.bot_name||'Krynt Tambay Bot'):(mine?username():(names.get(m.sender_id)||'KryntTrack User'));
  el.appendChild(head);
+ if(isBot){const tag=document.createElement('span');tag.className='kt-fc-read-state';tag.textContent='BOT';tag.style.marginLeft='7px';head.appendChild(tag);}
  if(m.reply_to_id){const q=document.createElement('div');q.className='kt-fc-reply-quote';q.textContent='↪ '+quoteText(m.reply_to_id);el.appendChild(q);}
  const body=document.createElement('div');body.textContent=m.body;el.appendChild(body);
  const time=document.createElement('span');time.className='kt-fc-time';time.textContent=new Date(m.created_at).toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});el.appendChild(time);
+ if(isBot){const time=document.createElement('span');time.className='kt-fc-time';time.textContent=new Date(m.created_at).toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});el.appendChild(time);return el;}
  const actions=document.createElement('div');actions.className='kt-global-actions';
  const rb=document.createElement('button');rb.type='button';rb.textContent='Reply';rb.addEventListener('click',()=>{reply={id:m.id,body:m.body};const p=$('ktGlobalReplyPreview');p.hidden=false;p.textContent='Replying to: '+m.body.slice(0,100)+'  ·  Cancel';p.onclick=()=>{reply=null;p.hidden=true;};$('ktGlobalInput').focus();});
  const db=document.createElement('button');db.type='button';db.textContent='Delete from my inbox';db.addEventListener('click',async()=>{
@@ -65,13 +67,16 @@ async function loadMessages(markRead=true){
  const box=$('ktGlobalMessages');
  try{
   const [{data:messages,error},{data:inbox,error:inboxError}]=await Promise.all([
-   client.from('kt_global_messages').select('id,sender_id,body,reply_to_id,created_at').order('created_at',{ascending:false}).limit(150),
+   client.from('kt_global_messages').select('id,sender_id,body,reply_to_id,created_at').gt('created_at',new Date(Date.now()-86400000).toISOString()).order('created_at',{ascending:false}).limit(150),
    client.from('kt_global_message_inbox').select('message_id,read_at,deleted_at').eq('user_id',me)
   ]);
   if(error)throw error;if(inboxError)throw inboxError;
+  const {data:botMessages,error:botError}=await client.from('kt_global_bot_messages').select('id,bot_name,body,created_at').gt('created_at',new Date(Date.now()-86400000).toISOString()).order('created_at',{ascending:false}).limit(30);
+  if(botError)throw botError;
+  const merged=[...(messages||[]),...(botMessages||[]).map(m=>({...m,sender_id:null,reply_to_id:null,is_bot:true}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   const receiptMap=new Map((inbox||[]).map(x=>[x.message_id,x]));
-  const visible=(messages||[]).filter(m=>!receiptMap.get(m.id)?.deleted_at).reverse();
-  cache.clear();visible.forEach(m=>cache.set(m.id,m));names.clear();const senderIds=[...new Set(visible.map(m=>m.sender_id))];const nameResult=await client.rpc('kt_global_chat_usernames',{p_user_ids:senderIds});(nameResult.data||[]).forEach(x=>names.set(x.user_id,x.username||'KryntTrack User'));
+  const visible=merged.filter(m=>m.is_bot||!receiptMap.get(m.id)?.deleted_at);
+  cache.clear();visible.forEach(m=>cache.set(m.id,m));names.clear();const senderIds=[...new Set(visible.filter(m=>!m.is_bot).map(m=>m.sender_id))];const nameResult=await client.rpc('kt_global_chat_usernames',{p_user_ids:senderIds});(nameResult.data||[]).forEach(x=>names.set(x.user_id,x.username||'KryntTrack User'));
   const unread=visible.filter(m=>m.sender_id!==me&&!receiptMap.get(m.id)?.read_at);
   $('ktGlobalUnread').textContent=unread.length+' unread';
   const now=new Date().toISOString();
@@ -95,6 +100,7 @@ async function initialize(){
  me=data.user.id;await loadMessages(false);
  channel=client.channel('kt-global-live-'+me)
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'kt_global_messages'},()=>{if(page.classList.contains('active'))loadMessages(true);else loadMessages(false);})
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'kt_global_bot_messages'},()=>{if(page.classList.contains('active'))loadMessages(true);else loadMessages(false);})
  .subscribe();
 }
 $('ktGlobalCompose').addEventListener('submit',async e=>{
