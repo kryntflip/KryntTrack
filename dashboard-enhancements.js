@@ -92,10 +92,10 @@
   if(navBottom && !$('ktSuggestionsNav')){
     const b=document.createElement('button');b.id='ktSuggestionsNav';b.type='button';b.className='nav-item';b.dataset.page='suggestions';
     b.innerHTML='<span class="nav-icon">✎</span><span>Suggestions</span>';
-    const faq=navBottom.querySelector('[data-page="faq"]');faq?.insertAdjacentElement('beforebegin',b);
+    const settingsNav=navBottom.querySelector('[data-page="settings"]');if(settingsNav)settingsNav.insertAdjacentElement('beforebegin',b);else navBottom.appendChild(b);
     const section=document.createElement('section');section.className='page-section';section.id='suggestions';
     section.innerHTML='<div class="section-heading"><h2>Suggestions</h2></div><div class="kt-feature-panel"><h3>Share an idea</h3><p class="kt-feature-muted">Guests and registered users can suggest improvements. Please do not include private information.</p><p class="kt-feature-muted" id="ktSuggestionPostingAs"></p><form id="ktSuggestionForm" style="display:grid;gap:10px"><textarea id="ktSuggestionText" minlength="5" maxlength="2000" required placeholder="Write your suggestion..."></textarea><button class="kt-feature-button primary" type="submit">Submit Suggestion</button><p id="ktSuggestionStatus" class="kt-feature-muted" role="status"></p></form></div><div class="kt-feature-panel"><h3>Community Suggestions</h3><div id="ktSuggestionList" style="display:grid;gap:10px">Loading suggestions…</div></div>';
-    $('faq')?.insertAdjacentElement('beforebegin',section);
+    const settingsSection=$('settings');if(settingsSection)settingsSection.insertAdjacentElement('beforebegin',section);else pageContainer.appendChild(section);
     const guestTokenKey='ktGuestEditToken';
     function guestToken(){let t=localStorage.getItem(guestTokenKey);if(!t){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);t=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(guestTokenKey,t);}return t;}
     const isGuest=localStorage.getItem('kryntTrackAccessMode')==='guest';
