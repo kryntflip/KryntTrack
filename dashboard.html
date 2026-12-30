@@ -91,7 +91,7 @@
                 </a>
 
                 <button class="nav-item" data-page="support"><span class="nav-icon">✦</span><span>Premium</span></button>
-                <button class="nav-item" data-page="admin" id="ktPremiumMembersNav" hidden><span class="nav-icon">♛</span><span>Premium Members</span></button>
+                <button class="nav-item" data-page="premium-members" id="ktPremiumMembersNav"><span class="nav-icon">♛</span><span>Premium Members</span></button>
                 <button class="nav-item" data-page="admin" id="ktAdminNav" hidden><span class="nav-icon">♙</span><span>Admin Panel</span></button>
                 <button class="nav-item" data-page="referral">
                     <span class="nav-icon">♧</span>
@@ -463,7 +463,6 @@
                 <!-- PREMIUM -->
                 <section class="page-section" id="support">
                     <div class="section-heading"><div><h2>KryntTrack Premium</h2><p>More room for every part of your financial life.</p></div></div>
-                    <div class="panel" id="ktPinkTrialPanel" style="margin-bottom:14px"><div class="panel-heading"><div><h3>Free Pink Theme Trial</h3><p>Redeem your one-time 6-hour Pink Theme access, even if your account was created earlier.</p></div></div><button type="button" class="secondary-button" id="ktRedeemPinkTrial">Redeem 6-Hour Trial</button><p id="ktPinkTrialMessage" class="settings-description" role="status" aria-live="polite"></p></div>
                     <div class="kt-premium-shell">
                         <div class="kt-premium-hero" id="ktPremiumHero">
                             <div class="kt-premium-eyebrow"><span>✦</span> PREMIUM MEMBERSHIP</div>
@@ -490,6 +489,10 @@
                         <div id="ktPremiumRequestStatus" class="kt-premium-request" hidden><div class="kt-premium-request-icon">✓</div><div class="kt-premium-request-copy"><strong id="ktPremiumRequestTitle">Payment submitted</strong><p id="ktPremiumRequestBody"></p><button type="button" class="secondary-button" id="ktOpenAdminPremiumChat">Open Admin Chat</button></div></div>
                     </div>
                 </section>
+                <section class="page-section" id="premium-members">
+                    <div class="section-heading"><div><h2>Premium Members</h2><p>Meet the members supporting KryntTrack Premium.</p></div></div>
+                    <div class="panel"><h3 id="ktPremiumUsersHeading">Premium Members</h3><div id="ktPremiumUsersList" style="display:grid;gap:10px;margin-top:14px;"><p style="color:var(--muted)">Loading Premium members…</p></div></div>
+                </section>
                 <section class="page-section" id="admin" hidden>
                     <div class="section-heading"><div><h2>Admin Panel</h2><p>Search registered accounts and manage Premium access.</p></div></div>
                     <div class="panel" style="max-width:760px;">
@@ -503,9 +506,6 @@
                         <hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">
                         <h3>Premium Payment Requests</h3><p style="color:var(--muted);font-size:12px;">Verify each GCash payment before approving Premium access.</p>
                         <div id="ktPremiumRequests" style="display:grid;gap:10px;"></div>
-                        <hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">
-                        <h3 id="ktPremiumUsersHeading">Premium Members (0)</h3><p style="color:var(--muted);font-size:12px;">Active Premium members, displayed in membership-number order.</p>
-                        <div id="ktPremiumUsersList" style="display:grid;gap:10px;"></div>
                     </div>
                 </section>
 
@@ -614,9 +614,10 @@
                         </div>
                     </div>
 
+                    <div class="panel settings-panel" id="ktPinkTrialPanel" style="margin-bottom:14px"><h3>Free Pink Theme Trial</h3><p class="settings-description">Redeem your one-time 6-hour Pink Theme access here. Existing accounts are eligible if they have not redeemed it before.</p><button type="button" class="secondary-button" id="ktRedeemPinkTrial">Redeem 6-Hour Trial</button><p id="ktPinkTrialMessage" class="settings-description" role="status" aria-live="polite"></p></div>
                     <div class="panel settings-panel theme-settings-panel">
                         <h3>Theme</h3>
-                        <p class="settings-description">Purple is available to everyone. Pink Theme is a Premium benefit, with a 6-hour free trial for new accounts.</p>
+                        <p class="settings-description">Purple is available to everyone. Pink Theme is a Premium benefit, with a one-time 6-hour trial you can redeem here.</p>
                         <div class="theme-choice-row">
                             <label class="theme-choice">
                                 <input type="radio" name="dashboardTheme" value="default">
@@ -626,7 +627,7 @@
                             <label class="theme-choice">
                                 <input type="radio" name="dashboardTheme" value="pink">
                                 <span class="theme-swatch theme-swatch-pink"></span>
-                                <span><strong>Pink Theme <span aria-hidden="true">✦</span></strong><small>Premium · 6-hour new-account trial</small></span>
+                                <span><strong>Pink Theme <span aria-hidden="true">✦</span></strong><small>Premium · one-time 6-hour trial</small></span>
                             </label>
                         </div>
                         <p id="ktPinkThemeStatus" class="settings-description" role="status" aria-live="polite">Checking Pink Theme access…</p>
@@ -721,7 +722,7 @@
           const files = [
             "currency-settings.js?v=20261231-cloud-settings-1",
             "dashboard.js?v=20261231-premium-settings-3",
-            "pink-theme.js?v=20261231-redeemable-pink-trial-1",
+            "pink-theme.js?v=20261231-settings-only-trial-2",
             "krynt-chat.js?v=sidebar-music-stability-20261230-6",
             "background-music.js?v=20261231-cloud-music-1",
             "accounts.js?v=20261231-premium-slots-1",
@@ -735,8 +736,9 @@
             "notifications.js?v=notifications-social-live-20261231-3",
             "affinity.js?v=20261231-affinity-logos-1",
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
-            "premium-admin.js?v=20261231-premium-admin-5",
-            "premium-purchase.js?v=20261231-premium-checkout-stage-2"
+            "premium-admin.js?v=20261231-admin-members-access-6",
+            "premium-purchase.js?v=20261231-premium-checkout-stage-2",
+            "premium-members.js?v=20261231-public-members-1"
           ];
           const failedScripts = [];
           // Start every download immediately, while async=false preserves dependency order.
