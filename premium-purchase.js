@@ -143,9 +143,9 @@
     const reference = $("ktPremiumReference")?.value.trim() || "";
     const date = $("ktPremiumPaidDate")?.value || "";
     const time = $("ktPremiumPaidTime")?.value || "";
-    const phone = $("ktPremiumSenderPhone")?.value.trim() || "";
-    if (!reference || !date || !time || !phone) {
-      message(status, "Complete all payment details first.", true);
+    const phone = "Not provided";
+    if (!reference || !date || !time) {
+      message(status, "Enter the reference number, payment date, and time.", true);
       return;
     }
     const paidAt = new Date(date + "T" + time);
