@@ -39,7 +39,7 @@ const homeNav=document.createElement('button');homeNav.id='ktHomeNav';homeNav.ty
 const friendsNav=document.createElement('button');friendsNav.id='ktFriendsNav';friendsNav.type='button';friendsNav.className='kt-bottom-nav-item';friendsNav.innerHTML='<span class="kt-bottom-nav-icon">♧</span><span>Friends</span>';
 const chatNav=document.createElement('button');chatNav.id='ktChatNav';chatNav.type='button';chatNav.className='kt-bottom-nav-item';chatNav.innerHTML='<span class="kt-bottom-nav-icon">✉</span><span>Chat</span><span id="ktFcNavBadge" class="kt-fc-nav-badge" hidden>0</span>';
 const profileNav=document.createElement('button');profileNav.id='ktProfileNav';profileNav.type='button';profileNav.className='kt-bottom-nav-item';profileNav.innerHTML='<span class="kt-bottom-nav-icon">◎</span><span>Profile</span>';
-bottomNav.append(homeNav,friendsNav,chatNav,profileNav);document.body.appendChild(bottomNav);
+homeNav.classList.add('active');bottomNav.append(homeNav,friendsNav,chatNav,profileNav);document.body.appendChild(bottomNav);
 const page=document.createElement('section');page.id='ktFriendsChat';page.className='page-section';
 page.innerHTML=`
 <div class="section-heading"><div><h2>Friends & Chat</h2><p class="kt-fc-muted">Find people on KryntTrack and chat privately with your friends.</p></div></div>
