@@ -23,6 +23,15 @@
     <link rel="stylesheet" href="responsive.css?v=20261229-1">
     <style>
         .music-settings-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .overview-music-card{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:16px 18px;border:1px solid rgba(168,85,247,.24);background:linear-gradient(110deg,rgba(55,28,78,.72),rgba(18,13,27,.96))}
+        .overview-music-art{width:54px;height:54px;flex:0 0 54px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#6d28d9,#a855f7)}
+        .overview-music-info{flex:1;min-width:0}.overview-music-eyebrow{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#c4b5fd}
+        .overview-music-info h3{margin:5px 0;font-size:15px}.overview-music-status{margin:0;color:var(--muted);font-size:11px}
+        .overview-music-controls{display:flex;gap:7px;flex-wrap:wrap}.overview-music-controls button{padding:8px 11px;font-size:11px}
+        .kt-music-visualizer{height:25px;display:flex;align-items:center;gap:3px}.kt-music-visualizer i{display:block;width:3px;height:7px;border-radius:4px;background:#fff;opacity:.85}
+        .kt-music-visualizer.is-playing i{animation:ktMusicBars .7s ease-in-out infinite alternate}.kt-music-visualizer.is-playing i:nth-child(2){animation-delay:.15s}.kt-music-visualizer.is-playing i:nth-child(3){animation-delay:.3s}.kt-music-visualizer.is-playing i:nth-child(4){animation-delay:.1s}.kt-music-visualizer.is-playing i:nth-child(5){animation-delay:.25s}
+        @keyframes ktMusicBars{from{height:5px}to{height:24px}}
+        @media(max-width:600px){.overview-music-card{align-items:flex-start;flex-wrap:wrap}.overview-music-controls{width:100%}}
     </style>
 
 </head>
@@ -191,6 +200,22 @@
                         </article>
 
                     </div>
+
+                    <article class="panel overview-music-card" id="overviewMusicCard">
+                        <div class="overview-music-art" aria-hidden="true">
+                            <span class="kt-music-visualizer"><i></i><i></i><i></i><i></i><i></i></span>
+                        </div>
+                        <div class="overview-music-info">
+                            <div class="overview-music-eyebrow">KRYNTTRACK BACKGROUND MUSIC</div>
+                            <h3>AJR – The Good Part</h3>
+                            <p id="overviewMusicStatus" class="overview-music-status">Checking music status…</p>
+                        </div>
+                        <div class="overview-music-controls">
+                            <button type="button" class="secondary-button" id="overviewMusicPlay">Play</button>
+                            <button type="button" class="secondary-button" id="overviewMusicPause">Pause</button>
+                            <button type="button" class="danger-button" id="overviewMusicOff">Off</button>
+                        </div>
+                    </article>
 
                     <div class="overview-section-kicker overview-goals-kicker">YOUR PLAN</div>
                     <div class="content-grid">
@@ -668,10 +693,10 @@
           const files = [
             "dashboard.js?v=overview-debt-validation-page-state-20261230-1",
             "krynt-chat.js?v=pink-bot-logo-public-ratings-20261230-1",
-            "background-music.js?v=20261230-1",
+            "background-music.js?v=20261230-2",
             "accounts.js?v=account-slots-fix-20261230-1",
             "dashboard-enhancements.js?v=account-slots-overview-delete-20261230-1",
-            "friends-chat.js?v=20261230-1"
+            "friends-chat.js?v=20261230-2"
           ];
           for (const src of files) {
             await new Promise((resolve, reject) => {
