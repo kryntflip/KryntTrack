@@ -76,6 +76,11 @@ function initializeCurrencySettings(){
   if(typeof window.renderDashboard==='function')window.renderDashboard();
  });
 }
+window.addEventListener('krynttrack:cloud-data-loaded',()=>{
+ const select=document.getElementById('ktCurrencySelect');
+ if(select){select.value=get();const preview=document.getElementById('ktCurrencyPreview');const item=currencies.find(([code])=>code===select.value)||currencies.find(([code])=>code==='PHP');if(preview)preview.textContent=item[2]+'  '+item[0]+' · '+item[1];}
+ window.dispatchEvent(new CustomEvent('kt-currency-changed',{detail:{currency:get()}}));
+});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initializeCurrencySettings,{once:true});
 else initializeCurrencySettings();
 })();
