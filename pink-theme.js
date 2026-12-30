@@ -30,9 +30,9 @@
     if (premium) status.textContent = "Pink Theme unlocked · Premium member";
     else if (expiry && expiry > Date.now()) {
       const left = expiry - Date.now();
-      status.textContent = "Free Pink Theme trial · " + Math.floor(left / 3600000) + "h " + Math.floor((left % 3600000) / 60000) + "m remaining";
+      status.textContent = "Free Pink Theme trial · " + Math.floor(left / 60000) + "m " + Math.floor((left % 60000) / 1000) + "s remaining";
     } else if (trialClaimed) status.textContent = "Your free Pink Theme trial has already been used. Premium is required to unlock Pink Theme again.";
-    else status.textContent = "Pink Theme is a Premium feature. Redeem your one-time 6-hour trial in Settings.";
+    else status.textContent = "Pink Theme is a Premium feature. Redeem your one-time 15-minute trial in Settings.";
   }
 
   async function refresh() {
@@ -77,7 +77,7 @@
       return;
     }
     if (button) { button.disabled = true; button.textContent = "Redeeming…"; }
-    if (message) message.textContent = "Activating your 6-hour Pink Theme trial…";
+    if (message) message.textContent = "Activating your 15-minute Pink Theme trial…";
     try {
       const { data, error } = await client.rpc("kt_claim_pink_theme_trial");
       if (error) throw error;
@@ -85,14 +85,14 @@
       allowed = !!expiry && expiry > Date.now();
       renderAccess();
       trialClaimed = true;
-      if (message) message.textContent = "Your free 6-hour Pink Theme trial is now active. Select Pink Theme above to use it.";
+      if (message) message.textContent = "Your free 15-minute Pink Theme trial is now active. Select Pink Theme above to use it.";
       setTheme("pink");
       window.KryntPinkThemeAllowed = allowed;
       window.dispatchEvent(new CustomEvent("krynttrack:pink-theme-access", {detail:{allowed,premium,expiresAt:expiry}}));
     } catch (error) {
       if (message) message.textContent = error.message || "Could not redeem the Pink Theme trial.";
     } finally {
-      if (button) { button.disabled = false; button.textContent = "Redeem 6-Hour Trial"; }
+      if (button) { button.disabled = false; button.textContent = "Redeem 15-Minute Trial"; }
     }
   }
 
@@ -105,8 +105,15 @@
   window.addEventListener("krynttrack:entitlement-updated", () => refresh().catch(console.warn));
   window.addEventListener("focus", () => refresh().catch(console.warn));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh().catch(console.warn); });
-  setTheme("default", false);
-  refresh().catch(error => { console.warn("Pink Theme access check failed:", error); allowed = false; renderAccess(); setTheme("default", false); });
+  const savedTheme = localStorage.getItem(STORAGE) === "pink" ? "pink" : "default";
+  document.body.classList.add("kt-theme-pending");
+  refresh().then(() => {
+    if (savedTheme === "pink" && allowed) setTheme("pink", false);
+    else setTheme("default", false);
+  }).catch(error => {
+    console.warn("Pink Theme access check failed:", error);
+    allowed = false; renderAccess(); setTheme("default", false);
+  }).finally(() => document.body.classList.remove("kt-theme-pending"));
   window.setInterval(() => {
     if (expiry && expiry <= Date.now()) { allowed = false; renderAccess(); setTheme("default"); }
     else renderAccess();
