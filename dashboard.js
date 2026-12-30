@@ -75,6 +75,7 @@ const pageNames = {
     referral: "Referral",
     reviews: "Rate KryntTrack",
     settings: "Profile",
+    customization: "Super Krynt Skins",
     suggestions: "Suggestions",
     calculator: "Calculator"
 };
