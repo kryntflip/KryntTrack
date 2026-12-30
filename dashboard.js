@@ -189,31 +189,9 @@ document.addEventListener("keydown", event => {
             hasExistingReview = false;
             if (guestMode) {
                 const guestUsername = sessionStorage.getItem("kryntTrackUsername") || "";
-                if (/^Guest[0-9]+$/.test(guestUsername)) {
-                    const { data: ownReview, error: ownReviewError } = await client
-                        .from("kt_website_ratings")
-                        .select("stars,comment")
-                        .eq("username", guestUsername)
-                        .is("user_id", null)
-                        .maybeSingle();
-                    if (ownReviewError) throw ownReviewError;
-                    if (ownReview) {
-                        hasExistingReview = true;
-                        selectedStars = Number(ownReview.stars);
-                        commentInput.value = ownReview.comment || "";
-                        submit.textContent = "Already Rated";
-                        submit.disabled = true;
-                        status.textContent = "This guest account has already submitted its rating.";
-                        paintStars();
-                    } else {
-                        submit.disabled = false;
-                        submit.textContent = "Submit Rating";
-                        status.textContent = "You are rating as " + guestUsername + ".";
-                    }
-                } else {
-                    submit.disabled = true;
-                    status.textContent = "Your guest username is still loading. Refresh and try again.";
-                }
+                submit.disabled = false;
+                submit.textContent = "Submit Rating";
+                status.textContent = "You are rating as " + guestUsername + ".";
             } else {
                 const { data: sessionData } = await client.auth.getSession();
                 const currentUserId = sessionData.session?.user?.id;
@@ -263,8 +241,8 @@ document.addEventListener("keydown", event => {
         try {
             if (guestMode) {
                 const guestUsername = sessionStorage.getItem("kryntTrackUsername") || "";
-                if (!/^Guest[0-9]+$/.test(guestUsername)) {
-                    throw new Error("Your guest username is not ready. Refresh and try again.");
+                if (!guestUsername.trim()) {
+                    throw new Error("Your guest username is not available. Refresh and try again.");
                 }
                 const { error } = await client.rpc("kt_submit_guest_website_rating", {
                     p_username: guestUsername,
