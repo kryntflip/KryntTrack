@@ -1470,6 +1470,7 @@
       ?.addEventListener('submit', submitTransaction, true);
 
     renderAccounts();
+    window.addEventListener('kt-currency-changed', renderAccounts);
     window.addEventListener('krynttrack:account-slots-updated', async () => {
       const sessionResult = await window.KryntAuth?.client?.auth.getSession();
       const userId = sessionResult?.data?.session?.user?.id;
