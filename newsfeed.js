@@ -1,50 +1,193 @@
-/* KRYNTTRACK NEWSFEED */
+/* KRYNTTRACK NEWSFEED — INSTAGRAM-STYLE POSTS + MESSENGER DRAG REACTIONS */
 (() => {
 'use strict';
-const client=window.KryntAuth?.client;if(!client||document.getElementById('ktNewsfeed'))return;
-const sidebar=document.querySelector('.sidebar-nav'),pages=document.querySelector('.page-container');if(!sidebar||!pages)return;
-const nav=document.createElement('button');nav.type='button';nav.className='nav-item';nav.dataset.page='newsfeed';nav.innerHTML='<span class="nav-icon">▤</span><span>Newsfeed</span>';
-const an=sidebar.querySelector('[data-page="accounts"]');if(an)an.insertAdjacentElement('afterend',nav);else sidebar.append(nav);
-const page=document.createElement('section');page.id='newsfeed';page.className='page-section';
+const client=window.KryntAuth?.client;
+if(!client||document.getElementById('ktNewsfeed'))return;
+const sidebar=document.querySelector('.sidebar-nav'),pages=document.querySelector('.page-container');
+if(!sidebar||!pages)return;
+const nav=document.createElement('button');
+nav.type='button';nav.className='nav-item';nav.dataset.page='newsfeed';
+nav.innerHTML='<span class="nav-icon">▤</span><span>Newsfeed</span>';
+const accountsNav=sidebar.querySelector('[data-page="accounts"]');
+if(accountsNav)accountsNav.insertAdjacentElement('afterend',nav);else sidebar.append(nav);
+const page=document.createElement('section');
+page.id='newsfeed';page.className='page-section';
 page.innerHTML=`<style>
-.kt-nf-wrap{max-width:820px;margin:0 auto;display:grid;gap:14px}.kt-nf-card{background:var(--panel,rgba(19,14,28,.94));border:1px solid var(--border,rgba(168,85,247,.2));border-radius:14px;padding:16px;min-width:0}
-.kt-nf-muted{color:var(--muted,#a99bb6);font-size:12px;line-height:1.5}.kt-nf-input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--border,#49345a);background:var(--bg,#0b0811);color:var(--text,#fff);font:inherit;resize:vertical}
-.kt-nf-btn{border:1px solid var(--border,rgba(168,85,247,.3));border-radius:9px;padding:8px 12px;background:rgba(168,85,247,.1);color:var(--text,#ead7ff);font-weight:700;cursor:pointer}
-.kt-nf-btn.primary{background:linear-gradient(110deg,#7e22ce,#a855f7);color:#fff;border-color:transparent}.kt-nf-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
-.kt-nf-author{font-size:13px;font-weight:800}.kt-nf-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:12px 0}.kt-nf-actions{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border,rgba(168,85,247,.15))}
-.kt-nf-comments{display:none;gap:9px;margin-top:12px}.kt-nf-comments.open{display:grid}.kt-nf-comment{padding:10px;border-radius:10px;background:rgba(128,100,150,.08);font-size:12px}.kt-nf-comment.reply{margin-left:22px;border-left:2px solid #a855f7}
-.kt-nf-comment-form{display:flex;gap:7px;margin-top:10px}.kt-nf-comment-form input{min-width:0;flex:1}.kt-nf-comment-tools{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
-.kt-nf-reaction-counts{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.kt-nf-count{font-size:11px;padding:3px 7px;border:1px solid var(--border);border-radius:15px}
-.kt-nf-picker{position:fixed;z-index:100000;display:flex;gap:4px;padding:8px;background:#171020;border:1px solid #68428a;border-radius:24px;box-shadow:0 12px 35px #0009;touch-action:none}
-.kt-nf-picker button{width:38px;height:38px;border:0;border-radius:50%;background:#2a1b38;color:#fff;font-size:23px}.kt-nf-picker button.active{transform:translateY(-9px) scale(1.22);background:#63378b}
-@media(max-width:560px){.kt-nf-card{padding:13px}.kt-nf-comment-form{flex-direction:column}}
+#newsfeed{--nf-line:rgba(168,85,247,.19);--nf-muted:var(--muted,#a99bb6)}
+.kt-nf-wrap{width:min(100%,650px);margin:0 auto;display:grid;gap:18px}
+.kt-nf-compose{background:var(--panel,rgba(19,14,28,.94));border:1px solid var(--nf-line);border-radius:16px;padding:16px}
+.kt-nf-input{width:100%;box-sizing:border-box;padding:12px 13px;border-radius:12px;border:1px solid var(--nf-line);background:var(--bg,#0b0811);color:var(--text,#fff);font:inherit;resize:vertical}
+.kt-nf-btn{border:0;border-radius:9px;padding:8px 12px;background:transparent;color:var(--text,#fff);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kt-nf-btn.primary{background:linear-gradient(110deg,#7e22ce,#a855f7);color:#fff}
+.kt-nf-muted{color:var(--nf-muted);font-size:12px;line-height:1.5}
+.kt-nf-post{overflow:hidden;background:var(--panel,rgba(19,14,28,.94));border:1px solid var(--nf-line);border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.12)}
+.kt-nf-post-head{display:flex;align-items:center;gap:10px;padding:13px 15px}
+.kt-nf-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7e22ce,#d8b4fe);color:white;font-weight:900;font-size:14px;text-transform:uppercase}
+.kt-nf-author-line{min-width:0;flex:1;display:grid;gap:2px}
+.kt-nf-author{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.kt-nf-post-time{font-size:11px;color:var(--nf-muted)}
+.kt-nf-more{color:var(--nf-muted);font-size:20px;line-height:1}
+.kt-nf-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;padding:3px 15px 15px;font-size:14px}
+.kt-nf-counts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 15px 3px;min-height:20px}
+.kt-nf-count{font-size:12px;color:var(--nf-muted)}
+.kt-nf-actions{display:flex;align-items:center;gap:7px;padding:6px 10px;border-top:1px solid var(--nf-line)}
+.kt-nf-actions .kt-nf-btn{min-width:76px;text-align:left}
+.kt-nf-actions .kt-nf-btn:active,.kt-nf-comment-tools .kt-nf-btn:active{background:rgba(168,85,247,.15)}
+.kt-nf-comments{display:none;padding:0 14px 14px}
+.kt-nf-comments.open{display:block}
+.kt-nf-comment-list{display:grid;gap:12px;padding:10px 0}
+.kt-nf-comment{font-size:12px;line-height:1.5;min-width:0}
+.kt-nf-comment.reply{margin-left:22px;padding-left:10px;border-left:2px solid #a855f7}
+.kt-nf-comment-top{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.kt-nf-comment-text{overflow-wrap:anywhere;white-space:pre-wrap}
+.kt-nf-comment-tools{display:flex;align-items:center;gap:4px;margin:3px 0 0 -7px;flex-wrap:wrap}
+.kt-nf-comment-tools .kt-nf-btn{font-size:11px;padding:5px 7px;color:var(--nf-muted)}
+.kt-nf-comment-reactions{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 0 2px}
+.kt-nf-comment-form{display:flex;gap:7px;margin-top:9px}
+.kt-nf-comment-form input{min-width:0;flex:1}
+.kt-nf-comment-form[hidden]{display:none}
+.kt-nf-picker{position:fixed;z-index:100000;display:flex;gap:4px;padding:8px;background:#171020;border:1px solid #68428a;border-radius:26px;box-shadow:0 12px 35px #0009;touch-action:none;user-select:none;-webkit-user-select:none}
+.kt-nf-picker button{width:39px;height:39px;flex:0 0 39px;border:0;border-radius:50%;background:#2a1b38;color:#fff;font-size:23px;transition:transform .08s ease,background .08s ease;touch-action:none}
+.kt-nf-picker button.active{transform:translateY(-9px) scale(1.22);background:#63378b}
+.kt-nf-react-trigger{touch-action:none;-webkit-user-select:none;user-select:none}
+.kt-nf-status{min-height:16px;margin:8px 0 0}
+@media(max-width:560px){.kt-nf-wrap{gap:13px}.kt-nf-post,.kt-nf-compose{border-radius:13px}.kt-nf-comment-form{align-items:stretch}.kt-nf-comment-form .kt-nf-btn{padding:8px}}
 </style>
 <div class="section-heading"><div><h2>Newsfeed</h2><p class="kt-nf-muted">Share updates and connect with the KryntTrack community.</p></div></div>
-<div class="kt-nf-wrap"><form id="ktNfComposer" class="kt-nf-card"><h3 style="margin:0 0 10px">Create a post</h3><textarea id="ktNfPostBody" class="kt-nf-input" maxlength="2000" rows="3" placeholder="What's happening?" required></textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span class="kt-nf-muted">Up to 2,000 characters</span><button class="kt-nf-btn primary" id="ktNfPostButton" type="submit">Post</button></div><p id="ktNfStatus" class="kt-nf-muted" role="status"></p></form><div id="ktNfPosts" class="kt-nf-wrap"><div class="kt-nf-card kt-nf-muted">Loading community posts…</div></div></div>`;
+<div class="kt-nf-wrap">
+<form id="ktNfComposer" class="kt-nf-compose"><h3 style="margin:0 0 10px">Create a post</h3><textarea id="ktNfPostBody" class="kt-nf-input" maxlength="2000" rows="3" placeholder="What's happening?" required></textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span class="kt-nf-muted">Up to 2,000 characters</span><button class="kt-nf-btn primary" id="ktNfPostButton" type="submit">Share</button></div><p id="ktNfStatus" class="kt-nf-muted kt-nf-status" role="status"></p></form>
+<div id="ktNfPosts" class="kt-nf-wrap"><div class="kt-nf-compose kt-nf-muted">Loading community posts…</div></div>
+</div>`;
 pages.append(page);
-const $=id=>document.getElementById(id),kinds=[['heart','❤️','Heart'],['haha','😂','Haha'],['wow','😮','Wow'],['sad','😢','Sad'],['angry','😡','Angry'],['like','👍','Like']];
-let me=null,channel=null,loading=false,picker=null,pickerTarget=null,pickerChoice=null;
+const $=id=>document.getElementById(id);
+const kinds=[['heart','❤️','Heart'],['haha','😂','Haha'],['wow','😮','Wow'],['sad','😢','Sad'],['angry','😡','Angry'],['like','👍','Like']];
+let me=null,channel=null,loading=false,activePicker=null;
 const status=(s,bad=false)=>{const e=$('ktNfStatus');if(e){e.textContent=s||'';e.style.color=bad?'#fb7185':'';}};
 function openPage(){sessionStorage.setItem('kryntTrackCurrentPage','newsfeed');document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x===page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x===nav));const t=$('pageTitle');if(t)t.textContent='Newsfeed';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});loadPosts();}
-nav.addEventListener('click',openPage);if(sessionStorage.getItem('kryntTrackCurrentPage')==='newsfeed')openPage();
-async function namesFor(ids){if(!ids.length)return new Map();try{const {data}=await client.rpc('kt_global_chat_usernames',{p_user_ids:ids});return new Map((data||[]).map(x=>[x.user_id,x.username||'KryntTrack User']));}catch(_){return new Map();}}
-function closePicker(){picker?.remove();picker=null;pickerTarget=null;pickerChoice=null;}
-function chooseAt(x,y){if(!picker)return;const el=document.elementFromPoint(x,y)?.closest('[data-reaction]');picker.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===el));pickerChoice=el?.dataset.reaction||null;}
-function showPicker(target,x,y){closePicker();pickerTarget=target;picker=document.createElement('div');picker.className='kt-nf-picker';kinds.forEach(([key,emoji,label])=>{const b=document.createElement('button');b.type='button';b.dataset.reaction=key;b.textContent=emoji;b.title=label;picker.append(b);});picker.style.left=Math.max(8,Math.min(x-30,innerWidth-270))+'px';picker.style.top=Math.max(8,Math.min(y-58,innerHeight-65))+'px';document.body.append(picker);chooseAt(x,y);target.dataset.longPressed='1';const move=e=>chooseAt(e.clientX,e.clientY);const up=e=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);chooseAt(e.clientX,e.clientY);const selected=pickerChoice;closePicker();if(selected)writeReaction(target.dataset.reactionTable,target.dataset.reactionKey,target.dataset.reactionId,selected);};target.dataset.reactionTable=target.dataset.reactionTable||'';document.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerup',up,{once:true});}
-async function writeReaction(table,keyCol,keyId,reaction){const {data:mine}=await client.from(table).select('id,reaction').eq(keyCol,keyId).eq('user_id',me).maybeSingle();let res;if(mine?.reaction===reaction)res=await client.from(table).delete().eq('id',mine.id);else res=await client.from(table).upsert({[keyCol]:keyId,user_id:me,reaction},{onConflict:keyCol+',user_id'});if(res.error)status(res.error.message,true);await loadPosts();}
-function bindReact(btn,table,keyCol,keyId){btn.dataset.reactionTable=table;btn.dataset.reactionKey=keyCol;btn.dataset.reactionId=keyId;let timer=null,started=false,longPressed=false;btn.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;started=true;longPressed=false;timer=setTimeout(()=>{longPressed=true;showPicker(btn,e.clientX,e.clientY);},350);});btn.addEventListener('pointermove',e=>{if(picker&&started)chooseAt(e.clientX,e.clientY);});const finish=e=>{clearTimeout(timer);if(picker&&started){chooseAt(e.clientX,e.clientY);const selected=pickerChoice;closePicker();if(selected)writeReaction(table,keyCol,keyId,selected);}started=false;};btn.addEventListener('pointerup',finish);btn.addEventListener('pointercancel',()=>{clearTimeout(timer);closePicker();started=false;});btn.addEventListener('contextmenu',e=>e.preventDefault());btn.addEventListener('click',e=>{if(longPressed||btn.dataset.longPressed==='1'){e.preventDefault();longPressed=false;btn.dataset.longPressed='';return;}writeReaction(table,keyCol,keyId,'like');});}
-async function loadPosts(){if(loading||!me)return;loading=true;const box=$('ktNfPosts');try{const {data:posts,error}=await client.from('kt_newsfeed_posts').select('id,author_id,body,created_at').order('created_at',{ascending:false}).limit(50);if(error)throw error;const ids=(posts||[]).map(p=>p.id);const [cr,pr,rr]=await Promise.all([ids.length?client.from('kt_newsfeed_comments').select('id,post_id,parent_comment_id,author_id,body,created_at').in('post_id',ids).order('created_at',{ascending:true}):Promise.resolve({data:[],error:null}),ids.length?client.from('kt_newsfeed_reactions').select('id,post_id,user_id,reaction').in('post_id',ids):Promise.resolve({data:[],error:null}),Promise.resolve({data:[]})]);if(cr.error)throw cr.error;if(pr.error)throw pr.error;const comments=cr.data||[],postReacts=pr.data||[];const commentIds=comments.map(c=>c.id);const {data:commentReacts,error:cre}=commentIds.length?await client.from('kt_newsfeed_comment_reactions').select('id,comment_id,user_id,reaction').in('comment_id',commentIds):{data:[],error:null};if(cre)throw cre;const userIds=[...new Set([...(posts||[]).map(p=>p.author_id),...comments.map(c=>c.author_id)])],names=await namesFor(userIds);box.replaceChildren();if(!posts?.length){const e=document.createElement('div');e.className='kt-nf-card kt-nf-muted';e.textContent='No posts yet. Be the first to share something!';box.append(e);return;}
-posts.forEach(p=>{const card=document.createElement('article');card.className='kt-nf-card';const head=document.createElement('div');head.className='kt-nf-head';const author=document.createElement('strong');author.className='kt-nf-author';author.textContent=names.get(p.author_id)||'KryntTrack User';const date=document.createElement('span');date.className='kt-nf-muted';date.textContent=new Date(p.created_at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});head.append(author,date);const body=document.createElement('div');body.className='kt-nf-body';body.textContent=p.body;
-const pg=postReacts.filter(r=>r.post_id===p.id),counts=document.createElement('div');counts.className='kt-nf-reaction-counts';kinds.forEach(([key,emoji])=>{const n=pg.filter(r=>r.reaction===key).length;if(n){const s=document.createElement('span');s.className='kt-nf-count';s.textContent=emoji+' '+n;counts.append(s);}});
-const actions=document.createElement('div');actions.className='kt-nf-actions';const react=document.createElement('button');react.type='button';react.className='kt-nf-btn';const own=pg.find(r=>r.user_id===me);react.textContent=own?kinds.find(k=>k[0]===own.reaction)?.[1]+' Reacted':'♡ React';bindReact(react,'kt_newsfeed_reactions','post_id',p.id);
-const commentToggle=document.createElement('button');commentToggle.type='button';commentToggle.className='kt-nf-btn';commentToggle.textContent='Comment';actions.append(react,commentToggle);
-const commentArea=document.createElement('div');commentArea.className='kt-nf-comments';commentToggle.addEventListener('click',()=>{commentArea.classList.toggle('open');});
-const list=document.createElement('div');list.className='kt-nf-comments open';const postComments=comments.filter(c=>c.post_id===p.id);postComments.forEach(c=>{const item=document.createElement('div');item.className='kt-nf-comment'+(c.parent_comment_id?' reply':'');const n=document.createElement('strong');n.textContent=(names.get(c.author_id)||'KryntTrack User')+'  ';const txt=document.createElement('span');txt.textContent=c.body;item.append(n,txt);
-const cg=(commentReacts||[]).filter(r=>r.comment_id===c.id),tools=document.createElement('div');tools.className='kt-nf-comment-tools';const rb=document.createElement('button');rb.type='button';rb.className='kt-nf-btn';const mine=cg.find(r=>r.user_id===me);rb.textContent=mine?kinds.find(k=>k[0]===mine.reaction)?.[1]+' Reacted':'♡ React';bindReact(rb,'kt_newsfeed_comment_reactions','comment_id',c.id);const reply=document.createElement('button');reply.type='button';reply.className='kt-nf-btn';reply.textContent='Reply';tools.append(rb,reply);cg.forEach(r=>{});const cc=document.createElement('div');cc.className='kt-nf-reaction-counts';kinds.forEach(([key,emoji])=>{const count=cg.filter(r=>r.reaction===key).length;if(count){const s=document.createElement('span');s.className='kt-nf-count';s.textContent=emoji+' '+count;cc.append(s);}});
-const rf=document.createElement('form');rf.className='kt-nf-comment-form';rf.hidden=true;const ri=document.createElement('input');ri.className='kt-nf-input';ri.maxLength=1000;ri.placeholder='Write a reply…';ri.required=true;const rs=document.createElement('button');rs.type='submit';rs.className='kt-nf-btn primary';rs.textContent='Reply';rf.append(ri,rs);reply.addEventListener('click',()=>{rf.hidden=!rf.hidden;ri.focus();});rf.addEventListener('submit',async e=>{e.preventDefault();const value=ri.value.trim();if(!value)return;rs.disabled=true;const {error}=await client.from('kt_newsfeed_comments').insert({post_id:p.id,parent_comment_id:c.id,author_id:me,body:value});rs.disabled=false;if(error){status(error.message,true);return;}await loadPosts();});item.append(tools,cc,rf);list.append(item);});
-const form=document.createElement('form');form.className='kt-nf-comment-form';form.hidden=true;const input=document.createElement('input');input.className='kt-nf-input';input.maxLength=1000;input.placeholder='Write a comment…';input.required=true;const send=document.createElement('button');send.type='submit';send.className='kt-nf-btn primary';send.textContent='Post comment';form.append(input,send);commentToggle.addEventListener('click',()=>{form.hidden=!form.hidden;if(!form.hidden)input.focus();});form.addEventListener('submit',async e=>{e.preventDefault();const value=input.value.trim();if(!value)return;send.disabled=true;const {error}=await client.from('kt_newsfeed_comments').insert({post_id:p.id,author_id:me,body:value});send.disabled=false;if(error){status(error.message,true);return;}await loadPosts();});commentArea.append(list,form);card.append(head,body,counts,actions,commentArea);box.append(card);});
-}catch(e){box.textContent=e.message||'Could not load the newsfeed.';}finally{loading=false;}}
-$('ktNfComposer').addEventListener('submit',async e=>{e.preventDefault();const body=$('ktNfPostBody').value.trim();if(!body)return;const b=$('ktNfPostButton');b.disabled=true;const {error}=await client.from('kt_newsfeed_posts').insert({author_id:me,body});b.disabled=false;if(error){status(error.message||'Post could not be published.',true);return;}$('ktNfPostBody').value='';status('Your post is published.');await loadPosts();});
-(async()=>{const {data,error}=await client.auth.getUser();if(error||!data?.user){$('ktNfComposer').hidden=true;$('ktNfPosts').textContent='Please sign in to use the Newsfeed.';return;}me=data.user.id;await loadPosts();channel=client.channel('kt-newsfeed-live-'+me).on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_posts'},loadPosts).on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_comments'},loadPosts).on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_reactions'},loadPosts).on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_comment_reactions'},loadPosts).subscribe();})();
-window.addEventListener('beforeunload',()=>{if(channel)client.removeChannel(channel);});
+nav.addEventListener('click',openPage);
+if(sessionStorage.getItem('kryntTrackCurrentPage')==='newsfeed')openPage();
+async function namesFor(ids){if(!ids.length)return new Map();try{const {data,error}=await client.rpc('kt_global_chat_usernames',{p_user_ids:ids});if(error)throw error;return new Map((data||[]).map(x=>[x.user_id,x.username||'KryntTrack User']));}catch(_){return new Map();}}
+function removePicker(){activePicker?.remove();activePicker=null;}
+function makePicker(target,x,y,table,keyCol,keyId,onDone){
+removePicker();
+const picker=document.createElement('div');picker.className='kt-nf-picker';picker.setAttribute('role','group');picker.setAttribute('aria-label','Choose a reaction');
+kinds.forEach(([key,emoji,label])=>{const b=document.createElement('button');b.type='button';b.dataset.reaction=key;b.textContent=emoji;b.title=label;b.setAttribute('aria-label',label);picker.append(b);});
+picker.style.left=Math.max(8,Math.min(x-25,innerWidth-270))+'px';
+picker.style.top=Math.max(8,Math.min(y-65,innerHeight-62))+'px';
+document.body.append(picker);activePicker=picker;
+let choice=null;
+const locate=(px,py)=>{const hit=document.elementFromPoint(px,py)?.closest('.kt-nf-picker [data-reaction]');choice=hit?.dataset.reaction||null;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===hit));};
+locate(x,y);
+const move=e=>{if(e.pointerType==='touch')e.preventDefault();locate(e.clientX,e.clientY);};
+const up=e=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',cancel,true);locate(e.clientX,e.clientY);const selected=choice;removePicker();if(selected)onDone(table,keyCol,keyId,selected);};
+const cancel=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',cancel,true);removePicker();};
+document.addEventListener('pointermove',move,{capture:true,passive:false});
+document.addEventListener('pointerup',up,true);
+document.addEventListener('pointercancel',cancel,true);
+}
+async function writeReaction(table,keyCol,keyId,reaction){
+const {data:mine,error:readError}=await client.from(table).select('id,reaction').eq(keyCol,keyId).eq('user_id',me).maybeSingle();
+if(readError){status(readError.message,true);return;}
+let result;
+if(mine?.reaction===reaction)result=await client.from(table).delete().eq('id',mine.id);
+else result=await client.from(table).upsert({[keyCol]:keyId,user_id:me,reaction},{onConflict:keyCol+',user_id'});
+if(result.error){status(result.error.message,true);return;}
+await loadPosts();
+}
+function bindReact(btn,table,keyCol,keyId){
+btn.classList.add('kt-nf-react-trigger');
+let timer=null,longPressed=false,pointer=null;
+btn.addEventListener('pointerdown',e=>{
+if(e.button!==undefined&&e.button!==0)return;
+pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+longPressed=false;clearTimeout(timer);
+timer=setTimeout(()=>{
+longPressed=true;
+makePicker(btn,pointer.x,pointer.y,table,keyCol,keyId,writeReaction);
+},400);
+});
+const stop=()=>{clearTimeout(timer);timer=null;};
+btn.addEventListener('pointerup',stop);
+btn.addEventListener('pointercancel',()=>{stop();removePicker();});
+btn.addEventListener('contextmenu',e=>e.preventDefault());
+btn.addEventListener('click',e=>{
+if(longPressed){e.preventDefault();e.stopPropagation();longPressed=false;return;}
+writeReaction(table,keyCol,keyId,'like');
+});
+}
+function initials(name){const parts=String(name||'K').trim().split(/\s+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:parts[0]?.slice(0,2)||'K').toUpperCase();}
+function timeLabel(value){return new Date(value).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});}
+function addCounts(holder,rows,key){const total=rows.length;if(!total)return;const summary=document.createElement('span');summary.className='kt-nf-count';const unique=[...new Set(rows.map(r=>r.reaction))].map(k=>kinds.find(x=>x[0]===k)?.[1]||'');summary.textContent=unique.join(' ')+'  '+total+' '+(total===1?'reaction':'reactions');holder.append(summary);}
+async function loadPosts(){
+if(loading||!me)return;loading=true;const box=$('ktNfPosts');
+try{
+const {data:posts,error}=await client.from('kt_newsfeed_posts').select('id,author_id,body,created_at').order('created_at',{ascending:false}).limit(50);
+if(error)throw error;
+const ids=(posts||[]).map(p=>p.id);
+const [cr,pr]=await Promise.all([
+ids.length?client.from('kt_newsfeed_comments').select('id,post_id,parent_comment_id,author_id,body,created_at').in('post_id',ids).order('created_at',{ascending:true}):Promise.resolve({data:[],error:null}),
+ids.length?client.from('kt_newsfeed_reactions').select('id,post_id,user_id,reaction').in('post_id',ids):Promise.resolve({data:[],error:null})
+]);
+if(cr.error)throw cr.error;if(pr.error)throw pr.error;
+const comments=cr.data||[],postReacts=pr.data||[],commentIds=comments.map(c=>c.id);
+const {data:commentReacts,error:cre}=commentIds.length?await client.from('kt_newsfeed_comment_reactions').select('id,comment_id,user_id,reaction').in('comment_id',commentIds):{data:[],error:null};
+if(cre)throw cre;
+const userIds=[...new Set([...(posts||[]).map(p=>p.author_id),...comments.map(c=>c.author_id)])],names=await namesFor(userIds);
+box.replaceChildren();
+if(!posts?.length){const empty=document.createElement('div');empty.className='kt-nf-compose kt-nf-muted';empty.textContent='No posts yet. Be the first to share something!';box.append(empty);return;}
+posts.forEach(p=>{
+const card=document.createElement('article');card.className='kt-nf-post';
+const head=document.createElement('header');head.className='kt-nf-post-head';
+const authorName=names.get(p.author_id)||'KryntTrack User';
+const avatar=document.createElement('div');avatar.className='kt-nf-avatar';avatar.textContent=initials(authorName);
+const authorLine=document.createElement('div');authorLine.className='kt-nf-author-line';
+const author=document.createElement('strong');author.className='kt-nf-author';author.textContent=authorName;
+const date=document.createElement('time');date.className='kt-nf-post-time';date.dateTime=p.created_at;date.textContent=timeLabel(p.created_at);
+authorLine.append(author,date);const more=document.createElement('span');more.className='kt-nf-more';more.textContent='· · ·';head.append(avatar,authorLine,more);
+const body=document.createElement('div');body.className='kt-nf-body';body.textContent=p.body;
+const pg=postReacts.filter(r=>r.post_id===p.id),counts=document.createElement('div');counts.className='kt-nf-counts';addCounts(counts,pg);
+const actions=document.createElement('div');actions.className='kt-nf-actions';
+const react=document.createElement('button');react.type='button';react.className='kt-nf-btn';const own=pg.find(r=>r.user_id===me);react.textContent=(own?kinds.find(k=>k[0]===own.reaction)?.[1]:'♡')+' React';bindReact(react,'kt_newsfeed_reactions','post_id',p.id);
+const commentToggle=document.createElement('button');commentToggle.type='button';commentToggle.className='kt-nf-btn';commentToggle.textContent='▢ Comment';actions.append(react,commentToggle);
+const commentsArea=document.createElement('section');commentsArea.className='kt-nf-comments';
+const list=document.createElement('div');list.className='kt-nf-comment-list';
+const postComments=comments.filter(c=>c.post_id===p.id);
+postComments.forEach(c=>{
+const item=document.createElement('div');item.className='kt-nf-comment'+(c.parent_comment_id?' reply':'');
+const top=document.createElement('div');top.className='kt-nf-comment-top';
+const who=document.createElement('strong');who.textContent=names.get(c.author_id)||'KryntTrack User';
+const txt=document.createElement('span');txt.className='kt-nf-comment-text';txt.textContent=c.body;top.append(who,txt);
+const cg=(commentReacts||[]).filter(r=>r.comment_id===c.id),tools=document.createElement('div');tools.className='kt-nf-comment-tools';
+const rb=document.createElement('button');rb.type='button';rb.className='kt-nf-btn';const mine=cg.find(r=>r.user_id===me);rb.textContent=(mine?kinds.find(k=>k[0]===mine.reaction)?.[1]:'♡')+' React';bindReact(rb,'kt_newsfeed_comment_reactions','comment_id',c.id);
+const reply=document.createElement('button');reply.type='button';reply.className='kt-nf-btn';reply.textContent='Reply';tools.append(rb,reply);
+const cc=document.createElement('div');cc.className='kt-nf-comment-reactions';addCounts(cc,cg);
+const rf=document.createElement('form');rf.className='kt-nf-comment-form';rf.hidden=true;
+const ri=document.createElement('input');ri.className='kt-nf-input';ri.maxLength=1000;ri.placeholder='Reply to '+(names.get(c.author_id)||'this user')+'…';ri.required=true;
+const rs=document.createElement('button');rs.type='submit';rs.className='kt-nf-btn primary';rs.textContent='Send';
+rf.append(ri,rs);reply.addEventListener('click',()=>{rf.hidden=!rf.hidden;if(!rf.hidden)ri.focus();});
+rf.addEventListener('submit',async e=>{e.preventDefault();const value=ri.value.trim();if(!value)return;rs.disabled=true;const {error}=await client.from('kt_newsfeed_comments').insert({post_id:p.id,parent_comment_id:c.id,author_id:me,body:value});rs.disabled=false;if(error){status(error.message,true);return;}await loadPosts();});
+item.append(top,tools,cc,rf);list.append(item);
+});
+const form=document.createElement('form');form.className='kt-nf-comment-form';form.hidden=true;
+const input=document.createElement('input');input.className='kt-nf-input';input.maxLength=1000;input.placeholder='Add a comment…';input.required=true;
+const send=document.createElement('button');send.type='submit';send.className='kt-nf-btn primary';send.textContent='Send';form.append(input,send);
+commentToggle.addEventListener('click',()=>{commentsArea.classList.toggle('open');form.hidden=!form.hidden;if(!form.hidden)input.focus();});
+form.addEventListener('submit',async e=>{e.preventDefault();const value=input.value.trim();if(!value)return;send.disabled=true;const {error}=await client.from('kt_newsfeed_comments').insert({post_id:p.id,author_id:me,body:value});send.disabled=false;if(error){status(error.message,true);return;}await loadPosts();});
+commentsArea.append(list,form);card.append(head,body,counts,actions,commentsArea);box.append(card);
+});
+}catch(e){box.textContent=e.message||'Could not load the newsfeed.';}
+finally{loading=false;}
+}
+$('ktNfComposer').addEventListener('submit',async e=>{e.preventDefault();const body=$('ktNfPostBody').value.trim();if(!body)return;const b=$('ktNfPostButton');b.disabled=true;const {error}=await client.from('kt_newsfeed_posts').insert({author_id:me,body});b.disabled=false;if(error){status(error.message||'Post could not be published.',true);return;}$('ktNfPostBody').value='';status('Your post is shared.');await loadPosts();});
+(async()=>{
+const {data,error}=await client.auth.getUser();
+if(error||!data?.user){$('ktNfComposer').hidden=true;$('ktNfPosts').textContent='Please sign in to use the Newsfeed.';return;}
+me=data.user.id;await loadPosts();
+channel=client.channel('kt-newsfeed-live-'+me)
+.on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_posts'},loadPosts)
+.on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_comments'},loadPosts)
+.on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_reactions'},loadPosts)
+.on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_comment_reactions'},loadPosts).subscribe();
+})();
+window.addEventListener('beforeunload',()=>{removePicker();if(channel)client.removeChannel(channel);});
 })();
