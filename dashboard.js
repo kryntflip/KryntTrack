@@ -79,8 +79,17 @@ const pageNames = {
     calculator: "Calculator"
 };
 
+const DASHBOARD_BUILD = "20261230-debt-validation-overview-v1";
+const DASHBOARD_PAGE_KEY = "kryntTrackCurrentPage";
+const DASHBOARD_BUILD_KEY = "kryntTrackDashboardBuild";
+const dashboardHasUpdate = sessionStorage.getItem(DASHBOARD_BUILD_KEY) !== DASHBOARD_BUILD;
+if (dashboardHasUpdate) {
+    sessionStorage.setItem(DASHBOARD_BUILD_KEY, DASHBOARD_BUILD);
+    sessionStorage.setItem(DASHBOARD_PAGE_KEY, "overview");
+}
 function showPage(page) {
     if (!pageNames[page]) return;
+    sessionStorage.setItem(DASHBOARD_PAGE_KEY, page);
 
     document.querySelectorAll(".page-section").forEach(section => {
         section.classList.toggle("active", section.id === page);
@@ -850,9 +859,38 @@ function renderGoals() {
    PERSONAL DEBT TRACKER
 ===================================== */
 let debts = readStorage("kryntTrackDebts");
+let editingDebtId = null;
 
 function saveDebts() {
     saveStorage("kryntTrackDebts", debts);
+}
+
+
+function validDebtDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+    const date = new Date(value + "T00:00:00");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function debtValidationErrors(debt) {
+    const errors = [];
+    const amount = Number(debt?.amount);
+    const payments = Array.isArray(debt?.payments) ? debt.payments : [];
+    const paid = payments.reduce((sum, payment) => sum + Number(payment?.amount || 0), 0);
+    if (!["owe", "owed"].includes(debt?.direction)) errors.push("Debt direction is missing or invalid.");
+    if (!String(debt?.provider || "").trim() || !String(debt?.person || "").trim()) errors.push("Lender or person name is missing.");
+    if (!Number.isFinite(amount) || amount <= 0) errors.push("Total debt amount must be greater than ₱0.");
+    if (payments.some(p => !Number.isFinite(Number(p?.amount)) || Number(p.amount) <= 0 || (p.lateFee != null && (!Number.isFinite(Number(p.lateFee)) || Number(p.lateFee) < 0)) || !p.date || Number.isNaN(new Date(p.date).getTime()))) errors.push("One or more payment entries are invalid.");
+    if (paid > amount + 0.005) errors.push("Recorded payments exceed the total debt amount.");
+    if (debt?.paymentType === "installment") {
+        const months = Number(debt.installmentMonths), monthly = Number(debt.monthlyPayment);
+        const dates = Array.isArray(debt.installmentDates) ? debt.installmentDates : [];
+        if (!Number.isInteger(months) || months < 1 || !Number.isFinite(monthly) || monthly <= 0 || months * monthly + 0.005 < amount) errors.push("Installment amount and duration do not cover the total debt.");
+        if (!Number.isInteger(Number(debt.installmentsPaid || 0)) || Number(debt.installmentsPaid || 0) < 0 || Number(debt.installmentsPaid || 0) > months) errors.push("Paid installment count is outside the payment plan.");
+        if (dates.length !== months || dates.some((date, index) => !validDebtDate(date) || (index > 0 && date <= dates[index - 1]))) errors.push("Installment due dates are missing, invalid, or not in chronological order.");
+        if (Number(debt.installmentsPaid || 0) * monthly > amount + 0.005) errors.push("Paid installments exceed the total debt amount.");
+    } else if (debt?.paymentType !== "one-time") errors.push("Payment type is missing or invalid.");
+    if (debt?.dueDate && !validDebtDate(debt.dueDate)) errors.push("Due date is invalid.");
+    return errors;
 }
 
 function debtRemaining(debt) {
@@ -874,6 +912,11 @@ function setDebtFormOpen(open) {
 }
 openDebtFormButton?.addEventListener("click", () => setDebtFormOpen(true));
 cancelDebtFormButton?.addEventListener("click", () => {
+    editingDebtId = null;
+    const heading = debtFormPanel?.querySelector(".panel-heading h3");
+    if (heading) heading.textContent = "New Debt Record";
+    const submit = debtForm?.querySelector('[type="submit"]');
+    if (submit) submit.textContent = "Save Debt";
     debtForm?.reset();
     if (debtOtherGroup) debtOtherGroup.hidden = true;
     if ($("debtPerson")) $("debtPerson").required = false;
@@ -959,6 +1002,7 @@ if (debtProvider && debtOtherGroup) {
         if (!isOther && customName) customName.value = "";
     });
 }
+
 if (debtForm) {
     debtForm.addEventListener("submit", event => {
         event.preventDefault();
@@ -967,8 +1011,6 @@ if (debtForm) {
         const customName = $("debtPerson") ? $("debtPerson").value.trim() : "";
         const person = provider === "Other" ? customName : provider;
         const amount = Number($("debtAmount").value);
-        const dueDate = $("debtDueDate").value;
-        const note = $("debtNote").value.trim();
         const paymentType = debtPaymentType ? debtPaymentType.value : "one-time";
         const installmentMonths = paymentType === "installment" ? Number($("debtInstallmentMonths").value) : null;
         const monthlyPayment = paymentType === "installment" ? Number($("debtMonthlyPayment").value) : null;
@@ -978,44 +1020,83 @@ if (debtForm) {
                 ? Array.from(document.querySelectorAll(".debt-custom-installment-date")).map(input => input.value.trim())
                 : monthlyInstallmentDates($("debtFirstDueDate")?.value || "", installmentMonths))
             : [];
-        if (!provider || (provider === "Other" && !customName) || !Number.isFinite(amount) || amount <= 0) {
-            alert("Choose a lender or platform, enter a name for Other / Personal, and provide a valid amount.");
+        const candidate = {
+            id: editingDebtId || "new-debt", direction, provider, person, amount,
+            dueDate: paymentType === "installment" ? (installmentDates[0] || "") : ($("debtDueDate").value || ""),
+            note: $("debtNote").value.trim(), paymentType, installmentMonths, monthlyPayment,
+            installmentDates, installmentsPaid: monthsAlreadyPaid,
+            payments: editingDebtId ? (debts.find(d => String(d.id) === String(editingDebtId))?.payments || []) : []
+        };
+        const errors = debtValidationErrors(candidate);
+        if (provider === "Other" && !customName) errors.unshift("Enter the person or company name.");
+        if (errors.length) {
+            alert("Invalid debt entry. Please correct these details before saving:\n\n• " + errors.join("\n• "));
             return;
         }
-        if (paymentType === "installment" && (
-            !Number.isInteger(installmentMonths) || installmentMonths < 1 ||
-            !Number.isFinite(monthlyPayment) || monthlyPayment <= 0 ||
-            installmentMonths * monthlyPayment < amount ||
-            !Number.isInteger(monthsAlreadyPaid) || monthsAlreadyPaid < 0 || monthsAlreadyPaid > installmentMonths ||
-            installmentDates.length !== installmentMonths ||
-            installmentDates.some(date => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date + "T00:00:00").getTime())) ||
-            monthsAlreadyPaid * monthlyPayment > amount
-        )) {
-            alert("Please review your installment details: the monthly payments must cover the debt amount, paid months must be within the plan, and every installment needs a valid due date.");
-            return;
-        }
-        debts.unshift({
-            id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-            direction, provider, person, amount, dueDate, note, paymentType,
-            installmentMonths, monthlyPayment,
-            installmentDates,
-            installmentsPaid: monthsAlreadyPaid,
-            createdAt: new Date().toISOString(),
-            payments: Array.from({ length: monthsAlreadyPaid }, (_, index) => ({
+        if (editingDebtId) {
+            const index = debts.findIndex(item => String(item.id) === String(editingDebtId));
+            if (index < 0) { alert("This debt record could not be found. Please refresh and try again."); return; }
+            debts[index] = { ...debts[index], ...candidate, id: debts[index].id, updatedAt: new Date().toISOString() };
+        } else {
+            candidate.id = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+            candidate.createdAt = new Date().toISOString();
+            candidate.payments = Array.from({ length: monthsAlreadyPaid }, (_, index) => ({
                 id: "prior-" + index + "-" + Date.now(),
                 amount: Math.min(monthlyPayment, Math.max(0, amount - index * monthlyPayment)),
-                note: "Previously paid installment " + (index + 1),
+                lateFee: 0, note: "Previously paid installment " + (index + 1),
                 date: installmentDates[index] + "T12:00:00"
-            }))
-        });
+            }));
+            debts.unshift(candidate);
+        }
         saveDebts();
+        editingDebtId = null;
         debtForm.reset();
         if (debtOtherGroup) debtOtherGroup.hidden = true;
-        updateDebtPaymentFields();
         if ($("debtPerson")) $("debtPerson").required = false;
+        if ($("debtDateMode")) $("debtDateMode").value = "monthly";
+        if ($("debtCustomDatesGroup")) { $("debtCustomDatesGroup").replaceChildren(); $("debtCustomDatesGroup").hidden = true; }
+        updateDebtPaymentFields();
+        const heading = debtFormPanel?.querySelector(".panel-heading h3");
+        if (heading) heading.textContent = "New Debt Record";
+        const submit = debtForm.querySelector('[type="submit"]');
+        if (submit) submit.textContent = "Save Debt";
         setDebtFormOpen(false);
         renderDebts();
     });
+}
+
+function editDebt(id) {
+    const debt = debts.find(item => String(item.id) === String(id));
+    if (!debt) return;
+    editingDebtId = debt.id;
+    $("debtDirection").value = debt.direction || "owe";
+    debtProvider.value = debt.provider || "";
+    const known = Array.from(debtProvider.options).some(option => option.value === debt.provider);
+    const other = debt.provider === "Other" || !known;
+    if (other) debtProvider.value = "Other";
+    debtOtherGroup.hidden = !other;
+    $("debtPerson").required = other;
+    $("debtPerson").value = other ? (debt.person || "") : "";
+    $("debtAmount").value = debt.amount ?? "";
+    debtPaymentType.value = debt.paymentType || "one-time";
+    updateDebtPaymentFields();
+    $("debtInstallmentMonths").value = debt.installmentMonths || "";
+    $("debtMonthlyPayment").value = debt.monthlyPayment || "";
+    $("debtMonthsPaid").value = debt.installmentsPaid || 0;
+    if (debt.paymentType === "installment") {
+        $("debtDateMode").value = "custom";
+        $("debtFirstDueDate").value = debt.installmentDates?.[0] || "";
+        buildCustomInstallmentDateFields();
+        document.querySelectorAll(".debt-custom-installment-date").forEach((input, index) => input.value = debt.installmentDates?.[index] || "");
+    } else {
+        $("debtDueDate").value = debt.dueDate || "";
+    }
+    $("debtNote").value = debt.note || "";
+    const heading = debtFormPanel?.querySelector(".panel-heading h3");
+    if (heading) heading.textContent = "Edit Debt Record";
+    const submit = debtForm.querySelector('[type="submit"]');
+    if (submit) submit.textContent = "Save Changes";
+    setDebtFormOpen(true);
 }
 
 function recordDebtPayment(id) {
@@ -1030,11 +1111,15 @@ function recordDebtPayment(id) {
         alert("Enter an amount greater than ₱0 and no more than the remaining balance.");
         return;
     }
+    const lateFeeText = prompt("Late payment fee for this payment (₱). Enter 0 if none:", "0");
+    if (lateFeeText === null) return;
+    const lateFee = Number(lateFeeText);
+    if (!Number.isFinite(lateFee) || lateFee < 0) { alert("Late payment fee must be ₱0 or a positive amount."); return; }
     const note = prompt("Payment note (optional):", "") || "";
     if (!Array.isArray(debt.payments)) debt.payments = [];
     debt.payments.unshift({
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-        amount, note: note.trim(), date: new Date().toISOString()
+        amount, lateFee, note: note.trim(), date: new Date().toISOString()
     });
     if (debt.paymentType === "installment" && Number(debt.monthlyPayment) > 0) {
         const totalPaid = debt.payments.reduce((sum, item) => sum + Number(item.amount || 0), 0);
@@ -1071,10 +1156,12 @@ function renderDebts() {
     }
     list.className = "record-list";
     debts.forEach(debt => {
+        const validationErrors = debtValidationErrors(debt);
+        const invalid = validationErrors.length > 0;
         const remaining = debtRemaining(debt);
         const paid = Number(debt.amount) - remaining;
         const card = document.createElement("article");
-        card.className = "debt-card";
+        card.className = "debt-card" + (invalid ? " debt-card-invalid" : "");
         const top = document.createElement("div");
         top.className = "debt-card-top";
         const info = document.createElement("div");
@@ -1104,6 +1191,12 @@ function renderDebts() {
         amounts.className = "debt-amounts";
         amounts.textContent = "Remaining: " + money(remaining) + " • Paid: " + money(paid) + " • Total: " + money(debt.amount);
         card.append(top, amounts);
+        if (invalid) {
+            const warning = document.createElement("p");
+            warning.className = "debt-invalid-warning";
+            warning.textContent = "Invalid entry — please edit this record. " + validationErrors.join(" ");
+            card.appendChild(warning);
+        }
         if (debt.paymentType === "installment") {
             const plan = document.createElement("small");
             plan.className = "debt-note debt-installment-plan";
@@ -1122,7 +1215,7 @@ function renderDebts() {
         }
         const actions = document.createElement("div");
         actions.className = "record-actions debt-actions";
-        if (remaining > 0) {
+        if (remaining > 0 && !invalid) {
             const pay = document.createElement("button");
             pay.type = "button";
             pay.className = "primary-button";
@@ -1130,6 +1223,12 @@ function renderDebts() {
             pay.addEventListener("click", () => recordDebtPayment(debt.id));
             actions.appendChild(pay);
         }
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "secondary-button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => editDebt(debt.id));
+        actions.appendChild(edit);
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "delete-button";
@@ -1154,6 +1253,7 @@ function renderDebts() {
                 paymentTitle.textContent = debt.direction === "owe" ? "Payment made" : "Payment collected";
                 const date = document.createElement("small");
                 date.textContent = new Date(payment.date).toLocaleString("en-US", { month:"short", day:"numeric", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:true, timeZone:"Asia/Manila" }) +
+                    (Number(payment.lateFee || 0) > 0 ? " • Late fee: " + money(payment.lateFee) : "") +
                     (payment.note ? " • " + payment.note : "");
                 paymentInfo.append(paymentTitle, date);
                 const value = document.createElement("span");
@@ -1623,4 +1723,4 @@ initializeDashboardTheme();
 ===================================== */
 
 renderDashboard();
-showPage("overview");
+showPage(dashboardHasUpdate ? "overview" : (sessionStorage.getItem(DASHBOARD_PAGE_KEY) || "overview"));
