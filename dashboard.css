@@ -2671,3 +2671,6 @@ body[data-theme="pink"] .kt-sidebar-logout .nav-icon{color:#d94675!important}
 @media(max-width:700px){.kt-auth-mount{gap:5px}.kt-auth-username{max-width:82px}.kt-global-bubble{max-width:94%}.kt-global-chat-panel{min-height:65vh}}
 
 .kt-auth-role-badge.admin{color:#fff;background:rgba(126,34,206,.32);border:1px solid rgba(192,132,252,.55)}
+
+body[data-theme="pink"] .sidebar-brand h2{color:#fff!important}
+body[data-theme="pink"] .sidebar-brand h2 span{color:#f9a8d4!important}
