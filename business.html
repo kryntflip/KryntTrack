@@ -97,11 +97,16 @@
                 </div>
             </section>
             <section class="page-section" id="sales">
-<div class="section-heading"><div><h2>Point of Sale</h2><p style="color:var(--muted)">Create sales directly from your inventory and automatically deduct stock.</p></div></div>
+<div class="section-heading"><div><h2>Point of Sale</h2><p style="color:var(--muted)">Sell inventory, record payments, automatically update stock, and issue printable receipts.</p></div></div>
 <div class="stats-grid"><article class="stat-card"><div class="stat-heading"><span>Today's Sales</span><span class="stat-icon green">₱</span></div><h3 id="ktPosToday">₱0.00</h3></article><article class="stat-card"><div class="stat-heading"><span>Transactions</span><span class="stat-icon purple">▤</span></div><h3 id="ktPosCount">0</h3></article></div>
 <div class="content-grid" style="align-items:start">
-<section class="panel"><div class="panel-heading"><h3>New Sale</h3></div><form id="ktPosAddForm" class="data-form"><div class="form-group"><label for="ktPosProduct">Product</label><select id="ktPosProduct" required></select></div><div class="form-group"><label for="ktPosQuantity">Quantity</label><input id="ktPosQuantity" type="number" min="1" step="1" value="1" required></div><button type="submit" class="primary-button">Add to Cart</button><p id="ktPosStatus" role="status" style="color:var(--muted)"></p></form><div class="panel-heading" style="margin-top:18px"><h3>Cart</h3></div><div id="ktPosCart"><p style="color:var(--muted)">Your cart is empty.</p></div><div style="display:flex;justify-content:space-between;margin-top:14px"><strong>Total</strong><strong id="ktPosTotal">₱0.00</strong></div><button id="ktPosCheckout" type="button" class="primary-button" style="width:100%;margin-top:12px" disabled>Complete Sale</button></section>
-<section class="panel"><div class="panel-heading"><h3>Recent Sales</h3></div><div id="ktPosHistory" style="display:grid;gap:10px"></div></section>
+<section class="panel"><div class="panel-heading"><h3>New Sale</h3></div>
+<form id="ktPosAddForm" class="data-form"><div class="form-group"><label for="ktPosProduct">Product</label><select id="ktPosProduct" required></select></div><div class="form-group"><label for="ktPosQuantity">Quantity</label><input id="ktPosQuantity" type="number" min="1" step="1" value="1" required></div><button type="submit" class="primary-button">Add to Cart</button><p id="ktPosStatus" role="status" aria-live="polite" style="color:var(--muted)"></p></form>
+<div class="panel-heading" style="margin-top:18px"><h3>Cart</h3></div><div id="ktPosCart"><p style="color:var(--muted)">Your cart is empty.</p></div>
+<div style="display:flex;justify-content:space-between;margin-top:14px"><strong>Total</strong><strong id="ktPosTotal">₱0.00</strong></div>
+<div class="data-form" style="margin-top:18px"><div class="form-group"><label for="ktPosCustomer">Customer (optional)</label><input id="ktPosCustomer" maxlength="80" placeholder="Walk-in Customer"></div><div class="form-group"><label for="ktPosPaymentMethod">Payment Method</label><select id="ktPosPaymentMethod"><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Bank Transfer">Bank Transfer</option><option value="Card">Card</option></select></div><div class="form-group" id="ktPosCashGroup"><label for="ktPosAmountReceived">Amount Received (Cash)</label><input id="ktPosAmountReceived" type="number" min="0" step="0.01" placeholder="Enter cash received"></div><div class="form-group"><label for="ktPosPaymentReference">Payment Reference (optional)</label><input id="ktPosPaymentReference" maxlength="100" placeholder="Reference / transaction ID"></div></div>
+<button id="ktPosCheckout" type="button" class="primary-button" style="width:100%;margin-top:12px" disabled>Complete Sale &amp; Print Receipt</button></section>
+<section class="panel"><div class="panel-heading"><h3>Sales History &amp; Receipts</h3></div><p style="color:var(--muted);font-size:12px;margin-bottom:12px">Reprint a receipt for any saved transaction.</p><div id="ktPosHistory" style="display:grid;gap:10px"></div></section>
 </div></section>
             <section class="page-section" id="purchases"><div class="section-heading"><h2>Purchases</h2></div><div class="placeholder-panel"><div class="placeholder-icon">＋</div><h3>Purchases</h3><span class="business-coming">Coming soon</span></div></section>
             <section class="page-section" id="reports"><div class="section-heading"><h2>Business Reports</h2></div><div class="placeholder-panel"><div class="placeholder-icon">▥</div><h3>Business Reports</h3><span class="business-coming">Coming soon</span></div></section>
@@ -154,7 +159,7 @@
       currencyScript.src = "currency-settings.js?v=currency-settings-20261230-3";
       currencyScript.onload = () => {
       const script = document.createElement("script");
-      script.src = "business.js?v=business-pos-20261230-7";
+      script.src = "business.js?v=business-pos-receipts-20261231-1";
       script.onload = () => {
         const name = sessionStorage.getItem("kryntTrackUsername") || "Guest";
         const display = document.getElementById("displayUsername");
