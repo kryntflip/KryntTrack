@@ -532,6 +532,13 @@
                         </div>
                     </div>
 
+                    <div class="panel settings-panel" data-account-only>
+                        <h3>Delete Website Account</h3>
+                        <p class="settings-description">Permanently delete your KryntTrack login and the personal data linked to it in Supabase. This cannot be undone.</p>
+                        <button class="danger-button" id="deleteWebsiteAccountButton" type="button">Delete My Website Account</button>
+                        <p id="deleteWebsiteAccountStatus" class="backup-status" role="status" aria-live="polite"></p>
+                    </div>
+
                     <div class="panel settings-panel">
                         <h3>App Information</h3>
                         <div class="settings-row">
@@ -659,7 +666,7 @@
             "dashboard.js?v=overview-debt-validation-page-state-20261230-1",
             "krynt-chat.js?v=pink-bot-logo-public-ratings-20261230-1",
             "accounts.js?v=chronological-transactions-20261230-1",
-            "dashboard-enhancements.js?v=daily-reward-toggle-20261230-1"
+            "dashboard-enhancements.js?v=account-slots-overview-delete-20261230-1"
           ];
           for (const src of files) {
             await new Promise((resolve, reject) => {
