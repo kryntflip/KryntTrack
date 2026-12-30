@@ -2510,3 +2510,25 @@ body[data-theme="pink"] .overview-section-kicker { color:#956b7e; }
 body[data-theme="pink"] .debt-invalid-warning { color:#a3264d; background:#fff0f3; border-color:#f0bdca; }
 @media(max-width:760px) { #overview .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } #overview .stat-card { min-height:112px; padding:15px 13px; } }
 @media(max-width:360px) { #overview .stats-grid { grid-template-columns:1fr; } }
+
+
+/* Compact music strip and polished icon controls */
+.overview-music-card{max-width:390px!important;padding:7px 9px!important;gap:8px!important;min-height:0!important}
+.overview-music-art{width:27px!important;height:27px!important;flex-basis:27px!important;border-radius:7px!important}
+.kt-music-visualizer{height:19px!important;gap:2px!important}
+.kt-music-visualizer i{width:2px!important}
+.overview-music-info h3{font-size:11px!important}
+.overview-music-eyebrow{font-size:7px!important;letter-spacing:.8px!important}
+.overview-music-status,.overview-music-note{font-size:8px!important;line-height:1.25!important}
+.overview-music-controls{gap:6px!important}
+.overview-music-controls .music-icon-button{width:28px!important;height:28px!important;padding:0!important;border-radius:9px!important;border:1px solid rgba(216,180,254,.3)!important;background:linear-gradient(145deg,rgba(126,34,206,.25),rgba(35,20,49,.9))!important;color:#ead7ff!important;box-shadow:0 3px 10px rgba(0,0,0,.2);transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.overview-music-controls .music-icon-button:hover{transform:translateY(-1px);border-color:#c084fc!important;background:rgba(126,34,206,.42)!important}
+.overview-music-controls .music-icon-button:active{transform:scale(.94)}
+.overview-music-controls .music-icon-button svg{width:13px!important;height:13px!important}
+.overview-music-controls #overviewMusicOff{color:#fda4af!important;border-color:rgba(251,113,133,.28)!important;background:linear-gradient(145deg,rgba(159,18,57,.2),rgba(35,20,49,.9))!important}
+.kt-fc-nav-badge[hidden]{display:none!important}
+.kt-fc-nav-badge{flex:0 0 auto;min-width:21px;height:21px;font-size:11px;box-shadow:0 0 0 3px rgba(239,68,68,.16),0 2px 8px rgba(239,68,68,.3)}
+body[data-theme="pink"] .sidebar-brand h2 span{color:#f4a6cf!important}
+body[data-theme="pink"] .sidebar-brand h2{color:#fff7fb!important}
+body[data-theme="pink"] .overview-music-controls .music-icon-button{background:linear-gradient(145deg,#71304f,#4b1b35)!important;color:#ffe7f2!important;border-color:#b96b91!important}
+@media(max-width:600px){.overview-music-card{max-width:100%!important;padding:6px 8px!important;gap:7px!important}.overview-music-note{font-size:7.5px!important}.overview-music-art{width:25px!important;height:25px!important;flex-basis:25px!important}}
