@@ -894,9 +894,11 @@ function debtValidationErrors(debt) {
 }
 
 function debtRemaining(debt) {
+    const total = Number(debt?.amount);
+    if (!Number.isFinite(total) || total < 0) return 0;
     const paid = (Array.isArray(debt.payments) ? debt.payments : [])
-        .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-    return Math.max(0, Number(debt.amount || 0) - paid);
+        .reduce((sum, payment) => sum + (Number.isFinite(Number(payment.amount)) ? Number(payment.amount) : 0), 0);
+    return Math.max(0, total - paid);
 }
 
 const debtForm = $("debtForm");
