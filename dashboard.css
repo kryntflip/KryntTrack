@@ -2595,3 +2595,20 @@ body[data-theme="pink"] .kt-feature-button.primary{background:linear-gradient(11
 .kt-fc-chat-head{flex-wrap:wrap}
 .kt-fc-system-open{margin-left:auto}
 @media(max-width:720px){.kt-fc-wrap.is-chat-view .kt-fc-chat{min-height:calc(70vh - 30px)}}
+
+
+/* Fixed floating navigation: visible without scrolling to the document bottom. */
+.kt-bottom-nav{position:fixed;z-index:1200;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px;border:1px solid rgba(168,85,247,.28);border-radius:18px;background:rgba(17,12,25,.94);box-shadow:0 12px 36px rgba(0,0,0,.32),0 2px 12px rgba(0,0,0,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.kt-bottom-nav-item{position:relative;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:12px;background:transparent;color:#b9a9c8;font:600 10px/1.1 Inter,sans-serif;cursor:pointer}
+.kt-bottom-nav-icon{font-size:20px;line-height:1.1}
+.kt-bottom-nav-item.active{background:rgba(168,85,247,.19);color:#e9c8ff}
+.kt-bottom-nav-item:focus-visible{outline:2px solid #c084fc;outline-offset:2px}
+.kt-bottom-nav-item .kt-fc-nav-badge{position:absolute;top:2px;right:calc(50% - 24px);margin:0}
+.page-container{padding-bottom:105px!important}
+body[data-theme="pink"] .sidebar-brand h2{color:#fff!important}
+body[data-theme="pink"] .sidebar-brand h2 span{color:#ec4899!important}
+body[data-theme="pink"] .kt-bottom-nav{background:rgba(255,247,251,.96);border-color:#edbfd2;box-shadow:0 12px 32px rgba(171,72,119,.18)}
+body[data-theme="pink"] .kt-bottom-nav-item{color:#956b7e}
+body[data-theme="pink"] .kt-bottom-nav-item.active{background:#f9e2ec;color:#a32f69}
+@media(min-width:900px){.kt-bottom-nav{bottom:18px}.page-container{padding-bottom:115px!important}}
+@media(max-width:480px){.kt-bottom-nav{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);padding:6px}.kt-bottom-nav-item{min-height:48px;font-size:9px}.kt-bottom-nav-icon{font-size:19px}}
