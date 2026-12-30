@@ -1316,11 +1316,17 @@
       select.after(box);
     }
 
+    const pinkTheme = document.body.dataset.theme === 'pink';
+    const palette = pinkTheme
+      ? { panel:'#fff3f7', border:'#edc4d5', text:'#74334f', muted:'#98677d', active:'#c83f78', hover:'#fbe2ec', divider:'#f0d1df' }
+      : { panel:'#0b0811', border:'#352743', text:'#ffffff', muted:'#95899f', active:'#7e22ce', hover:'#352044', divider:'#352743' };
+
     const tabs = document.createElement('div');
     tabs.style.cssText = 'display:flex;gap:4px;overflow-x:auto;padding:4px;' +
-      'background:#0b0811;border-radius:10px';
+      'background:' + palette.panel + ';border:1px solid ' + palette.border + ';border-radius:10px';
     const list = document.createElement('div');
-    list.style.cssText = 'max-height:240px;overflow-y:auto;margin-top:8px';
+    list.style.cssText = 'max-height:240px;overflow-y:auto;margin-top:8px;' +
+      'background:' + (pinkTheme ? '#fffafd' : '#171020') + ';border:1px solid ' + palette.border + ';border-radius:9px';
     box.replaceChildren(tabs, list);
 
     function showWallets() {
@@ -1334,13 +1340,14 @@
         const row = document.createElement('button');
         row.type = 'button';
         row.className = 'kt-picker-option';
-        row.style.borderBottom = '1px solid #352743';
-        row.style.background = value === select.value ? '#352044' : '';
+        row.style.borderBottom = '1px solid ' + palette.divider;
+        row.style.color = palette.text;
+        row.style.background = value === select.value ? palette.hover : 'transparent';
         row.innerHTML = logoHTML({ type: value }) + `<span>${safe(name)}</span>`;
         row.onclick = () => {
           select.value = value;
           list.querySelectorAll('button').forEach(other => {
-            other.style.background = other === row ? '#352044' : '';
+            other.style.background = other === row ? palette.hover : 'transparent';
           });
         };
         list.appendChild(row);
@@ -1352,10 +1359,11 @@
       tab.type = 'button';
       tab.textContent = text;
       tab.style.cssText = 'flex:1;border:0;border-radius:7px;padding:9px 10px;' +
-        'font-size:12.65px;color:white;background:' + (index === (accountModalCategory === 'savings' ? 1 : 0) ? '#7e22ce' : 'transparent');
+        'font-size:12.65px;font-weight:700;color:' + palette.text + ';background:' +
+        (index === (accountModalCategory === 'savings' ? 1 : 0) ? palette.active : 'transparent');
       tab.onclick = () => {
         tabs.querySelectorAll('button').forEach(other => {
-          other.style.background = other === tab ? '#7e22ce' : 'transparent';
+          other.style.background = other === tab ? palette.active : 'transparent';
         });
         if (index === 0 || index === 1) {
           accountModalCategory = index === 1 ? 'savings' : 'wallet';
