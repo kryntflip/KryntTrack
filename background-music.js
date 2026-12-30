@@ -1,0 +1,86 @@
+/* KryntTrack background music
+ * Audio file: assets/audio/background-music.mp3
+ * Loaded only after the authenticated dashboard has started.
+ */
+(function () {
+  "use strict";
+
+  if (window.KryntBackgroundMusic) return;
+
+  const AUDIO_SRC = "assets/audio/background-music.mp3";
+  const PREF_KEY = "kryntTrackBackgroundMusicEnabled";
+  let audio = null;
+  let initialized = false;
+
+  function status(message) {
+    const node = document.getElementById("musicStatus");
+    if (node) node.textContent = message;
+  }
+
+  function getAudio() {
+    if (audio) return audio;
+    audio = new Audio(AUDIO_SRC);
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 0.35;
+    audio.addEventListener("playing", () => status("Background music is playing."));
+    audio.addEventListener("pause", () => {
+      if (localStorage.getItem(PREF_KEY) === "off") status("Music is off.");
+    });
+    audio.addEventListener("error", () => status("Music file not found. Upload background-music.mp3 to assets/audio."));
+    return audio;
+  }
+
+  async function play() {
+    localStorage.setItem(PREF_KEY, "on");
+    const player = getAudio();
+    try {
+      await player.play();
+      status("Background music is playing.");
+      return true;
+    } catch (error) {
+      status("Tap Play to start music. Your browser blocked automatic playback.");
+      return false;
+    }
+  }
+
+  function pause() {
+    if (audio) audio.pause();
+    status("Music is paused. Press Play to continue.");
+  }
+
+  function off() {
+    localStorage.setItem(PREF_KEY, "off");
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+    status("Music is off.");
+  }
+
+  function initialize() {
+    if (initialized) return;
+    initialized = true;
+    const playButton = document.getElementById("musicPlayButton");
+    const pauseButton = document.getElementById("musicPauseButton");
+    const offButton = document.getElementById("musicOffButton");
+    if (playButton) playButton.addEventListener("click", play);
+    if (pauseButton) pauseButton.addEventListener("click", pause);
+    if (offButton) offButton.addEventListener("click", off);
+
+    if (localStorage.getItem(PREF_KEY) === "off") {
+      status("Music is off.");
+      return;
+    }
+
+    // Attempt autoplay after auth.js has completed login and the dashboard scripts load.
+    play();
+  }
+
+  window.KryntBackgroundMusic = { play, pause, off };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialize, { once: true });
+  } else {
+    initialize();
+  }
+})();
