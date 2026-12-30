@@ -107,11 +107,6 @@
     }
     form.hidden = false;
     buy.hidden = true;
-    const date = $("ktPremiumPaidDate");
-    if (date && !date.value) {
-      const now = new Date();
-      date.value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
-    }
   });
 
   $("ktCopyGcashNumber")?.addEventListener("click", async () => {
@@ -141,16 +136,8 @@
     event.preventDefault();
     const button = $("ktSendPremiumPayment");
     const reference = $("ktPremiumReference")?.value.trim() || "";
-    const date = $("ktPremiumPaidDate")?.value || "";
-    const time = $("ktPremiumPaidTime")?.value || "";
-    const phone = "Not provided";
-    if (!reference || !date || !time) {
-      message(status, "Enter the reference number, payment date, and time.", true);
-      return;
-    }
-    const paidAt = new Date(date + "T" + time);
-    if (Number.isNaN(paidAt.getTime())) {
-      message(status, "Enter a valid payment date and time.", true);
+    if (!reference) {
+      message(status, "Enter your GCash reference number.", true);
       return;
     }
     button.disabled = true;
@@ -161,8 +148,8 @@
       if (!sessionData.session) throw new Error("Please log in again before submitting.");
       const { data, error } = await client.rpc("kt_submit_premium_purchase", {
         p_reference_number: reference,
-        p_paid_at: paidAt.toISOString(),
-        p_sender_phone: phone
+        p_paid_at: null,
+        p_sender_phone: null
       });
       if (error) throw error;
       const requestId = data;
@@ -184,7 +171,7 @@
       message(status, error.message || "Could not submit payment details.", true);
     } finally {
       button.disabled = false;
-      button.textContent = "Send Payment Details";
+      button.textContent = "Submit for verification";
     }
   });
 
