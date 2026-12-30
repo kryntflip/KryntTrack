@@ -185,7 +185,7 @@ document.addEventListener("keydown", event => {
             }
             status.textContent = guestMode
                 ? "You are rating as " + (sessionStorage.getItem("kryntTrackUsername") || "Guest") + ". You may submit multiple reviews."
-                : "You may submit multiple reviews. Published reviews cannot be edited or deleted.";
+                : "You may submit multiple reviews. Star ratings are permanent; you may edit or remove your own comment.";
             submit.disabled = false;
             submit.textContent = "Submit Rating";
             loaded = true;
