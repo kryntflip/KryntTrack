@@ -88,7 +88,6 @@
   }
 
   // Suggestions: public reading, authenticated ownership, or private guest edit token.
-  const navBottom=document.querySelector('.sidebar-bottom');
   if(navBottom && !$('ktSuggestionsNav')){
     const b=document.createElement('button');b.id='ktSuggestionsNav';b.type='button';b.className='nav-item';b.dataset.page='suggestions';
     b.innerHTML='<span class="nav-icon">✎</span><span>Suggestions</span>';
