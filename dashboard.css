@@ -2532,3 +2532,33 @@ body[data-theme="pink"] .sidebar-brand h2 span{color:#f4a6cf!important}
 body[data-theme="pink"] .sidebar-brand h2{color:#fff7fb!important}
 body[data-theme="pink"] .overview-music-controls .music-icon-button{background:linear-gradient(145deg,#71304f,#4b1b35)!important;color:#ffe7f2!important;border-color:#b96b91!important}
 @media(max-width:600px){.overview-music-card{max-width:100%!important;padding:6px 8px!important;gap:7px!important}.overview-music-note{font-size:7.5px!important}.overview-music-art{width:25px!important;height:25px!important;flex-basis:25px!important}}
+
+/* Pink Girl theme shared component coverage */
+body[data-theme="pink"]{--bg:#fff7fb;--sidebar:#fff0f6;--panel:#fffafd;--purple:#d65b91;--light-purple:#e879a8;--text:#482238;--muted:#956b7e;--border:rgba(214,91,145,.24);background:radial-gradient(circle at 70% 0%,rgba(232,121,168,.13),transparent 38%),var(--bg)!important;color:var(--text)!important}
+body[data-theme="pink"] .sidebar{background:rgba(255,240,246,.98)!important;border-right-color:#edc4d5!important}
+body[data-theme="pink"] .topbar{background:rgba(255,247,251,.94)!important;border-bottom-color:#edc4d5!important}
+body[data-theme="pink"] .sidebar-brand h2{color:#fff7fb!important}
+body[data-theme="pink"] .sidebar-brand h2 span{color:#f4a6cf!important}
+body[data-theme="pink"] .nav-item{color:#81566b!important}
+body[data-theme="pink"] .nav-item:hover,body[data-theme="pink"] .nav-item.active{color:#8f2456!important;background:#f9e2ec!important;border-color:#edbfd2!important}
+body[data-theme="pink"] .nav-icon,body[data-theme="pink"] .text-button{color:#c34d82!important}
+body[data-theme="pink"] .menu-button{background:#fff0f6!important;border-color:#e8b9cd!important}
+body[data-theme="pink"] .menu-button span{background:#9c4168!important}
+body[data-theme="pink"] .topbar-label,body[data-theme="pink"] .date-display{color:#956b7e!important}
+body[data-theme="pink"] .panel,body[data-theme="pink"] .placeholder-panel,body[data-theme="pink"] .stat-card{background:linear-gradient(145deg,#fffafd,#fdf0f6)!important;border-color:#edc4d5!important;color:#482238!important}
+body[data-theme="pink"] .panel p,body[data-theme="pink"] .welcome-heading p,body[data-theme="pink"] .section-heading p,body[data-theme="pink"] .stat-heading,body[data-theme="pink"] .stat-card p{color:#956b7e!important}
+body[data-theme="pink"] input:not([type=radio]):not([type=checkbox]),body[data-theme="pink"] textarea,body[data-theme="pink"] select{background:#fff7fb!important;color:#482238!important;border-color:#e6b8cc!important}
+body[data-theme="pink"] .primary-button,body[data-theme="pink"] .kt-fc-btn.primary{background:linear-gradient(110deg,#bd4c80,#e879a8)!important;color:#fff!important;border-color:#d65b91!important}
+body[data-theme="pink"] .secondary-button,body[data-theme="pink"] .kt-fc-btn{background:#f9e6ef!important;color:#873c5c!important;border-color:#e5b5ca!important}
+body[data-theme="pink"] .danger-button{background:#fff0f3!important;color:#a3264d!important;border-color:#efb8c7!important}
+body[data-theme="pink"] .kt-fc-panel{background:#fffafd!important;border-color:#edc4d5!important;color:#482238!important}
+body[data-theme="pink"] .kt-fc-user{background:#fff5f9!important;border-color:#edc4d5!important}
+body[data-theme="pink"] .kt-fc-user.active{background:#f9e2ec!important;border-color:#d65b91!important}
+body[data-theme="pink"] .kt-fc-bubble{background:#f8e6ef!important;color:#482238!important;border-color:#edc4d5!important}
+body[data-theme="pink"] .kt-fc-bubble.mine{background:linear-gradient(135deg,#bd4c80,#e879a8)!important;color:white!important}
+body[data-theme="pink"] .kt-fc-sender{color:#a43e6c!important}
+body[data-theme="pink"] .kt-fc-muted{color:#956b7e!important}
+body[data-theme="pink"] .kt-fc-input{background:#fff7fb!important;color:#482238!important;border-color:#e6b8cc!important}
+.kt-menu-notification-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#ef4444;color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 0 3px rgba(239,68,68,.14)}
+.kt-menu-notification-badge[hidden]{display:none!important}
+.menu-button{position:relative}
