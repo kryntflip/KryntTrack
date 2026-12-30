@@ -564,6 +564,17 @@
     button.textContent = isGuest ? "Exit Guest" : "Log Out";
     button.addEventListener("click", action);
     mount.append(info, button);
+    const sidebarLogout = document.getElementById("ktSidebarLogout");
+    if (sidebarLogout) {
+      sidebarLogout.textContent = "";
+      const icon = document.createElement("span");
+      icon.className = "nav-icon";
+      icon.textContent = "↪";
+      const label = document.createElement("span");
+      label.textContent = isGuest ? "Exit Guest" : "Log Out";
+      sidebarLogout.append(icon, label);
+      sidebarLogout.onclick = action;
+    }
   }
 
   async function signOutAccount() {
