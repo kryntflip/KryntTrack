@@ -367,7 +367,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
    BUSINESS PROFILE NAME
 ===================================== */
 (function initializeBusinessProfile(){
- const key="kryntTrackBusinessName_"+String(username).toLowerCase().replace(/[^a-z0-9_-]/g,"_");
+ const key="kryntTrackBusiness_profileName_"+String(username).toLowerCase().replace(/[^a-z0-9_-]/g,"_");
  const form=$("businessProfileForm"),input=$("businessDisplayName"),status=$("businessProfileStatus");
  if(!input)return;
  input.value=localStorage.getItem(key)||"";
