@@ -199,36 +199,54 @@
       if(day===1)item.style.borderColor='rgba(168,85,247,.7)';
       days.appendChild(item);
     }
-    (async()=>{
-      const status=$('ktRewardStatus'),message=$('ktRewardMessage');
-      if(localStorage.getItem('kryntTrackAccessMode')==='guest'||!client){status.textContent='Registered login required';message.textContent='Day 1 reward: +1 account slot for registered accounts. Days 2–7 are not assigned.';return;}
-      try{
-        const {data:sessionData}=await client.auth.getSession();
-        const user=sessionData?.session?.user;
-        if(!user){status.textContent='Log in to claim';return;}
-        let {data:ent,error}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').eq('user_id',user.id).maybeSingle();
-        if(error)throw error;
-        if(!ent?.day1_claimed_at){
-          const result=await client.rpc('kt_claim_day1_account_slot');
-          if(result.error)throw result.error;
-          const claimed=Array.isArray(result.data)?result.data[0]:result.data;
-          if(claimed?.claimed){
-            window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));
-            ({data:ent,error}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').eq('user_id',user.id).maybeSingle());
-            if(error)throw error;
+    const userId = window.KryntAuthUserId || null;
+    const cacheKey = userId ? 'ktDailyRewardCache:' + userId : '';
+    let cachedEntitlement = null;
+    if(cacheKey){
+      try{cachedEntitlement=JSON.parse(localStorage.getItem(cacheKey)||'null');}catch(_){}
+    }
+    const paintReward = ent => {
+      if(!ent?.day1_claimed_at)return false;
+      status.textContent='Day 1 claimed';
+      message.textContent='You received your one-time Day 1 reward. Your account limit is now 4 slots. Days 2–7: Not assigned.';
+      days.firstElementChild.style.background='rgba(34,197,94,.12)';
+      days.firstElementChild.querySelector('span').textContent='Claimed ✓';
+      return true;
+    };
+    if(localStorage.getItem('kryntTrackAccessMode')==='guest'||!client){
+      status.textContent='Registered login required';
+      message.textContent='Day 1 reward: +1 account slot for registered accounts. Days 2–7 are not assigned.';
+    }else{
+      const cachedClaimed=paintReward(cachedEntitlement);
+      if(!cachedClaimed)status.textContent='Checking reward…';
+      (async()=>{
+        try{
+          const resolvedUserId=userId || (await client.auth.getSession()).data?.session?.user?.id;
+          if(!resolvedUserId){status.textContent='Log in to claim';return;}
+          const {data:ent,error}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').eq('user_id',resolvedUserId).maybeSingle();
+          if(error)throw error;
+          let finalEnt=ent;
+          if(!finalEnt?.day1_claimed_at){
+            const result=await client.rpc('kt_claim_day1_account_slot');
+            if(result.error)throw result.error;
+            const claimed=Array.isArray(result.data)?result.data[0]:result.data;
+            if(claimed?.claimed){
+              finalEnt={...(finalEnt||{}),day1_claimed_at:new Date().toISOString(),base_slots:3,bonus_slots:1};
+              window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));
+            }
           }
+          try{localStorage.setItem('ktDailyRewardCache:'+resolvedUserId,JSON.stringify(finalEnt||{}));}catch(_){}
+          if(!paintReward(finalEnt)){
+            status.textContent='Reward pending';
+            message.textContent='Day 1: +1 account slot. Days 2–7: Not assigned.';
+          }
+        }catch(error){
+          if(!cachedClaimed)status.textContent='Could not load rewards';
+          message.textContent=error.message||'Please refresh and try again.';
+          console.error('Daily rewards:',error);
         }
-        if(ent?.day1_claimed_at){
-          status.textContent='Day 1 claimed';
-          message.textContent='You received your one-time Day 1 reward. Your account limit is now '+(3+(ent.day1_claimed_at?1:0))+' slots. Days 2–7: Not assigned.';
-          days.firstElementChild.style.background='rgba(34,197,94,.12)';
-          days.firstElementChild.querySelector('span').textContent='Claimed ✓';
-        }else{
-          status.textContent='Reward pending';
-          message.textContent='Day 1: +1 account slot. Days 2–7: Not assigned.';
-        }
-      }catch(error){status.textContent='Could not load rewards';message.textContent=error.message||'Please refresh and try again.';console.error('Daily rewards:',error);}
-    })();
+      })();
+    }
   }
 
   // Permanent account deletion is handled by the authenticated KryntTrack Cloud Edge Function.
