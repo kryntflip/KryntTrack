@@ -378,10 +378,11 @@
     const sessionResult = await client.auth.getSession();
     const isAdmin = sessionResult.data?.session?.user?.app_metadata?.role === "admin";
     accountRole = isAdmin ? "Admin" : (accountIsPremium ? "Premium" : "User");
+    window.KryntAuthRole = accountRole;
     if (changed) {
       mountSessionControl();
       window.dispatchEvent(new CustomEvent("krynttrack:account-slots-updated"));
-      window.dispatchEvent(new CustomEvent("krynttrack:entitlement-updated", { detail: { isPremium: accountIsPremium } }));
+      window.dispatchEvent(new CustomEvent("krynttrack:entitlement-updated", { detail: { isPremium: accountIsPremium, role: accountRole } }));
     }
     return accountIsPremium;
   }
