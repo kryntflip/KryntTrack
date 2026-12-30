@@ -437,7 +437,17 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
   const day=now.toISOString().slice(0,10).replace(/-/g,"");
   const todayCount=sales.filter(s=>String(s.receiptNo||"").startsWith("KT-"+day)).length+1;
   const sale={id,receiptNo:"KT-"+day+"-"+String(todayCount).padStart(4,"0"),createdAt:now.toISOString(),cashier:username,customer,paymentMethod,paymentReference,items:cart.map(x=>({...x})),subtotal,total:subtotal,amountReceived,change:Math.max(0,amountReceived-subtotal)};
-  try{write(inventoryKey,inventory);sales.unshift(sale);write(salesKey,sales);}catch(error){status("Could not save this sale on this device. Check available storage and try again.",true);return;}
+  const previousInventory=localStorage.getItem(inventoryKey),previousSales=localStorage.getItem(salesKey);
+  sales.unshift(sale);
+  try{
+   write(salesKey,sales);
+   write(inventoryKey,inventory);
+  }catch(error){
+   try{if(previousSales===null)localStorage.removeItem(salesKey);else localStorage.setItem(salesKey,previousSales);}catch(_){}
+   try{if(previousInventory===null)localStorage.removeItem(inventoryKey);else localStorage.setItem(inventoryKey,previousInventory);}catch(_){}
+   status("Could not save this sale on this device. Inventory and sales were restored. Check available storage and try again.",true);
+   return;
+  }
   cart=[];$("ktPosQuantity").value="1";if($("ktPosAmountReceived"))$("ktPosAmountReceived").value="";if($("ktPosCustomer"))$("ktPosCustomer").value="";if($("ktPosPaymentReference"))$("ktPosPaymentReference").value="";
   status("Sale completed. Stock updated and receipt "+sale.receiptNo+" saved.");
   render();printReceipt(sale);
