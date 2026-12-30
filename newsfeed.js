@@ -194,6 +194,7 @@ channel=client.channel('kt-newsfeed-live-'+me)
 .on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_reactions'},loadPosts)
 .on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_comment_reactions'},loadPosts).subscribe();
 })();
+window.addEventListener('krynttrack:entitlement-updated',event=>{if(me&&event.detail?.role)roleCache.set(me,event.detail.role);});
 window.addEventListener('krynttrack:open-notification-target',event=>{const target=event.detail;if(target?.type==='post'&&target.id){pendingNotificationPostId=target.id;loadPosts();}});
 window.addEventListener('beforeunload',()=>{removePicker();if(channel)client.removeChannel(channel);});
 })();
