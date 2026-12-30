@@ -82,8 +82,11 @@ box.addEventListener('contextmenu',e=>{const b=getBubble(e.target);if(!b)return;
 }
 function finishDrag(e){
 if(!menu||!dragSelecting)return;
-const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.kt-chat-action-menu [data-reaction]');
+const hit=document.elementFromPoint(e.clientX,e.clientY);
+const reply=hit?.closest('.kt-chat-reply-option');
+const target=hit?.closest('.kt-chat-action-menu [data-reaction]');
 const key=target?.dataset.reaction,box=activeBox,bubble=activeNode;
+if(reply&&bubble)bubble.querySelector('.kt-fc-hidden-reply,.kt-global-hidden-reply')?.click();
 closeMenu();
 if(key&&box&&bubble)toggle(box,bubble,key);
 }
