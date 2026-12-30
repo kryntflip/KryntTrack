@@ -199,6 +199,7 @@
       if(day===1)item.style.borderColor='rgba(168,85,247,.7)';
       days.appendChild(item);
     }
+    const status=$('ktRewardStatus'),message=$('ktRewardMessage');
     const userId = window.KryntAuthUserId || null;
     const cacheKey = userId ? 'ktDailyRewardCache:' + userId : '';
     let cachedEntitlement = null;
