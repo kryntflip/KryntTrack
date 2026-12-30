@@ -74,7 +74,9 @@ const pageNames = {
     referral: "Referral",
     reviews: "Rate KryntTrack",
     faq: "Frequently Asked Questions",
-    settings: "Settings"
+    settings: "Settings",
+    suggestions: "Suggestions",
+    calculator: "Calculator"
 };
 
 function showPage(page) {
