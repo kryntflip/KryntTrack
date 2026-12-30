@@ -362,6 +362,25 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
     window.location.reload();
 });
 
+
+/* =====================================
+   BUSINESS PROFILE NAME
+===================================== */
+(function initializeBusinessProfile(){
+ const key="kryntTrackBusinessName_"+String(username).toLowerCase().replace(/[^a-z0-9_-]/g,"_");
+ const form=$("businessProfileForm"),input=$("businessDisplayName"),status=$("businessProfileStatus");
+ if(!input)return;
+ input.value=localStorage.getItem(key)||"";
+ form?.addEventListener("submit",event=>{
+  event.preventDefault();
+  const name=input.value.trim();
+  if(!name||name.length>80){if(status)status.textContent="Enter a business name up to 80 characters.";return;}
+  localStorage.setItem(key,name);
+  if(status)status.textContent="Business name saved. New POS receipts will use this name.";
+ });
+ window.ktGetBusinessDisplayName=()=>localStorage.getItem(key)||"";
+})();
+
 /* =====================================
    POINT OF SALE — INVENTORY LINKED CHECKOUT + RECEIPTS
 ===================================== */
@@ -378,7 +397,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
   const date=new Date(sale.createdAt);
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt '+safe(sale.receiptNo)+'</title><style>'+
   'body{font:13px Arial,sans-serif;color:#111;margin:0;padding:24px}.receipt{max-width:360px;margin:auto}.center{text-align:center}.muted{color:#555}.line{border-top:1px dashed #777;margin:12px 0}.row{display:flex;justify-content:space-between;gap:12px;margin:7px 0}.item{margin:10px 0}.item small{display:block;color:#555;margin-top:3px}h2{margin:0 0 5px}h3{margin:14px 0 8px}.total{font-size:18px;font-weight:bold}.foot{margin-top:22px;text-align:center;font-size:12px;color:#555}@media print{body{padding:0}.receipt{max-width:none;width:72mm;margin:0 auto}}'+
-  '</style></head><body><main class="receipt"><header class="center"><h2>KryntTrack POS</h2><div class="muted">OFFICIAL SALES RECEIPT</div></header><div class="line"></div>'+
+  '</style></head><body><main class="receipt"><header class="center"><h2>'+safe(window.ktGetBusinessDisplayName?.()||"My Business")+'</h2><div class="muted">SALES RECEIPT</div></header><div class="line"></div>'+
   '<div class="row"><span>Receipt No.</span><strong>'+safe(sale.receiptNo||sale.id)+'</strong></div>'+
   '<div class="row"><span>Date</span><span>'+safe(date.toLocaleString("en-PH"))+'</span></div>'+
   '<div class="row"><span>Cashier</span><span>'+safe(sale.cashier||username)+'</span></div>'+
@@ -389,7 +408,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
   (sale.paymentReference?'<div class="row"><span>Reference</span><span>'+safe(sale.paymentReference)+'</span></div>':"")+
   '<div class="row"><span>Amount received</span><span>'+cash(sale.amountReceived??sale.total)+'</span></div>'+
   '<div class="row"><span>Change</span><span>'+cash(sale.change??0)+'</span></div>'+
-  '<div class="line"></div><div class="foot">Thank you for your purchase!<br>Powered by KryntTrack</div></main><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>';
+  '<div class="line"></div><div class="foot">Thank you for your purchase!</div></main><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>';
  }
  function printReceipt(sale){
   const win=window.open("","_blank","width=480,height=720");
