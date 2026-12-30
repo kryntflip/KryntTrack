@@ -1752,5 +1752,12 @@ initializeDashboardTheme();
    INITIALIZE
 ===================================== */
 
+window.addEventListener("krynttrack:cloud-data-loaded", () => {
+    transactions = readStorage("kryntTrackTransactions");
+    goals = readStorage("kryntTrackGoals");
+    if (typeof debts !== "undefined") debts = readStorage("kryntTrackDebts");
+    renderDashboard();
+});
+
 renderDashboard();
 showPage(dashboardHasUpdate ? "overview" : (sessionStorage.getItem(DASHBOARD_PAGE_KEY) || "overview"));
