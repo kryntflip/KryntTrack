@@ -68,6 +68,7 @@ const pageNames = {
     newsfeed: "Newsfeed",
     accounts: "Accounts",
     history: "Transaction History",
+    subscriptions: "Subscription Tracker",
     goals: "Savings Goals",
     debts: "Debt Tracker",
     support: "Support the Creator",
@@ -78,13 +79,12 @@ const pageNames = {
     calculator: "Calculator"
 };
 
-const DASHBOARD_BUILD = "20261230-social-nav-pink-polish-v2";
+const DASHBOARD_BUILD = "20261230-subscription-pos-refresh-v1";
 const DASHBOARD_PAGE_KEY = "kryntTrackCurrentPage";
 const DASHBOARD_BUILD_KEY = "kryntTrackDashboardBuild";
 const dashboardHasUpdate = sessionStorage.getItem(DASHBOARD_BUILD_KEY) !== DASHBOARD_BUILD;
 if (dashboardHasUpdate) {
     sessionStorage.setItem(DASHBOARD_BUILD_KEY, DASHBOARD_BUILD);
-    sessionStorage.setItem(DASHBOARD_PAGE_KEY, "overview");
 }
 function showPage(page) {
     if (!pageNames[page]) return;
