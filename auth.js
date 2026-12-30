@@ -31,8 +31,6 @@
     }
   });
 
-  function parseStoredJson(value) { try { return JSON.parse(value); } catch (_) { return null; } }
-
   const dataKey = key =>
     key.startsWith("kryntTrack") &&
     key !== MODE_KEY &&
@@ -692,8 +690,6 @@
 
     const token = sessionData.session.access_token;
     accountUserId = sessionData.session.user.id;
-    // All personal financial records use the immutable Supabase Auth UID, never a changeable username.
-    sessionStorage.setItem("kryntTrackStorageId", accountUserId);
     accountName = sessionStorage.getItem("kryntTrackUsername") || sessionData.session.user.user_metadata?.username || "User";
     accountRole = sessionData.session.user.app_metadata?.role === "admin" ? "Admin" : "User";
     localStorage.setItem(MODE_KEY, "account");
@@ -733,40 +729,13 @@
 
     const cloudPromise = client.from("kt_user_data").select("data").eq("user_id", accountUserId).maybeSingle().then(cloudResult => {
       if (cloudResult.error) throw cloudResult.error;
-      const saved = cloudResult.data?.data && typeof cloudResult.data.data === "object" ? { ...cloudResult.data.data } : {};
-      // Migrate wallet/account arrays from username-based keys to the permanent Auth UID key.
-      // Keep the old key as a backup, but all future reads and writes use the UID key.
-      const uidAccountKey = "kryntTrackAccounts_" + accountUserId;
-      let migratedAccounts = false;
-      if (!saved[uidAccountKey]) {
-        const preferredNames = [
-          accountName,
-          sessionStorage.getItem("kryntTrackUsername"),
-          saved.kryntTrackProfileUsername,
-          localStorage.getItem("kryntTrackProfileUsername")
-        ].filter(Boolean);
-        const legacyKeys = [...new Set(preferredNames.map(name => "kryntTrackAccounts_" + name))];
-        const sourceKey = legacyKeys.find(key => Array.isArray(parseStoredJson(saved[key]))) ||
-          Object.keys(saved).find(key => key.startsWith("kryntTrackAccounts_") && Array.isArray(parseStoredJson(saved[key])));
-        if (sourceKey) {
-          saved[uidAccountKey] = saved[sourceKey];
-          migratedAccounts = true;
-        }
-      }
+      const saved = cloudResult.data?.data && typeof cloudResult.data.data === "object" ? cloudResult.data.data : {};
       // When a cloud row exists, it is the authoritative account snapshot. Clear
       // stale device-only keys first so removed settings do not reappear on login.
       if (cloudResult.data) clearAppData();
       Object.entries(saved).forEach(([key, value]) => {
         if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
       });
-      if (migratedAccounts) {
-        const { error: migrationError } = await client.from("kt_user_data").upsert({
-          user_id: accountUserId,
-          data: saved,
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-        if (migrationError) console.error("KryntTrack UID account migration could not be saved yet:", migrationError);
-      }
       try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(saved)); } catch (cacheError) { console.warn("KryntTrack local cache save skipped:", cacheError); }
       window.dispatchEvent(new CustomEvent("krynttrack:cloud-data-loaded"));
     }).catch(error => console.error("KryntTrack cloud refresh:", error));
