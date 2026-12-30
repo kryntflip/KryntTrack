@@ -140,7 +140,7 @@
   const isSavingsAccount = item => SAVINGS_TYPES.has(item.type);
   const walletAccounts = () => accounts.filter(item => !isSavingsAccount(item));
   const savingsAccounts = () => accounts.filter(isSavingsAccount);
-  MAX_ACCOUNT_SLOTS = Math.max(3, accounts.length);
+  MAX_ACCOUNT_SLOTS = 3;
 
   function transactionTimestamp(tx) {
     const value = tx?.createdAt || tx?.date;
@@ -1469,8 +1469,8 @@
       const userId = sessionResult?.data?.session?.user?.id;
       if (userId) {
         const {data: entitlement} = await window.KryntAuth.client
-          .from('kt_account_entitlements').select('base_slots,bonus_slots').eq('user_id', userId).maybeSingle();
-        MAX_ACCOUNT_SLOTS = Math.max(Number(entitlement?.base_slots ?? 3), accounts.length) + Number(entitlement?.bonus_slots ?? 0);
+          .from('kt_account_entitlements').select('day1_claimed_at').eq('user_id', userId).maybeSingle();
+        MAX_ACCOUNT_SLOTS = 3 + (entitlement?.day1_claimed_at ? 1 : 0);
       }
       renderAccounts();
     });
@@ -1479,8 +1479,8 @@
         const userId = data?.session?.user?.id;
         if (!userId) return;
         const {data: entitlement} = await window.KryntAuth.client
-          .from('kt_account_entitlements').select('base_slots,bonus_slots').eq('user_id', userId).maybeSingle();
-        MAX_ACCOUNT_SLOTS = Math.max(Number(entitlement?.base_slots ?? 3), accounts.length) + Number(entitlement?.bonus_slots ?? 0);
+          .from('kt_account_entitlements').select('day1_claimed_at').eq('user_id', userId).maybeSingle();
+        MAX_ACCOUNT_SLOTS = 3 + (entitlement?.day1_claimed_at ? 1 : 0);
         renderAccounts();
       }).catch(() => {});
     }
