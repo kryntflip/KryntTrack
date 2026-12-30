@@ -145,6 +145,17 @@
   }
 
   window.KryntBackgroundMusic = { play, pause, off };
+  window.addEventListener("krynttrack:cloud-data-loaded", () => {
+    if (localStorage.getItem(PREF_KEY) === "off") {
+      off();
+      const card = document.getElementById("overviewMusicCard");
+      if (card) card.style.display = "none";
+    } else {
+      const card = document.getElementById("overviewMusicCard");
+      if (card) card.style.display = "";
+      play();
+    }
+  });
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initialize, { once: true });
   } else {
