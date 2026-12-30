@@ -347,15 +347,15 @@
     const atLimit = accounts.length >= MAX_ACCOUNT_SLOTS;
     const walletAdd = document.getElementById('ktAddAccount');
     if (walletAdd) {
-      walletAdd.disabled = atLimit;
-      walletAdd.setAttribute('aria-disabled', String(atLimit));
-      walletAdd.title = atLimit ? 'All account slots are currently in use.' : 'Add a wallet account';
+      walletAdd.disabled = false;
+      walletAdd.removeAttribute('aria-disabled');
+      walletAdd.title = atLimit ? 'Your maximum account slots are full.' : 'Add a wallet account';
     }
     const savingsAdd = document.getElementById('ktAddSavingsAccount');
     if (savingsAdd) {
-      savingsAdd.disabled = atLimit;
-      savingsAdd.setAttribute('aria-disabled', String(atLimit));
-      savingsAdd.title = atLimit ? 'All account slots are currently in use.' : 'Add a savings account';
+      savingsAdd.disabled = false;
+      savingsAdd.removeAttribute('aria-disabled');
+      savingsAdd.title = atLimit ? 'Your maximum account slots are full.' : 'Add a savings account';
     }
 
     const limitNote = document.getElementById('ktAccountLimit');
@@ -470,7 +470,7 @@
       if (accounts.length >= MAX_ACCOUNT_SLOTS) {
         element.classList.remove('open');
         renderAccounts();
-        return alert('You have reached your account limit.');
+        return alert('Your maximum account slots are full. Remove an account or unlock an extra slot to add another.');
       }
 
       if (accounts.some(item => item.type === type)) {
@@ -519,7 +519,7 @@
     accountModalCategory = category;
     if (accounts.length >= MAX_ACCOUNT_SLOTS) {
       renderAccounts();
-      alert('You have reached your account limit.');
+      alert('Your maximum account slots are full. Remove an account or unlock an extra slot to add another.');
       return;
     }
     const select = document.getElementById('ktAccountType');
