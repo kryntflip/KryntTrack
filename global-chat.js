@@ -44,7 +44,7 @@ function quoteText(id){return cache.get(id)?.body||'Earlier message';}
 function bubble(m,receipt){
  const mine=m.sender_id===me,el=document.createElement('article');
  el.className='kt-global-bubble'+(mine?' mine':'');el.dataset.messageId=m.id;
- const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=mine?username():(names.get(m.sender_id)||'KryntTrack User');el.appendChild(head);if(!mine){const role=document.createElement('span');role.className='kt-role-badge kt-role-'+String(roles.get(m.sender_id)||'User').toLowerCase();role.textContent=roles.get(m.sender_id)||'User';head.appendChild(role);}
+ const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=mine?username():(names.get(m.sender_id)||'KryntTrack User');el.appendChild(head);const roleName=roles.get(m.sender_id)||'User';const role=document.createElement('span');role.className='kt-role-badge kt-role-'+String(roleName).toLowerCase();role.textContent=roleName;head.appendChild(role);
  if(m.reply_to_id){const q=document.createElement('div');q.className='kt-fc-reply-quote';q.textContent='↪ '+quoteText(m.reply_to_id);el.appendChild(q);}
  const body=document.createElement('div');body.textContent=m.body;el.appendChild(body);
  const time=document.createElement('span');time.className='kt-fc-time';time.textContent=new Date(m.created_at).toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});el.appendChild(time);
@@ -85,7 +85,7 @@ async function loadMessages(markRead=true){
 async function initialize(){
  const {data,error}=await client.auth.getUser();
  if(error||!data?.user){status('Please sign in again to use Global Chat.',true);return;}
- me=data.user.id;await loadMessages(false);
+ me=data.user.id;const self=await client.rpc('kt_social_user_badges',{p_user_ids:[me]});(self.data||[]).forEach(x=>roles.set(x.user_id,x.role||'User'));await loadMessages(false);
  channel=client.channel('kt-global-live-'+me)
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'kt_global_messages'},()=>{if(page.classList.contains('active'))loadMessages(true);else loadMessages(false);})
  .subscribe();
