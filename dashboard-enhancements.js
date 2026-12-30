@@ -263,8 +263,9 @@
     });
   }
 
-  // Remove the account sign-out control from the top-right header; logout is in the sidebar.
-  document.getElementById('ktAuthMount')?.remove();
+  // Keep the username and account-role badge in the topbar.
+  // Sign-out remains available from the sidebar; never remove the identity mount.
+  document.querySelector('#ktAuthMount #ktAuthAction')?.remove();
   document.querySelector('.topbar-user #ktAuthAction')?.remove();
   document.querySelector('.topbar-user')?.remove();
 
