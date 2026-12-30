@@ -67,6 +67,10 @@
                     <span>Transaction History</span>
                 </button>
 
+                <button class="nav-item" data-page="affinity">
+                    <svg class="nav-icon nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"></circle><circle cx="16" cy="8" r="3"></circle><path d="M2.5 19c.4-3 2.3-4.5 5.5-4.5s5.1 1.5 5.5 4.5M10.5 19c.4-3 2.3-4.5 5.5-4.5s5.1 1.5 5.5 4.5"></path></svg>
+                    <span>Affinity Goals</span>
+                </button>
                 <button class="nav-item" data-page="goals">
                     <svg class="nav-icon nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5C5 7.5 8 6 12 6s7 1.5 7 4.5v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"></path><path d="M5.5 11H3.8a1.8 1.8 0 0 0 0 3.6H5M19 11h1.2a1.8 1.8 0 0 1 0 3.6H19M9 6 7.5 4M15 6l1.5-2M9 19v1.5M15 19v1.5"></path><circle cx="14.5" cy="10.5" r=".8" fill="currentColor" stroke="none"></circle><path d="M9 13.5c1.2 1 3.8 1 5 0"></path></svg>
                     <span>Savings Goals</span>
@@ -332,6 +336,12 @@
                             No savings goals created yet.
                         </div>
                     </div>
+                </section>
+
+                <!-- AFFINITY SAVING GOALS -->
+                <section class="page-section" id="affinity">
+                    <div class="section-heading"><div><h2>Affinity Saving Goals</h2><p>Save together or challenge each other to reach your goals.</p></div></div>
+                    <div id="ktAffinityApp"><div class="panel"><p>Loading Affinity Saving Goals…</p></div></div>
                 </section>
 
                 <!-- DEBT TRACKER -->
@@ -658,7 +668,8 @@
             "dashboard-icons.js?v=20261230-1",
             "referral.js?v=20261230-1",
             "friends-chat.js?v=krynt-friends-icons-20261230-1",
-            "global-chat.js?v=global-chat-read-reply-20261230-10"
+            "global-chat.js?v=global-chat-read-reply-20261230-10",
+            "affinity.js?v=affinity-saving-goals-20261230-1"
           ];
           const failedScripts = [];
           for (const src of files) {
