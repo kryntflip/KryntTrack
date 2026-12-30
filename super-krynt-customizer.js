@@ -27,8 +27,20 @@ function render(){
 function apply(){
  const skin=currentSkin();
  launch.dataset.kryntSkin=skin;
- launch.querySelectorAll(".iron-krynt-live").forEach(x=>x.remove());
- if(skin==="iron"){const holder=document.createElement("span");holder.className="iron-krynt-live";holder.innerHTML=iron;launch.append(holder)}
+ // Keep exactly one equipped hero inside the assistant button.
+ // Remove both default theme SVGs and any previously equipped custom skin first.
+ launch.querySelectorAll("svg, .iron-krynt-live").forEach(x=>x.remove());
+ if(skin==="iron"){
+  const holder=document.createElement("span");
+  holder.className="iron-krynt-live";
+  holder.innerHTML=iron;
+  const equipped=holder.querySelector("svg");
+  if(equipped)equipped.classList.add("krynt-bot-svg");
+  launch.append(holder);
+ }else{
+  const equipped=defaultSvg();
+  if(equipped)launch.append(equipped);
+ }
  render();
 }
 grid.addEventListener("click",e=>{
