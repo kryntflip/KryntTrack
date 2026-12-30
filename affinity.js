@@ -6,7 +6,7 @@ if(!client||!host)return;
 const $=s=>host.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cash=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
-const labels={soulbound:'Soulbound',day_ones:'Day Ones',besties:'Besties',confidants:'Confidants'};
+const labels={soulbound:'💞 Soulbound',day_ones:'🤝 Day Ones',besties:'⭐ Besties',confidants:'🫶 Confidants'};
 let me=null,myName='You';
 function say(msg,bad=false){const e=$('#ktAffinityStatus');if(e){e.textContent=msg;e.classList.toggle('error',bad);}}
 function shell(){
@@ -16,7 +16,7 @@ function shell(){
   <section class="kt-affinity-card"><h3>Create an Affinity Goal</h3><p class="kt-affinity-muted">Invite one person and choose whether to save together or compete separately.</p>
    <form id="ktAffinityCreate" class="kt-affinity-form">
     <div class="kt-affinity-field full"><label for="kaName">Goal name</label><input id="kaName" maxlength="80" placeholder="e.g. Summer trip" required></div>
-    <div class="kt-affinity-field"><label for="kaRelation">Relationship</label><select id="kaRelation"><option value="soulbound">Soulbound</option><option value="day_ones">Day Ones</option><option value="besties">Besties</option><option value="confidants">Confidants</option></select></div>
+    <div class="kt-affinity-field"><label for="kaRelation">Relationship</label><select id="kaRelation"><option value="soulbound">💞 Soulbound</option><option value="day_ones">🤝 Day Ones</option><option value="besties">⭐ Besties</option><option value="confidants">🫶 Confidants</option></select></div>
     <div class="kt-affinity-field"><label for="kaMode">Savings mode</label><select id="kaMode"><option value="shared">Shared Account — save together</option><option value="separate">Separate Accounts — competition</option></select></div>
     <div class="kt-affinity-field"><label for="kaTarget">Target amount (₱)</label><input id="kaTarget" type="number" min="1" step=".01" placeholder="10000" required></div>
     <div class="kt-affinity-field"><label for="kaDate">Target date (optional)</label><input id="kaDate" type="date"></div>
