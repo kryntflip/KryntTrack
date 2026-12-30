@@ -2620,3 +2620,16 @@ body[data-theme="pink"] .kt-bottom-nav-item.active{background:#f9e2ec;color:#a32
 .super-krynt-avatar .krynt-bot-svg{width:68px!important;height:76px!important}
 .super-krynt-bubble{font-size:10px!important;padding:8px 10px!important;margin-bottom:18px!important}
 .krynt-chat-panel{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;right:12px!important;z-index:1400!important;height:min(540px,calc(100vh - 125px))!important}
+
+/* Account identity is shown beside the menu in the upper-left topbar. */
+.kt-auth-mount{display:flex;align-items:center;gap:8px;margin-left:12px;min-width:0}
+.kt-auth-user{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.kt-auth-username{font-size:12px;font-weight:800;color:var(--text,#f7f2ff);max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt-auth-role-badge{font-size:9px;font-weight:800;letter-spacing:.35px;padding:4px 7px;border-radius:999px;background:rgba(168,85,247,.18);border:1px solid rgba(168,85,247,.35);color:#d8b4fe}
+.kt-auth-role-badge.admin{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:#fbbf24}
+.kt-auth-role-badge.guest{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.3);color:#cbd5e1}
+.kt-auth-action{font-size:10px;padding:6px 8px;border:1px solid var(--border,rgba(168,85,247,.25));border-radius:8px;background:transparent;color:var(--text,#f7f2ff);white-space:nowrap}
+@media(max-width:600px){.kt-auth-mount{margin-left:5px;gap:5px}.kt-auth-username{max-width:100px;font-size:11px}.kt-auth-action{font-size:9px;padding:5px 6px}}
+body[data-theme="pink"] .kt-auth-username{color:#51263d!important}
+body[data-theme="pink"] .kt-auth-role-badge{color:#a32f69;background:#f9e2ec;border-color:#edbfd2}
+body[data-theme="pink"] .kt-auth-role-badge.admin{color:#925000;background:#fff0cc;border-color:#f2d38c}
