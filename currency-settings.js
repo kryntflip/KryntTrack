@@ -37,7 +37,8 @@ window.ktFormatMoney=format;
 window.ktCurrencyList=currencies;
 const select=document.getElementById('ktCurrencySelect');
 if(select){
- select.innerHTML=currencies.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([code,name])=>'<option value="'+code+'">'+code+' — '+name+'</option>').join('');
+ const symbolFor=(code)=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code,currencyDisplay:'symbol'}).formatToParts(0).find(part=>part.type==='currency')?.value||code;}catch(_){return code;}};
+ select.innerHTML=currencies.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([code,name])=>'<option value="'+code+'">'+symbolFor(code)+' — '+code+' — '+name+'</option>').join('');
  select.value=get();
  document.getElementById('ktSaveCurrency')?.addEventListener('click',()=>{
   const code=select.value;if(!currencies.some(x=>x[0]===code))return;
