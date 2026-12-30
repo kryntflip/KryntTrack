@@ -16,14 +16,6 @@
   async function loadMembers() {
     list.replaceChildren(make("p", "Loading Premium members…", "color:var(--muted)"));
     try {
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
-      if (sessionError) throw sessionError;
-      if (!sessionData.session?.user) {
-        list.replaceChildren(make("p", "Please sign in to view Premium members.", "color:var(--muted)"));
-        if (heading) heading.textContent = "Premium Members";
-        return;
-      }
-
       const { data, error } = await client.rpc("kt_list_premium_members");
       if (error) throw error;
       const rows = data || [];
