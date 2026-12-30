@@ -60,7 +60,7 @@
 
   function pause() {
     if (audio) audio.pause();
-    status("Music is paused. Press Play to continue.");
+    status("Music is paused.");
   }
 
   function off() {
@@ -92,25 +92,16 @@
     if (playButton) playButton.addEventListener("click", play);
     if (pauseButton) pauseButton.addEventListener("click", pause);
     if (offButton) offButton.addEventListener("click", off);
+    bindOverviewControls();
 
     if (localStorage.getItem(PREF_KEY) === "off") {
       status("Music is off.");
       return;
     }
 
-    // Attempt autoplay immediately after the authenticated dashboard loads.
-    // If the browser blocks sound autoplay, start automatically on the user's first interaction.
+    // Attempt autoplay once. If blocked, the visible Play control starts it after a user tap.
+    // Do not auto-resume on arbitrary taps: that would override a user's Pause command.
     play();
-    const startAfterInteraction = () => {
-      if (localStorage.getItem(PREF_KEY) === "off") return;
-      if (!audio || audio.paused) play();
-      document.removeEventListener("pointerdown", startAfterInteraction, true);
-      document.removeEventListener("touchstart", startAfterInteraction, true);
-      document.removeEventListener("keydown", startAfterInteraction, true);
-    };
-    document.addEventListener("pointerdown", startAfterInteraction, true);
-    document.addEventListener("touchstart", startAfterInteraction, true);
-    document.addEventListener("keydown", startAfterInteraction, true);
   }
 
   window.KryntBackgroundMusic = { play, pause, off };
