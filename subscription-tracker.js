@@ -4,7 +4,7 @@
 const username=sessionStorage.getItem('kryntTrackUsername')||'Guest';
 const key='kryntTrackSubscriptions_'+username;
 const $=id=>document.getElementById(id);
-const money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>window.ktFormatMoney?window.ktFormatMoney(n):'₱'+Number(n||0).toFixed(2);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d;};
 function read(){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[];}catch(_){return[];}}
