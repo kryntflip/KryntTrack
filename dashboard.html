@@ -468,7 +468,30 @@
                         <p style="color:var(--muted);line-height:1.7;">Create as many Wallet and Savings accounts as you need. Your Premium access stays connected to your KryntTrack account on every device.</p>
                         <div style="display:flex;align-items:baseline;gap:10px;margin:20px 0;"><strong style="font-size:34px;color:var(--accent,#c084fc);">₱15</strong><span style="color:var(--muted);text-decoration:line-through;font-size:16px;">₱49</span><span style="font-size:11px;color:var(--muted);">introductory offer</span></div>
                         <ul style="padding-left:20px;line-height:1.9;color:var(--text,#eee);"><li>Unlimited Wallet accounts</li><li>Unlimited Savings accounts</li><li>Premium access follows your account across devices</li></ul>
-                        <p style="margin-top:18px;color:var(--muted);font-size:12px;">Premium is currently activated by a KryntTrack Admin. Payment and automatic checkout are not enabled yet.</p>
+                        <div id="ktPremiumPaymentArea" style="display:grid;gap:12px;margin-top:20px;">
+                          <div id="ktPremiumBuyPanel">
+                            <button type="button" class="primary-button" id="ktBuyPremiumButton" style="width:100%;">Buy Premium · ₱15</button>
+                          </div>
+                          <form id="ktPremiumPaymentForm" hidden style="display:grid;gap:12px;border:1px solid var(--border);border-radius:14px;padding:15px;background:rgba(168,85,247,.045);">
+                            <h3 style="margin:0;">Pay through GCash</h3>
+                            <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.6;">Send exactly ₱15 to the account below. After paying, enter the payment details so Admin can verify your transaction.</p>
+                            <div style="display:grid;gap:8px;padding:13px;border:1px solid var(--border);border-radius:11px;">
+                              <div><small style="color:var(--muted);">GCash number</small><strong id="ktPremiumGcashNumber" style="display:block;font-size:19px;letter-spacing:.5px;">09939891747</strong></div>
+                              <button type="button" class="secondary-button" id="ktCopyGcashNumber">Copy GCash Number</button>
+                              <div><small style="color:var(--muted);">Account name</small><strong style="display:block;">Rodel T.</strong></div>
+                            </div>
+                            <label style="display:grid;gap:6px;font-size:12px;font-weight:700;">GCash reference number<input id="ktPremiumReference" type="text" maxlength="80" minlength="4" required placeholder="Enter reference number"></label>
+                            <label style="display:grid;gap:6px;font-size:12px;font-weight:700;">Date paid<input id="ktPremiumPaidDate" type="date" required></label>
+                            <label style="display:grid;gap:6px;font-size:12px;font-weight:700;">Time paid<input id="ktPremiumPaidTime" type="time" required></label>
+                            <label style="display:grid;gap:6px;font-size:12px;font-weight:700;">Phone number used to send payment<input id="ktPremiumSenderPhone" type="tel" maxlength="24" minlength="7" required placeholder="GCash sender number"></label>
+                            <p id="ktPremiumPaymentStatus" role="status" aria-live="polite" style="margin:0;color:var(--muted);font-size:12px;"></p>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="secondary-button" id="ktCancelPremiumPayment">Cancel</button><button type="submit" class="primary-button" id="ktSendPremiumPayment">Send Payment Details</button></div>
+                          </form>
+                          <div id="ktPremiumRequestStatus" class="panel" hidden style="margin:0;padding:14px;border-color:rgba(245,158,11,.35);">
+                            <strong id="ktPremiumRequestTitle">Payment submitted</strong><p id="ktPremiumRequestBody" style="margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.6;"></p>
+                            <button type="button" class="secondary-button" id="ktOpenAdminPremiumChat" style="margin-top:12px;">Open Admin Chat</button>
+                          </div>
+                        </div>
                     </div>
                 </section>
                 <section class="page-section" id="admin" hidden>
@@ -481,6 +504,12 @@
                         </form>
                         <p id="ktPremiumAdminStatus" role="status" aria-live="polite" style="color:var(--muted);font-size:12px;"></p>
                         <div id="ktPremiumResults" style="display:grid;gap:10px;"></div>
+                        <hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">
+                        <h3>Premium Payment Requests</h3><p style="color:var(--muted);font-size:12px;">Verify each GCash payment before approving Premium access.</p>
+                        <div id="ktPremiumRequests" style="display:grid;gap:10px;"></div>
+                        <hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">
+                        <h3>Premium Users List</h3><p style="color:var(--muted);font-size:12px;">All accounts with active Premium membership, ordered by membership number.</p>
+                        <div id="ktPremiumUsersList" style="display:grid;gap:10px;"></div>
                     </div>
                 </section>
 
@@ -710,7 +739,8 @@
             "notifications.js?v=notifications-social-live-20261231-3",
             "affinity.js?v=20261231-affinity-logos-1",
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
-            "premium-admin.js?v=20261231-premium-admin-3"
+            "premium-admin.js?v=20261231-premium-admin-4",
+            "premium-purchase.js?v=20261231-premium-purchase-1"
           ];
           const failedScripts = [];
           // Start every download immediately, while async=false preserves dependency order.
