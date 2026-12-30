@@ -17,7 +17,7 @@
     isAdmin = data.session?.user?.app_metadata?.role === "admin";
     nav.hidden = !isAdmin;
     const section = document.getElementById("admin");
-    if (section && !isAdmin) section.hidden = true;
+    if (section) section.hidden = !isAdmin;
     if (isAdmin) say("Admin access verified. Search by username to manage Premium.");
   }
 
@@ -39,7 +39,9 @@
       name.textContent = row.username || "Unnamed account";
       const detail = document.createElement("small");
       detail.style.color = "var(--muted)";
-      detail.textContent = row.is_premium ? "Premium member · Granted " + (row.premium_granted_at ? new Date(row.premium_granted_at).toLocaleString() : "date unavailable") : "Standard User";
+      detail.textContent = row.is_premium
+        ? "Premium User " + String(row.premium_number || 0).padStart(3, "0") + " · Granted " + (row.premium_granted_at ? new Date(row.premium_granted_at).toLocaleString() : "date unavailable")
+        : "Standard User";
       info.append(name, detail);
       const action = document.createElement("button");
       action.type = "button";
@@ -56,9 +58,24 @@
           if (error) throw error;
           const updated = Array.isArray(data) ? data[0] : data;
           if (!updated || updated.is_premium !== enabled) throw new Error("The database did not confirm the Premium change.");
+          let welcomeMessage = "";
+          if (enabled) {
+            try {
+              const { data: welcome, error: welcomeError } = await client.functions.invoke("premium-welcome", { body: { userId: row.user_id } });
+              if (welcomeError) throw welcomeError;
+              welcomeMessage = welcome?.sent
+                ? " The thank-you email was sent."
+                : " The in-app thank-you letter is available; " + (welcome?.message || "email delivery is unavailable.");
+            } catch (welcomeError) {
+              console.warn("Premium welcome email could not be sent:", welcomeError);
+              welcomeMessage = " The in-app thank-you letter is available, but the email could not be sent."; 
+            }
+          }
           if (row.user_id === window.KryntAuthUserId) await window.KryntAuth.refreshEntitlement();
           await searchAccounts();
-          say(enabled ? row.username + " is now a Premium member." : "Premium was removed from " + row.username + ".");
+          say(enabled
+            ? row.username + " is now " + "Premium User " + String(updated.premium_number || 0).padStart(3, "0") + "." + welcomeMessage
+            : "Premium was removed from " + row.username + ".");
         } catch (error) {
           console.error("Premium assignment failed:", error);
           say(error.message || "Could not update Premium access.", true);
