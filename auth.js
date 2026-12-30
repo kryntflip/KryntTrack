@@ -216,7 +216,7 @@
         const result = await callEdge("login", { identifier, password });
         await finishAccountLogin(result);
       } catch (error) {
-        setMessage(message, error.message || "Unable to log in.", true);
+        setMessage(message, error.code === "ACCOUNT_BANNED" ? "You are banned" : (error.message || "Unable to log in."), true);
       } finally {
         if (button) { button.disabled = false; button.textContent = "Log In"; }
       }
@@ -305,7 +305,7 @@
     const pageParams = new URLSearchParams(location.search);
     const banUntilParam = pageParams.get("until");
     if (pageParams.get("banned") === "1") {
-      let banText = "Your account is banned. You have been signed out. You can log in with another account.";
+      let banText = "You are banned";
       if (banUntilParam) {
         const untilDate = new Date(banUntilParam);
         if (!Number.isNaN(untilDate.getTime())) {
@@ -315,8 +315,7 @@
           const minutes = totalMinutes % 60;
           const remaining = hours && minutes ? hours + " hours and " + minutes + " minutes" :
             hours ? hours + " hours" : minutes + " minutes";
-          banText = "Your account is banned. Time remaining: " + remaining +
-            ". Ban ends " + untilDate.toLocaleString() + ". You have been signed out; you may log in with another account.";
+          banText = "You are banned";
         }
       }
       setMessage(message, banText, true);
@@ -339,6 +338,7 @@
     clearAppData();
     sessionStorage.removeItem("kryntTrackUsername");
     localStorage.setItem(MODE_KEY, "none");
+    alert("You are banned");
     const until = encodeURIComponent(banInfo?.bannedUntil || "");
     location.replace("index.html?banned=1&until=" + until);
   }
@@ -357,7 +357,7 @@
         // A temporary network issue must not sign out or lock out a different account.
         console.warn("KryntTrack ban status check failed:", error);
       }
-    }, 15000);
+    }, 3000);
   }
 
   let saveTimer = null;
