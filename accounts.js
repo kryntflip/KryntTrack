@@ -1341,7 +1341,7 @@
       tab.type = 'button';
       tab.textContent = text;
       tab.style.cssText = 'flex:1;border:0;border-radius:7px;padding:9px 10px;' +
-        'font-size:12.65px;color:white;background:' + (index ? 'transparent' : '#7e22ce');
+        'font-size:12.65px;color:white;background:' + (index === (accountModalCategory === 'savings' ? 1 : 0) ? '#7e22ce' : 'transparent');
       tab.onclick = () => {
         tabs.querySelectorAll('button').forEach(other => {
           other.style.background = other === tab ? '#7e22ce' : 'transparent';
