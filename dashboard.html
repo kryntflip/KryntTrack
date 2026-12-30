@@ -708,6 +708,24 @@
             document.body.appendChild(script);
           }));
           const scriptResults = await Promise.all(scriptLoads);
+          // Defer off-screen images and decode them asynchronously, including images added later.
+          const makeImagesLazy = root => {
+            if (root.matches?.('img') && !root.hasAttribute('loading')) {
+              root.loading = 'lazy';
+              root.decoding = 'async';
+            }
+            root.querySelectorAll?.('img:not([loading])').forEach(img => {
+              img.loading = 'lazy';
+              img.decoding = 'async';
+            });
+          };
+          makeImagesLazy(document);
+          if ('MutationObserver' in window) {
+            const imageObserver = new MutationObserver(records => records.forEach(record =>
+              record.addedNodes.forEach(node => { if (node.nodeType === 1) makeImagesLazy(node); })
+            ));
+            imageObserver.observe(document.body, { childList: true, subtree: true });
+          }
           scriptResults.forEach(result => {
             if (!result.ok) {
               console.error("KryntTrack script failed:", result.src);
