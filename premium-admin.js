@@ -3,6 +3,7 @@
   "use strict";
   const client = window.KryntAuth?.client;
   const nav = document.getElementById("ktAdminNav");
+  const membersNav = document.getElementById("ktPremiumMembersNav");
   const form = document.getElementById("ktPremiumSearchForm");
   const input = document.getElementById("ktPremiumSearch");
   const results = document.getElementById("ktPremiumResults");
@@ -22,6 +23,10 @@
     isAdmin = data.session?.user?.app_metadata?.role === "admin";
     nav.hidden = !isAdmin;
     nav.style.setProperty("display", isAdmin ? "" : "none", "important");
+    if (membersNav) {
+      membersNav.hidden = !isAdmin;
+      membersNav.style.setProperty("display", isAdmin ? "" : "none", "important");
+    }
     const section = document.getElementById("admin");
     if (section) {
       section.hidden = !isAdmin;
