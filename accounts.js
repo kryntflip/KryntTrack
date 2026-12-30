@@ -214,7 +214,7 @@
     const rawLogo = service.logo || '';
     const isRemoteLogo = rawLogo.startsWith('https://') || rawLogo.startsWith('http://');
     const logoSrc = rawLogo
-      ? (isRemoteLogo ? rawLogo.replace(/=w\d+-h\d+(?:-[^?]*)?$/, '=s128-rw') : new URL(rawLogo, logoAssetBase).href)
+      ? (isRemoteLogo ? rawLogo.replace(/=w\d+-h\d+(?:-[^?]*)?$/, '=s256-rw') : new URL(rawLogo, logoAssetBase).href)
       : fallback;
     return `<img class="${logoClass}" src="${logoSrc}" alt="${safe(service.name)}"
       width="${size}" height="${size}" loading="eager" decoding="async"
