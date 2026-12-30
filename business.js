@@ -99,7 +99,7 @@ document.addEventListener("click", event => {
             card.innerHTML = photo +
                 '<div style="min-width:0;flex:1;"><strong style="display:block;overflow-wrap:anywhere;">' + safe(item.name) + '</strong>' +
                 '<small style="display:block;color:var(--muted);margin-top:4px;">' + (item.sku ? "SKU: " + safe(item.sku) + " · " : "") +
-                "Stock: " + Number(item.quantity || 0) + " · ₱" + Number(item.price || 0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2}) +
+                "Stock: " + Number(item.quantity || 0) + " · " + (window.ktFormatMoney ? window.ktFormatMoney(item.price) : "₱" + Number(item.price || 0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})) +
                 '</small></div><button type="button" class="danger-button" data-remove-inventory="' + safe(item.id) + '">Delete</button>';
             list.appendChild(card);
         }
