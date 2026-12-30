@@ -69,6 +69,7 @@ const pageNames = {
     accounts: "Accounts",
     history: "Transaction History",
     goals: "Savings Goals",
+    affinity: "Affinity Saving Goals",
     debts: "Debt Tracker",
     support: "Support the Creator",
     referral: "Referral",
