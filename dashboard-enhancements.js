@@ -23,6 +23,9 @@
   `;
   document.head.appendChild(style);
 
+  // Cache sidebar containers once; keep them in the outer scope for later feature setup.
+  const navBottom = document.querySelector('.sidebar-bottom');
+
   // Sidebar logout is intentionally placed immediately after Settings.
   const settingsNav = document.querySelector('.sidebar-bottom [data-page="settings"]');
   if (settingsNav && !document.getElementById('ktLogoutButton')) {
@@ -175,7 +178,7 @@
   if(client && localStorage.getItem('kryntTrackAccessMode')!=='guest'){
     client.auth.getSession().then(async ({data})=>{
       if(!data?.session?.user)return;
-      const {data:ent,error:readError}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').maybeSingle();
+      const {data:ent,error:readError}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').eq('user_id',data.session.user.id).maybeSingle();
       if(readError)return;
       if(ent?.day1_claimed_at)return;
       const {data:claimed,error}=await client.rpc('kt_claim_day1_account_slot');
