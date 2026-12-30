@@ -21,7 +21,8 @@ function render(){
  const isFemale=themeSkin()==="female";
  const defaultName=isFemale?"Default Female":"Default Male";
  const defaultMarkup=wrapper(defaultSvg());
- const ironMarkup=wrapper(new DOMParser().parseFromString(iron,"image/svg+xml").documentElement);\n const spiderMarkup=wrapper(new DOMParser().parseFromString(spider,"image/svg+xml").documentElement);
+ const ironMarkup=wrapper(new DOMParser().parseFromString(iron,"image/svg+xml").documentElement);
+ const spiderMarkup=wrapper(new DOMParser().parseFromString(spider,"image/svg+xml").documentElement);
  grid.innerHTML='<article class="kt-skin-card theme-skin-card '+(selected==="theme"?"selected":"")+'"><div class="kt-skin-art">'+defaultMarkup+'</div><h4>'+defaultName+'</h4><p>Matches your active '+(isFemale?"Pink":"Purple")+' Theme and uses the exact assistant design.</p><button type="button" data-equip-theme>'+(selected==="theme"?"✓ Equipped":"Equip default")+'</button></article>'+
  '<article class="kt-skin-card '+(selected==="iron"?"selected":"")+'"><div class="kt-skin-art">'+ironMarkup+'</div><h4>Iron Krynt</h4><p>Red-and-gold armor with a glowing Krynt arc reactor.</p><button type="button" data-equip-iron>'+(selected==="iron"?"✓ Equipped":"Equip skin")+'</button></article>'+
  '<article class="kt-skin-card '+(selected==="spider"?"selected":"")+'"><div class="kt-skin-art">'+spiderMarkup+'</div><h4>Spider Krynt</h4><p>Red-and-blue web superhero suit.</p><button type="button" data-equip-spider>'+(selected==="spider"?"✓ Equipped":"Equip skin")+'</button></article>';
