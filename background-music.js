@@ -14,7 +14,12 @@
 
   function status(message) {
     const node = document.getElementById("musicStatus");
+    const overviewStatus = document.getElementById("overviewMusicStatus");
     if (node) node.textContent = message;
+    if (overviewStatus) overviewStatus.textContent = message;
+    const playing = Boolean(audio && !audio.paused && !audio.ended);
+    document.querySelectorAll(".kt-music-visualizer").forEach(el => el.classList.toggle("is-playing", playing));
+    document.dispatchEvent(new CustomEvent("krynt-music-state", { detail: { playing, message } }));
   }
 
   function getAudio() {
@@ -56,6 +61,17 @@
       audio.currentTime = 0;
     }
     status("Music is off.");
+  }
+
+  function bindOverviewControls() {
+    const playButton = document.getElementById("overviewMusicPlay");
+    const pauseButton = document.getElementById("overviewMusicPause");
+    const offButton = document.getElementById("overviewMusicOff");
+    if (playButton) playButton.addEventListener("click", play);
+    if (pauseButton) pauseButton.addEventListener("click", pause);
+    if (offButton) offButton.addEventListener("click", off);
+    bindOverviewControls();
+    status(audio && !audio.paused ? "Now playing" : (localStorage.getItem(PREF_KEY) === "off" ? "Music is off." : "Ready to play"));
   }
 
   function initialize() {
