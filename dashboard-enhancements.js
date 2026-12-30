@@ -1,0 +1,182 @@
+/* KryntTrack feature pack: all-account overview, suggestions, profile editing, rewards and logout. */
+(() => {
+  'use strict';
+  const client = window.KryntAuth?.client;
+  const $ = id => document.getElementById(id);
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const style = document.createElement('style');
+  style.textContent = `
+    .kt-feature-panel{margin:0 0 20px;padding:18px;background:rgba(19,14,28,.94);border:1px solid rgba(168,85,247,.2);border-radius:13px}
+    .kt-feature-panel h3{margin:0 0 8px}.kt-feature-muted{color:#a99bb6;font-size:12px}
+    .kt-all-filter{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+    .kt-all-filter button,.kt-feature-button{border:1px solid rgba(168,85,247,.3);border-radius:8px;padding:8px 12px;color:#e9d5ff;background:rgba(168,85,247,.1);font-weight:650}
+    .kt-all-filter button.active,.kt-feature-button.primary{background:linear-gradient(110deg,#7e22ce,#a855f7);color:white}
+    .kt-all-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .kt-all-card{padding:13px;border:1px solid rgba(168,85,247,.2);border-radius:10px;background:linear-gradient(145deg,#21152d,#100b18);min-width:0}
+    .kt-all-card strong{display:block;overflow-wrap:anywhere}.kt-type-pill{display:inline-block;margin-bottom:8px;padding:3px 8px;border-radius:20px;background:rgba(168,85,247,.18);color:#d8b4fe;font-size:10px}
+    .kt-suggestion{padding:13px;border:1px solid rgba(168,85,247,.2);border-radius:10px}.kt-suggestion p{white-space:pre-wrap;overflow-wrap:anywhere}
+    .kt-suggestion-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .kt-feature-panel input,.kt-feature-panel textarea{box-sizing:border-box;width:100%;padding:11px;border-radius:8px;border:1px solid #49345a;background:#0b0811;color:#fff}
+    .kt-feature-panel textarea{min-height:110px;resize:vertical}
+    #ktLogoutButton{margin-top:6px;color:#fb7185!important}
+    @media(max-width:420px){.kt-all-grid{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(style);
+
+  // Sidebar logout is intentionally placed immediately after Settings.
+  const settingsNav = document.querySelector('.sidebar-bottom [data-page="settings"]');
+  if (settingsNav && !document.getElementById('ktLogoutButton')) {
+    const logout = document.createElement('button');
+    logout.id='ktLogoutButton'; logout.type='button'; logout.className='nav-item';
+    logout.innerHTML='<span class="nav-icon">↪</span><span>Log Out</span>';
+    logout.addEventListener('click', async () => {
+      if (!confirm('Log out of KryntTrack?')) return;
+      try {
+        if (localStorage.getItem('kryntTrackAccessMode') === 'guest') {
+          localStorage.removeItem('kryntTrackAccessMode');
+          sessionStorage.removeItem('kryntTrackUsername');
+        } else if (client) {
+          const {error}=await client.auth.signOut();
+          if(error) throw error;
+        }
+        location.href='index.html';
+      } catch(e) { alert(e.message || 'Unable to log out. Please try again.'); }
+    });
+    settingsNav.insertAdjacentElement('afterend',logout);
+  }
+
+  // Unified overview with type filters. Original Wallets/Savings pages remain intact.
+  const overview=$('overview');
+  if(overview && ! $('ktOverviewAllAccounts')) {
+    const panel=document.createElement('section'); panel.id='ktOverviewAllAccounts'; panel.className='kt-feature-panel';
+    panel.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3>All Accounts</h3><p class="kt-feature-muted">Every account in one view, including its account type.</p></div><strong id="ktAllAccountsCount"></strong></div><div class="kt-all-filter" id="ktAllAccountFilters"></div><div class="kt-all-grid" id="ktAllAccountGrid"></div>';
+    const anchor=overview.querySelector('.stats-grid'); anchor?.insertAdjacentElement('afterend',panel);
+    const savings=new Set('afsplai atome aub bankcom banko bdo bankofmakati bpi cbs cebuana chinabank cimb citysavings cooperativebank ctbc dbp diskartech eastwest farmbank gotyme hsbc komo landbank maribank maya maybank metrobank netbank ofbank ownbank pagibig palawan pbb pbcom pnb psbank rcbc ruralbank salmon securitybank singlife tonik unionbank uniondigital unobank'.split(' '));
+    let filter='All';
+    const filters=$('ktAllAccountFilters'),grid=$('ktAllAccountGrid');
+    const types=['All','Wallet','Savings','Credit','Loans','Investments'];
+    types.forEach(type=>{const b=document.createElement('button');b.type='button';b.textContent=type;b.className=type==='All'?'active':'';b.addEventListener('click',()=>{filter=type;filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderAll();});filters.appendChild(b);});
+    function readAccounts(){
+      const user=sessionStorage.getItem('kryntTrackUsername')||'Guest';
+      try{const a=JSON.parse(localStorage.getItem('kryntTrackAccounts_'+user)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}
+    }
+    function kind(a){return a.category||a.accountCategory||(savings.has(String(a.type||'').toLowerCase())?'Savings':'Wallet');}
+    function renderAll(){
+      if(!grid)return; const all=readAccounts(); const shown=all.filter(a=>filter==='All'||kind(a).toLowerCase()===filter.toLowerCase());
+      $('ktAllAccountsCount').textContent=shown.length+' account'+(shown.length===1?'':'s');
+      grid.replaceChildren();
+      if(!shown.length){grid.innerHTML='<p class="kt-feature-muted">No accounts in this category yet.</p>';return;}
+      shown.forEach(a=>{
+        const card=document.createElement('button');card.type='button';card.className='kt-all-card';card.style.textAlign='left';card.style.color='inherit';
+        const name=a.nickname||String(a.type||'Account').replace(/\b\w/g,c=>c.toUpperCase());
+        card.innerHTML='<span class="kt-type-pill">'+safe(kind(a))+'</span><strong>'+safe(name)+'</strong><div style="margin-top:9px;font-size:17px;font-weight:800">'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(a.balance||0))+'</div><small class="kt-feature-muted">Open account</small>';
+        card.addEventListener('click',()=>{
+          document.querySelector('[data-page="accounts"]')?.click();
+          const target=Array.from(document.querySelectorAll('.kt-account-card')).find(x=>x.dataset.accountId===String(a.id));
+          target?.click();
+        }); grid.appendChild(card);
+      });
+    }
+    renderAll();
+    document.addEventListener('krynttrack:accounts-updated',renderAll);
+    const observer=new MutationObserver(renderAll);observer.observe(document.body,{childList:true,subtree:true});
+  }
+
+  // Suggestions: public reading, authenticated ownership, or private guest edit token.
+  const navBottom=document.querySelector('.sidebar-bottom');
+  if(navBottom && !$('ktSuggestionsNav')){
+    const b=document.createElement('button');b.id='ktSuggestionsNav';b.type='button';b.className='nav-item';b.dataset.page='suggestions';
+    b.innerHTML='<span class="nav-icon">✎</span><span>Suggestions</span>';
+    const faq=navBottom.querySelector('[data-page="faq"]');faq?.insertAdjacentElement('beforebegin',b);
+    const section=document.createElement('section');section.className='page-section';section.id='suggestions';
+    section.innerHTML='<div class="section-heading"><h2>Suggestions</h2></div><div class="kt-feature-panel"><h3>Share an idea</h3><p class="kt-feature-muted">Guests and registered users can suggest improvements. Please do not include private information.</p><form id="ktSuggestionForm" style="display:grid;gap:10px"><input id="ktSuggestionName" maxlength="40" placeholder="Name (optional)"><textarea id="ktSuggestionText" minlength="5" maxlength="2000" required placeholder="Write your suggestion..."></textarea><button class="kt-feature-button primary" type="submit">Submit Suggestion</button><p id="ktSuggestionStatus" class="kt-feature-muted" role="status"></p></form></div><div class="kt-feature-panel"><h3>Community Suggestions</h3><div id="ktSuggestionList" style="display:grid;gap:10px">Loading suggestions…</div></div>';
+    $('faq')?.insertAdjacentElement('beforebegin',section);
+    const guestTokenKey='ktGuestEditToken';
+    function guestToken(){let t=localStorage.getItem(guestTokenKey);if(!t){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);t=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(guestTokenKey,t);}return t;}
+    const isGuest=localStorage.getItem('kryntTrackAccessMode')==='guest';
+    async function loadSuggestions(){
+      const list=$('ktSuggestionList');if(!client){list.textContent='Suggestions are temporarily unavailable.';return;}
+      const {data,error}=await client.from('kt_suggestions').select('id,user_id,username,content,created_at,updated_at').order('created_at',{ascending:false}).limit(100);
+      if(error){list.textContent=error.message;return;}
+      if(!data?.length){list.textContent='No suggestions yet. Be the first to share an idea.';return;}
+      const {data:sess}=await client.auth.getSession();const uid=sess?.session?.user?.id;
+      list.replaceChildren();
+      data.forEach(row=>{
+        const own=(uid && row.user_id===uid)||(!uid&&isGuest&&row.user_id===null);
+        const article=document.createElement('article');article.className='kt-suggestion';
+        const title=document.createElement('strong');title.textContent=row.username||'KryntTrack User';
+        const body=document.createElement('p');body.textContent=row.content;
+        const date=document.createElement('small');date.className='kt-feature-muted';date.textContent=new Date(row.created_at).toLocaleString('en-PH');
+        article.append(title,body,date);
+        if(own){
+          const actions=document.createElement('div');actions.className='kt-suggestion-actions';
+          const edit=document.createElement('button');edit.type='button';edit.className='kt-feature-button';edit.textContent='Edit';
+          const del=document.createElement('button');del.type='button';del.className='kt-feature-button';del.textContent='Delete';
+          edit.onclick=async()=>{const next=prompt('Edit your suggestion:',row.content);if(next===null)return;if(next.trim().length<5||next.trim().length>2000){alert('Suggestion must be 5 to 2,000 characters.');return;}let result;if(isGuest&&!uid)result=await client.rpc('kt_manage_guest_suggestion',{p_id:row.id,p_edit_token:guestToken(),p_content:next,p_delete:false});else result=await client.from('kt_suggestions').update({content:next.trim()}).eq('id',row.id);if(result.error)alert(result.error.message);else loadSuggestions();};
+          del.onclick=async()=>{if(!confirm('Delete your suggestion?'))return;let result;if(isGuest&&!uid)result=await client.rpc('kt_manage_guest_suggestion',{p_id:row.id,p_edit_token:guestToken(),p_content:'',p_delete:true});else result=await client.from('kt_suggestions').delete().eq('id',row.id);if(result.error)alert(result.error.message);else loadSuggestions();};
+          actions.append(edit,del);article.appendChild(actions);
+        }
+        list.appendChild(article);
+      });
+    }
+    $('ktSuggestionForm').addEventListener('submit',async e=>{
+      e.preventDefault();const status=$('ktSuggestionStatus');const text=$('ktSuggestionText').value.trim();const name=$('ktSuggestionName').value.trim()||sessionStorage.getItem('kryntTrackUsername')||'Guest';
+      if(text.length<5||text.length>2000){status.textContent='Suggestion must be 5 to 2,000 characters.';return;}
+      status.textContent='Submitting…';
+      try{
+        const {data:sess}=await client.auth.getSession();const uid=sess?.session?.user?.id;
+        let result;
+        if(uid)result=await client.from('kt_suggestions').insert({user_id:uid,username:name,content:text});
+        else result=await client.rpc('kt_submit_guest_suggestion',{p_username:name,p_content:text,p_edit_token:guestToken()});
+        if(result.error)throw result.error;
+        $('ktSuggestionText').value='';status.textContent='Your suggestion has been submitted.';loadSuggestions();
+      }catch(err){status.textContent=err.message||'Could not submit suggestion.';}
+    });
+    b.addEventListener('click',loadSuggestions);loadSuggestions();
+  }
+
+  // Day 1 login reward: one-time server-side claim; Days 2–7 remain unassigned.
+  if(client && localStorage.getItem('kryntTrackAccessMode')!=='guest'){
+    client.auth.getSession().then(async ({data})=>{
+      if(!data?.session?.user)return;
+      const {data:ent}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').maybeSingle();
+      if(ent?.day1_claimed_at)return;
+      const host=$('overview');if(!host||$('ktDay1Reward'))return;
+      const panel=document.createElement('section');panel.id='ktDay1Reward';panel.className='kt-feature-panel';
+      panel.innerHTML='<h3>Daily Login Reward</h3><p class="kt-feature-muted">Day 1: +1 account slot. Days 2–7 are not assigned yet.</p><button class="kt-feature-button primary" id="ktClaimDay1">Claim Day 1 Reward</button><span id="ktRewardStatus" class="kt-feature-muted"></span>';
+      host.insertBefore(panel,host.querySelector('.stats-grid'));
+      $('ktClaimDay1').onclick=async()=>{const btn=$('ktClaimDay1');btn.disabled=true;const {data:claimed,error}=await client.rpc('kt_claim_day1_account_slot');if(error){$('ktRewardStatus').textContent=error.message;btn.disabled=false;return;}const row=Array.isArray(claimed)?claimed[0]:claimed;$('ktRewardStatus').textContent=row?.claimed?'Reward claimed! Your account capacity increased by one.':'Day 1 reward was already claimed.';btn.textContent='Day 1 Reward Claimed';};
+    }).catch(()=>{});
+  }
+
+  // Keep existing username save logic; add an explicit Edit step before it.
+  const input=$('profileUsernameInput'),save=$('saveProfileUsernameButton');
+  if(input&&save&&!$('ktEditUsernameButton')){
+    const edit=document.createElement('button');edit.type='button';edit.id='ktEditUsernameButton';edit.className='secondary-button';edit.textContent='Edit';
+    save.insertAdjacentElement('beforebegin',edit);save.hidden=true;input.disabled=true;
+    edit.onclick=()=>{if(input.disabled){input.disabled=false;input.focus();edit.textContent='Cancel';save.hidden=false;}else{input.disabled=true;edit.textContent='Edit';save.hidden=true;}};
+    save.addEventListener('click',()=>{setTimeout(()=>{if($('profileUsernameStatus')?.textContent){input.disabled=true;edit.textContent='Edit';save.hidden=true;}},300);});
+  }
+
+  // Rating comment controls: star scores remain immutable. Authors may edit/delete only their comment.
+  const reviewList=$('websiteRatingList');
+  if(reviewList && client){
+    const guestTokenKey='ktGuestEditToken';
+    function guestToken(){let t=localStorage.getItem(guestTokenKey);if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(guestTokenKey,t);}return t;}
+    async function addReviewControls(){
+      const {data:sess}=await client.auth.getSession();const uid=sess?.session?.user?.id;const isGuest=localStorage.getItem('kryntTrackAccessMode')==='guest';
+      reviewList.querySelectorAll('article[data-review-id]').forEach(article=>{
+        if(article.dataset.controlsAdded)return;const id=article.dataset.reviewId;const owner=article.dataset.reviewOwner||'';
+        if(!(uid&&owner===uid)&&!(isGuest&&!uid&&owner==='guest'))return;
+        article.dataset.controlsAdded='1';
+        const actions=document.createElement('div');actions.className='kt-suggestion-actions';
+        const edit=document.createElement('button');edit.type='button';edit.className='kt-feature-button';edit.textContent='Edit Comment';
+        const del=document.createElement('button');del.type='button';del.className='kt-feature-button';del.textContent='Delete Comment';
+        edit.onclick=async()=>{const p=article.querySelector('[data-review-comment]');const next=prompt('Edit your comment. Your star rating will not change:',p?.textContent||'');if(next===null)return;if(next.trim().length<3||next.trim().length>1000){alert('Comment must be 3 to 1,000 characters.');return;}let res;if(isGuest&&!uid)res=await client.rpc('kt_manage_guest_rating_comment',{p_id:id,p_edit_token:guestToken(),p_comment:next,p_delete:false});else res=await client.from('kt_website_ratings').update({comment:next.trim()}).eq('id',id);if(res.error)alert(res.error.message);else location.reload();};
+        del.onclick=async()=>{if(!confirm('Remove only your comment? Your star rating will remain published.'))return;let res;if(isGuest&&!uid)res=await client.rpc('kt_manage_guest_rating_comment',{p_id:id,p_edit_token:guestToken(),p_comment:'',p_delete:true});else res=await client.from('kt_website_ratings').update({comment:'[Comment removed by author]'}).eq('id',id);if(res.error)alert(res.error.message);else location.reload();};
+        actions.append(edit,del);article.appendChild(actions);
+      });
+    }
+    new MutationObserver(addReviewControls).observe(reviewList,{childList:true,subtree:true});
+  }
+})();
