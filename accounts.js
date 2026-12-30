@@ -127,7 +127,19 @@
   };
 
   const MAX_WALLET_ACCOUNTS = 4;
+  const SAVINGS_TYPES = new Set([
+    'afsplai','atome','aub','bankcom','banko','bdo','bankofmakati','bpi','cbs',
+    'cebuana','chinabank','cimb','citysavings','cooperativebank','ctbc','dbp',
+    'diskartech','eastwest','farmbank','gotyme','hsbc','komo','landbank','maribank',
+    'maya','maybank','metrobank','netbank','ofbank','ownbank','pagibig','palawan',
+    'pbb','pbcom','pnb','psbank','rcbc','ruralbank','salmon','securitybank',
+    'singlife','tonik','unionbank','uniondigital','unobank'
+  ]);
+  let accountModalCategory = 'wallet';
   let accounts = read(accountKey).filter(item => services[item.type]);
+  const isSavingsAccount = item => SAVINGS_TYPES.has(item.type);
+  const walletAccounts = () => accounts.filter(item => !isSavingsAccount(item));
+  const savingsAccounts = () => accounts.filter(isSavingsAccount);
 
   function transactionTimestamp(tx) {
     const value = tx?.date || tx?.createdAt;
@@ -294,30 +306,20 @@
   }
 
   function renderAccounts() {
-    const total = accounts.reduce(
-      (sum, item) => sum + Number(item.balance || 0), 0
-    );
-
-    ['ktAccountTotal', 'ktAccountTotalBank'].forEach(id => {
-      const element = document.getElementById(id);
-      if (element) element.textContent = money(total);
-    });
-
-    ['ktAccountGrid', 'ktAccountGridBank'].forEach(id => {
-      const grid = document.getElementById(id);
+    const wallets = walletAccounts();
+    const savings = savingsAccounts();
+    const renderGroup = (items, gridId, totalId, emptyText) => {
+      const total = items.reduce((sum, item) => sum + Number(item.balance || 0), 0);
+      const totalElement = document.getElementById(totalId);
+      if (totalElement) totalElement.textContent = money(total);
+      const grid = document.getElementById(gridId);
       if (!grid) return;
-
       grid.replaceChildren();
-
-      if (!accounts.length) {
-        grid.innerHTML = `
-          <div class="kt-empty" style="grid-column:1/-1">
-            No accounts yet. Add your first account.
-          </div>`;
+      if (!items.length) {
+        grid.innerHTML = '<div class="kt-empty" style="grid-column:1/-1">' + emptyText + '</div>';
         return;
       }
-
-      accounts.forEach(item => {
+      items.forEach(item => {
         const service = services[item.type];
         const card = document.createElement('article');
         card.className = 'kt-account-card';
@@ -325,66 +327,59 @@
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', 'Open transaction history for ' + label(item));
-
         const accountTitle = item.nickname || service.name;
         const serviceSubtitle = item.nickname && item.nickname !== service.name
-          ? `<div class="kt-account-label">${safe(service.name)}</div>`
-          : '';
-
-        card.innerHTML = `
-          <div class="kt-account-top">
-            ${logoHTML(item, 'account')}
-            <div class="kt-account-title-wrap">
-              <div class="kt-account-name">${safe(accountTitle)}</div>
-              ${serviceSubtitle}
-            </div>
-          </div>
-          <div class="kt-account-balance">${money(item.balance)}</div>
-`;
-
+          ? '<div class="kt-account-label">' + safe(service.name) + '</div>' : '';
+        card.innerHTML = '<div class="kt-account-top">' + logoHTML(item, 'account') +
+          '<div class="kt-account-title-wrap"><div class="kt-account-name">' +
+          safe(accountTitle) + '</div>' + serviceSubtitle + '</div></div>' +
+          '<div class="kt-account-balance">' + money(item.balance) + '</div>';
         grid.appendChild(card);
       });
-    });
+    };
 
-    const addButtons = ['ktAddAccount', 'ktAddAccountBank']
-      .map(id => document.getElementById(id)).filter(Boolean);
-    const atLimit = accounts.length >= MAX_WALLET_ACCOUNTS;
-    addButtons.forEach(button => {
-      button.disabled = atLimit;
-      button.setAttribute('aria-disabled', String(atLimit));
-      button.title = atLimit ? 'Maximum of 4 wallet accounts reached.' : 'Add a wallet account';
-    });
+    renderGroup(wallets, 'ktAccountGrid', 'ktAccountTotal', 'No wallet accounts yet. Add your first wallet.');
+    renderGroup(savings, 'ktSavingsAccountGrid', 'ktSavingsAccountTotal', 'No savings accounts yet. Add your first savings account.');
+
+    const atLimit = wallets.length >= MAX_WALLET_ACCOUNTS;
+    const walletAdd = document.getElementById('ktAddAccount');
+    if (walletAdd) {
+      walletAdd.disabled = atLimit;
+      walletAdd.setAttribute('aria-disabled', String(atLimit));
+      walletAdd.title = atLimit ? 'Maximum of 4 wallet accounts reached.' : 'Add a wallet account';
+    }
     const limitNote = document.getElementById('ktAccountLimit');
     if (limitNote) {
       limitNote.textContent = atLimit
         ? 'You have reached the maximum of 4 wallet accounts.'
-        : accounts.length + ' of 4 wallet accounts added.';
+        : wallets.length + ' of 4 wallet accounts added.';
     }
 
     refreshAccountPickers();
-
-    if (typeof window.renderDashboard === 'function') {
-      window.renderDashboard();
-    }
+    if (typeof window.renderDashboard === 'function') window.renderDashboard();
   }
 
   function panelHTML() {
     return `
-      <div class="kt-accounts-heading">
-        <div>
-          <h3>Wallets</h3>
-          <p>Your cash and digital wallet balances</p>
+      <section class="kt-accounts-panel">
+        <div class="kt-accounts-heading">
+          <div><h3>Wallets</h3><p>Your cash and digital wallet balances</p></div>
+          <button class="kt-add-button" id="ktAddAccount">+ Add Wallet</button>
         </div>
-        <button class="kt-add-button" id="ktAddAccount">
-          + Add Wallet
-        </button>
-      </div>
-      <div style="color:#95899f;font-size:11.5px">
-        Total Wallet Balance
-      </div>
-      <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
-      <div class="kt-account-grid" id="ktAccountGrid"></div>
-      <p class="kt-account-limit" id="ktAccountLimit" aria-live="polite"></p>`;
+        <div style="color:#95899f;font-size:11.5px">Total Wallet Balance</div>
+        <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
+        <div class="kt-account-grid" id="ktAccountGrid"></div>
+        <p class="kt-account-limit" id="ktAccountLimit" aria-live="polite"></p>
+      </section>
+      <section class="kt-accounts-panel" id="ktSavingsPanel">
+        <div class="kt-accounts-heading">
+          <div><h3>Savings Accounts</h3><p>Your bank and savings balances</p></div>
+          <button class="kt-add-button" id="ktAddSavingsAccount">+ Add Savings</button>
+        </div>
+        <div style="color:#95899f;font-size:11.5px">Total Savings Balance</div>
+        <div class="kt-account-total" id="ktSavingsAccountTotal">₱0.00</div>
+        <div class="kt-account-grid" id="ktSavingsAccountGrid"></div>
+      </section>`;
   }
 
   function createAccountPanel() {
@@ -461,7 +456,7 @@
         return alert('Enter a valid account and balance.');
       }
 
-      if (accounts.length >= MAX_WALLET_ACCOUNTS) {
+      if (!SAVINGS_TYPES.has(type) && walletAccounts().length >= MAX_WALLET_ACCOUNTS) {
         element.classList.remove('open');
         renderAccounts();
         return alert('You can add a maximum of 4 wallet accounts.');
@@ -497,25 +492,27 @@
     };
   }
 
-  function openAccountModal() {
-    if (accounts.length >= MAX_WALLET_ACCOUNTS) {
+  function populateAccountTypeOptions(category) {
+    const select = document.getElementById('ktAccountType');
+    select.innerHTML = '<option value="">Choose account</option>';
+    Object.entries(services).forEach(([key, service]) => {
+      const alreadyUsed = accounts.some(item => item.type === key);
+      const isSavings = SAVINGS_TYPES.has(key);
+      if (alreadyUsed || (category === 'savings') !== isSavings) return;
+      select.add(new Option(service.name, key));
+    });
+    select.value = '';
+  }
+
+  function openAccountModal(category = 'wallet') {
+    accountModalCategory = category;
+    if (category === 'wallet' && walletAccounts().length >= MAX_WALLET_ACCOUNTS) {
       renderAccounts();
       alert('You can add a maximum of 4 wallet accounts.');
       return;
     }
     const select = document.getElementById('ktAccountType');
-
-    select.innerHTML = '<option value="">Choose account</option>';
-
-    Object.entries(services).forEach(([key, service]) => {
-      const alreadyUsed = accounts.some(item =>
-        item.type === key
-      );
-
-      if (alreadyUsed) return;
-
-      select.add(new Option(service.name, key));
-    });
+    populateAccountTypeOptions(category);
 
     select.value = '';
     select.disabled = false;
@@ -1315,12 +1312,11 @@
     list.style.cssText = 'max-height:240px;overflow-y:auto;margin-top:8px';
     box.replaceChildren(tabs, list);
 
-    const values = Array.from(select.options).map(o => o.value)
-      .filter(value => value && (!select.disabled || value === select.value))
-      .sort((x, y) => x === 'cash' ? -1 : y === 'cash' ? 1 :
-        services[x].name.localeCompare(services[y].name));
-
     function showWallets() {
+      const values = Array.from(select.options).map(o => o.value)
+        .filter(value => value && (!select.disabled || value === select.value))
+        .sort((x, y) => x === 'cash' ? -1 : y === 'cash' ? 1 :
+          services[x].name.localeCompare(services[y].name));
       list.replaceChildren();
       values.forEach(value => {
         const name = services[value].name;
@@ -1350,7 +1346,12 @@
         tabs.querySelectorAll('button').forEach(other => {
           other.style.background = other === tab ? '#7e22ce' : 'transparent';
         });
-        if (index === 0) return showWallets();
+        if (index === 0 || index === 1) {
+          accountModalCategory = index === 1 ? 'savings' : 'wallet';
+          populateAccountTypeOptions(accountModalCategory);
+          showWallets();
+          return;
+        }
         if (!select.disabled) select.value = '';
         list.innerHTML = `<div class="kt-empty">${text} coming soon.</div>`;
       };
@@ -1439,15 +1440,11 @@
         }
         if (card.dataset.accountId) openAccountHistory(card.dataset.accountId);
       }
-      const add = event.target.closest('#ktAddAccount, #ktAddAccountBank');
+      const add = event.target.closest('#ktAddAccount, #ktAddSavingsAccount, #ktAddAccountBank');
 
       if (add) {
-        if (accounts.length >= MAX_WALLET_ACCOUNTS) {
-          renderAccounts();
-          alert('You can add a maximum of 4 wallet accounts.');
-          return;
-        }
-        openAccountModal();
+        const category = add.id === 'ktAddSavingsAccount' ? 'savings' : 'wallet';
+        openAccountModal(category);
         showTypeLogos();
       }
     });
