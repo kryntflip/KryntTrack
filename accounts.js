@@ -3,7 +3,7 @@
   'use strict';
 
   const username = sessionStorage.getItem('kryntTrackUsername') || 'Guest';
-  const accountKey = 'kryntTrackAccounts_' + username;
+  const storageId = sessionStorage.getItem('kryntTrackStorageId') || username;\n  const accountKey = 'kryntTrackAccounts_' + storageId;
   const txKey = 'kryntTrackTransactions';
 
   // Resolve bundled logos from this script's own location, not the page URL.
