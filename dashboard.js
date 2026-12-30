@@ -87,6 +87,9 @@ if (dashboardHasUpdate) {
 }
 function showPage(page) {
     if (!pageNames[page]) return;
+    if (page === "admin" && window.KryntAuthRole !== "Admin") {
+        page = "overview";
+    }
     sessionStorage.setItem(DASHBOARD_PAGE_KEY, page);
 
     document.querySelectorAll(".page-section").forEach(section => {
