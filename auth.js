@@ -384,6 +384,7 @@
     const session = sessionData.session;
     if (!session) throw new Error("Your session expired. Please log in again.");
     const data = collectAppData();
+    try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(data)); } catch (cacheError) { console.warn("KryntTrack local cache update skipped:", cacheError); }
     const { error } = await client.from("kt_user_data").upsert({
       user_id: accountUserId,
       data,
@@ -461,7 +462,7 @@
     section.className = "panel settings-panel kt-account-panel";
     const isGuest = localStorage.getItem(MODE_KEY) === "guest";
     const storageValue = document.querySelector("#settings .settings-row strong");
-    if (storageValue) storageValue.textContent = isGuest ? "This device only (Guest Mode)" : "Supabase cloud account";
+    if (storageValue) storageValue.textContent = isGuest ? "This Device (Guest Mode)" : "KryntTrack Cloud";
 
     if (isGuest) {
       section.innerHTML = `
@@ -631,33 +632,47 @@
     }
 
     const token = sessionData.session.access_token;
-    const statusData = await callEdge("account-status", {}, token);
-    if (statusData.banned) {
-      await forceBannedLogout(statusData);
-      return false;
-    }
-    startBanMonitor();
     accountUserId = sessionData.session.user.id;
-    accountName = statusData.username || "User";
+    accountName = sessionStorage.getItem("kryntTrackUsername") || "User";
     accountRole = sessionData.session.user.app_metadata?.role === "admin" ? "Admin" : "User";
-    sessionStorage.setItem("kryntTrackUsername", accountName);
     localStorage.setItem(MODE_KEY, "account");
 
+    // Restore this account's last successful cloud snapshot immediately. The cache
+    // is namespaced by authenticated user ID, so another account's records never appear.
     clearAppData();
-    const { data: cloudRow, error: cloudError } = await client
-      .from("kt_user_data").select("data").eq("user_id", accountUserId).maybeSingle();
-    if (cloudError) throw cloudError;
-    const saved = cloudRow?.data && typeof cloudRow.data === "object" ? cloudRow.data : {};
-    Object.entries(saved).forEach(([key, value]) => {
+    let cached = {};
+    try {
+      cached = JSON.parse(localStorage.getItem("ktCloudCache:" + accountUserId) || "{}") || {};
+    } catch (_) { cached = {}; }
+    Object.entries(cached).forEach(([key, value]) => {
       if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
     });
 
     document.body.dataset.ktMode = "account";
     installCloudStorageSync();
-    if (!localStorage.getItem("kryntTrackProfileUsername")) {
-      localStorage.setItem("kryntTrackProfileUsername", accountName);
-    }
     mountSessionControl();
+
+    // Start identity verification and the latest cloud-data fetch together.
+    const statusPromise = callEdge("account-status", {}, token);
+    const cloudPromise = client.from("kt_user_data").select("data").eq("user_id", accountUserId).maybeSingle();
+    const [statusData, cloudResult] = await Promise.all([statusPromise, cloudPromise]);
+    if (statusData.banned) {
+      await forceBannedLogout(statusData);
+      return false;
+    }
+    if (cloudResult.error) throw cloudResult.error;
+
+    startBanMonitor();
+    accountName = statusData.username || accountName || "User";
+    sessionStorage.setItem("kryntTrackUsername", accountName);
+    const saved = cloudResult.data?.data && typeof cloudResult.data.data === "object" ? cloudResult.data.data : {};
+    Object.entries(saved).forEach(([key, value]) => {
+      if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
+    });
+    try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(saved)); } catch (cacheError) { console.warn("KryntTrack local cache save skipped:", cacheError); }
+
+    mountSessionControl();
+    if (!localStorage.getItem("kryntTrackProfileUsername")) localStorage.setItem("kryntTrackProfileUsername", accountName);
     await renderAccountSettings(statusData);
     return true;
   }
