@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=20261231-premium-polish-1">
+    <link rel="stylesheet" href="dashboard.css?v=20261231-premium-reference-only-1">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; }
@@ -480,12 +480,8 @@
                             </div>
                             <div class="kt-premium-fields">
                                 <label>GCash reference number<input id="ktPremiumReference" type="text" maxlength="80" minlength="4" required placeholder="Enter the reference number"></label>
-                                <div class="kt-premium-date-row">
-                                    <label>Date paid<input id="ktPremiumPaidDate" type="date" required></label>
-                                    <label>Time paid<input id="ktPremiumPaidTime" type="time" required></label>
-                                </div>
                             </div>
-                            <p class="kt-premium-reminder">Make sure the reference number and payment date/time match your GCash receipt. Your Premium access will be activated after Admin verifies the payment.</p>
+                            <p class="kt-premium-reminder">Enter the GCash reference number exactly as shown on your receipt. Admin will verify it before activating Premium. Your Premium access will be activated after Admin verifies the payment.</p>
                             <p id="ktPremiumPaymentStatus" class="kt-premium-status" role="status" aria-live="polite"></p>
                             <div class="kt-premium-form-actions"><button type="button" class="secondary-button" id="ktCancelPremiumPayment">Cancel</button><button type="submit" class="primary-button" id="ktSendPremiumPayment">Submit for verification</button></div>
                         </form>
@@ -738,7 +734,7 @@
             "affinity.js?v=20261231-affinity-logos-1",
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
             "premium-admin.js?v=20261231-premium-admin-4",
-            "premium-purchase.js?v=20261231-premium-polish-1"
+            "premium-purchase.js?v=20261231-premium-reference-only-1"
           ];
           const failedScripts = [];
           // Start every download immediately, while async=false preserves dependency order.
