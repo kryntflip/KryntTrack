@@ -109,8 +109,6 @@
       const card=make("article",undefined,"display:grid;gap:8px;padding:14px;border:1px solid rgba(245,158,11,.32);border-radius:12px;background:rgba(245,158,11,.035)");
       card.append(make("strong",(row.username||"User")+" · ₱"+Number(row.amount).toFixed(2)));
       card.append(make("small","Reference: "+row.reference_number,"color:var(--muted);overflow-wrap:anywhere"));
-      card.append(make("small","Paid: "+new Date(row.paid_at).toLocaleString("en-PH"),"color:var(--muted)"));
-      
       card.append(make("small","Submitted: "+new Date(row.created_at).toLocaleString("en-PH"),"color:var(--muted)"));
       const note=make("input");note.type="text";note.maxLength=300;note.placeholder="Optional note (especially if rejecting)";note.style.cssText="width:100%;box-sizing:border-box;";
       const actions=make("div",undefined,"display:flex;gap:8px;flex-wrap:wrap");
