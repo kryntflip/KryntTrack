@@ -430,10 +430,12 @@
     style.textContent = `
       body[data-kt-mode="account"] [data-guest-only] { display:none !important; }
       body[data-kt-mode="guest"] [data-account-only] { display:none !important; }
-      .kt-auth-mount{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
-      .kt-auth-user{display:flex;flex-direction:column;gap:2px;min-width:0}
-      .kt-auth-user strong{font-size:12px;color:#f4eaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-      .kt-auth-user span{font-size:10px;color:#a99bbd}
+      .kt-auth-mount{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0;flex-shrink:0}
+      .kt-auth-user{display:flex;align-items:center;gap:8px;min-width:0}
+      .kt-auth-username{display:block;font-size:12px;color:#f4eaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}
+      .kt-auth-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.25px}
+      .kt-auth-role-badge.user{color:#e9d5ff;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.35)}
+      .kt-auth-role-badge.guest{color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.32)}
       .kt-auth-action{border:1px solid rgba(168,85,247,.3);background:rgba(168,85,247,.08);color:#e9d5ff;border-radius:9px;padding:9px 12px;font:600 11px Inter,sans-serif;cursor:pointer}
       .kt-auth-action:hover{border-color:#a855f7;background:rgba(168,85,247,.16)}
       .kt-account-panel{margin-top:16px}
@@ -445,7 +447,7 @@
       .kt-email-verified{display:inline-flex;align-items:center;gap:6px;color:#86efac;font-weight:700}
       .kt-email-verified .kt-verified-check{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(34,197,94,.16);color:#4ade80;font-size:12px}
       .kt-guest-warning{border:1px solid rgba(245,158,11,.25);background:rgba(245,158,11,.06);color:#f5d9a4;border-radius:10px;padding:12px;margin-top:10px;font-size:11px;line-height:1.6}
-      @media(max-width:700px){.kt-auth-user strong{max-width:100px}.kt-auth-action{padding:8px 9px;font-size:10px}.kt-auth-mount{gap:6px}}
+      @media(max-width:700px){.kt-auth-username{max-width:92px}.kt-auth-role-badge{padding:4px 6px;font-size:9px}.kt-auth-action{padding:8px 9px;font-size:10px}.kt-auth-mount{gap:6px}}
     `;
     document.head.appendChild(style);
   }
@@ -537,49 +539,30 @@
     if (!topbar) return;
     const isGuest = localStorage.getItem(MODE_KEY) === "guest";
     const action = isGuest ? exitCurrentMode : signOutAccount;
-    const label = isGuest ? "Guest Mode · Local storage" : "Registered account · Cloud sync";
-
-    // Business Mode already has a user capsule; reuse it instead of showing a duplicate.
-    const existingUser = topbar.querySelector(".topbar-user");
-    if (existingUser) {
-      const display = existingUser.querySelector("#displayUsername");
-      const avatar = existingUser.querySelector("#userAvatar");
-      const caption = existingUser.querySelector(".user-info span");
-      if (display) display.textContent = accountName;
-      if (avatar) avatar.textContent = accountName.charAt(0).toUpperCase();
-      if (caption) caption.textContent = isGuest ? "Guest Mode" : "Registered Account";
-      let button = existingUser.querySelector("#ktAuthAction");
-      if (!button) {
-        button = document.createElement("button");
-        button.id = "ktAuthAction";
-        button.className = "kt-auth-action";
-        button.type = "button";
-        existingUser.appendChild(button);
-      }
-      button.textContent = isGuest ? "Exit Guest" : "Log Out";
-      button.onclick = action;
-      return;
+    let mount = document.getElementById("ktAuthMount");
+    if (!mount) {
+      mount = document.createElement("div");
+      mount.id = "ktAuthMount";
+      mount.className = "kt-auth-mount";
+      topbar.appendChild(mount);
     }
-
-    const old = document.getElementById("ktAuthMount");
-    if (old) old.remove();
-    const mount = document.createElement("div");
-    mount.id = "ktAuthMount";
-    mount.className = "kt-auth-mount";
+    mount.replaceChildren();
     const info = document.createElement("div");
     info.className = "kt-auth-user";
     const strong = document.createElement("strong");
-    strong.textContent = accountName;
-    const small = document.createElement("span");
-    small.textContent = label;
-    info.append(strong, small);
+    strong.className = "kt-auth-username";
+    strong.textContent = accountName || (isGuest ? "Guest" : "User");
+    const badge = document.createElement("span");
+    badge.className = "kt-auth-role-badge " + (isGuest ? "guest" : "user");
+    badge.textContent = isGuest ? "Guest" : "User";
+    info.append(strong, badge);
     const button = document.createElement("button");
+    button.id = "ktAuthAction";
     button.className = "kt-auth-action";
     button.type = "button";
     button.textContent = isGuest ? "Exit Guest" : "Log Out";
     button.addEventListener("click", action);
     mount.append(info, button);
-    topbar.appendChild(mount);
   }
 
   async function signOutAccount() {
