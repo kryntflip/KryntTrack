@@ -28,7 +28,7 @@ async function openNotification(row){if(!row.read_at){const {error}=await client
  else if(row.notification_type==='friend_request'||row.notification_type==='friend_accepted')$('ktFriendsNav')?.click();
  else if(row.notification_type==='post_comment'||row.notification_type==='post_reaction'){document.querySelector('[data-page="newsfeed"]')?.click();window.dispatchEvent(new CustomEvent('krynttrack:open-notification-target',{detail:{type:'post',id:row.target_id}}));}
 }
-(async()=>{if(!client)return;const {data,error}=await client.auth.getUser();if(error||!data?.user)return;me=data.user.id;await load();channel=client.channel('kt-notifications-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'kt_notifications',filter:'user_id=eq.'+me},()=>load()).subscribe();})();
+(async()=>{if(localStorage.getItem('kryntTrackAccessMode')==='guest'||!client){$('ktNotificationsList').textContent='Sign in to a KryntTrack account to receive notifications.';$('ktNotificationsMarkAll').disabled=true;return;}const {data,error}=await client.auth.getUser();if(error||!data?.user){$('ktNotificationsList').textContent='Sign in to receive your notifications.';return;}me=data.user.id;await load();channel=client.channel('kt-notifications-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'kt_notifications',filter:'user_id=eq.'+me},()=>load()).subscribe();})();
 window.addEventListener('focus',load);
 window.addEventListener('beforeunload',()=>{if(channel)client.removeChannel(channel);});
 })();
