@@ -188,10 +188,7 @@
   const save = () => localStorage.setItem(accountKey, JSON.stringify(accounts));
 
   const money = value =>
-    '₱' + Number(value || 0).toLocaleString('en-PH', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    window.ktFormatMoney ? window.ktFormatMoney(value) : '₱' + Number(value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const account = id =>
     accounts.find(item => String(item.id) === String(id));
