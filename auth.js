@@ -333,14 +333,29 @@
   async function forceBannedLogout(banInfo) {
     if (banRedirecting) return;
     banRedirecting = true;
-    try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
-    clearTimeout(saveTimer);
-    clearAppData();
-    sessionStorage.removeItem("kryntTrackUsername");
-    localStorage.setItem(MODE_KEY, "none");
-    alert("You are banned");
-    const until = encodeURIComponent(banInfo?.bannedUntil || "");
-    location.replace("index.html?banned=1&until=" + until);
+    const existing = document.getElementById("ktBanMenu");
+    if (existing) return;
+    const overlay = document.createElement("div");
+    overlay.id = "ktBanMenu";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "ktBanTitle");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:rgba(5,3,9,.94);backdrop-filter:blur(10px);";
+    overlay.innerHTML = '<section style="width:min(100%,420px);padding:30px 24px;border:1px solid rgba(251,113,133,.45);border-radius:18px;background:#130b16;color:#fff;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.55)"><div style="width:58px;height:58px;margin:0 auto 18px;border-radius:18px;display:grid;place-items:center;background:rgba(251,113,133,.14);color:#fb7185;font-size:28px">!</div><h2 id="ktBanTitle" style="margin:0 0 10px;font-size:23px">Ban Notice</h2><p style="margin:0 0 22px;color:#fda4af;font-size:16px;font-weight:700">You are banned</p><button id="ktBanOkay" type="button" style="width:100%;min-height:46px;border:0;border-radius:10px;background:linear-gradient(110deg,#be123c,#e11d48);color:#fff;font-weight:800;font-size:14px">Okay</button></section>';
+    document.body.appendChild(overlay);
+    document.body.style.overflow = "hidden";
+    document.getElementById("ktBanOkay")?.addEventListener("click", async () => {
+      const button = document.getElementById("ktBanOkay");
+      if (button) { button.disabled = true; button.textContent = "Signing out…"; }
+      try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
+      clearTimeout(saveTimer);
+      clearAppData();
+      sessionStorage.removeItem("kryntTrackUsername");
+      localStorage.setItem(MODE_KEY, "none");
+      const until = encodeURIComponent(banInfo?.bannedUntil || "");
+      location.replace("index.html?banned=1&until=" + until);
+    }, { once: true });
+    document.getElementById("ktBanOkay")?.focus();
   }
 
   let banMonitor = null;
