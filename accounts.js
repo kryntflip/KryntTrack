@@ -465,10 +465,10 @@
         return alert('Enter a valid account and balance.');
       }
 
-      if (!SAVINGS_TYPES.has(type) && walletAccounts().length >= MAX_WALLET_ACCOUNTS) {
+      if (accounts.length >= MAX_ACCOUNT_SLOTS) {
         element.classList.remove('open');
         renderAccounts();
-        return alert('You can add a maximum of 4 wallet accounts.');
+        return alert('You have reached your account limit.');
       }
 
       if (accounts.some(item => item.type === type)) {
@@ -515,9 +515,9 @@
 
   function openAccountModal(category = 'wallet') {
     accountModalCategory = category;
-    if (category === 'wallet' && walletAccounts().length >= MAX_WALLET_ACCOUNTS) {
+    if (accounts.length >= MAX_ACCOUNT_SLOTS) {
       renderAccounts();
-      alert('You can add a maximum of 4 wallet accounts.');
+      alert('You have reached your account limit.');
       return;
     }
     const select = document.getElementById('ktAccountType');
