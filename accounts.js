@@ -364,6 +364,7 @@
     }
 
     refreshAccountPickers();
+    window.dispatchEvent(new CustomEvent('krynttrack:accounts-updated'));
     if (typeof window.renderDashboard === 'function') window.renderDashboard();
   }
 
