@@ -71,6 +71,8 @@
                     <span>Transaction History</span>
                 </button>
 
+                <button class="nav-item" data-page="subscriptions"><span class="nav-icon">↻</span><span>Subscription Tracker</span></button>
+
                 <button class="nav-item" data-page="goals">
                     <svg class="nav-icon nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5C5 7.5 8 6 12 6s7 1.5 7 4.5v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"></path><path d="M5.5 11H3.8a1.8 1.8 0 0 0 0 3.6H5M19 11h1.2a1.8 1.8 0 0 1 0 3.6H19M9 6 7.5 4M15 6l1.5-2M9 19v1.5M15 19v1.5"></path><circle cx="14.5" cy="10.5" r=".8" fill="currentColor" stroke="none"></circle><path d="M9 13.5c1.2 1 3.8 1 5 0"></path></svg>
                     <span>Savings Goals</span>
@@ -341,6 +343,14 @@
                         <div class="panel-heading"><div><h3>Affinity Saving Goals</h3><p>Save together with someone or compare separate savings progress.</p></div><span class="kt-affinity-pill">SOCIAL SAVINGS</span></div>
                         <div id="ktAffinityApp"><div class="kt-affinity-empty">Loading Affinity Saving Goals…</div></div>
                     </div>
+                </section>
+
+                <!-- SUBSCRIPTION TRACKER -->
+                <section class="page-section" id="subscriptions">
+                  <div class="section-heading"><div><h2>Subscription Tracker</h2><p>Keep track of recurring costs and upcoming renewals.</p></div></div>
+                  <div class="stats-grid"><article class="stat-card"><div class="stat-heading"><span>Monthly Estimate</span><span class="stat-icon purple">₱</span></div><h3 id="ktSubMonthlyTotal">₱0.00</h3></article><article class="stat-card"><div class="stat-heading"><span>Active Subscriptions</span><span class="stat-icon blue">↻</span></div><h3 id="ktSubActiveCount">0</h3></article><article class="stat-card"><div class="stat-heading"><span>Due in 7 Days</span><span class="stat-icon red">◷</span></div><h3 id="ktSubUpcomingCount">0</h3></article></div>
+                  <div class="panel"><div class="panel-heading"><h3>Add Subscription</h3></div><form id="ktSubscriptionForm" class="data-form"><div class="form-group"><label for="ktSubName">Service name</label><input id="ktSubName" maxlength="80" placeholder="e.g. Netflix" required></div><div class="form-group"><label for="ktSubCost">Cost (₱)</label><input id="ktSubCost" type="number" min="0" step=".01" required placeholder="0.00"></div><div class="form-group"><label for="ktSubCycle">Billing period</label><select id="ktSubCycle"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="weekly">Weekly</option></select></div><div class="form-group"><label for="ktSubDate">Next payment / expiry date</label><input id="ktSubDate" type="date" required></div><div class="form-group" style="grid-column:1/-1"><label for="ktSubNotes">Notes (optional)</label><input id="ktSubNotes" maxlength="240" placeholder="Plan details or reminders"></div><button type="submit" class="primary-button">Save Subscription</button><p id="ktSubStatus" role="status" style="color:var(--muted);margin:0"></p></form></div>
+                  <div class="panel" style="margin-top:16px"><div class="panel-heading"><h3>Your Subscriptions</h3><span style="font-size:11px;color:var(--muted)">Saved on this device</span></div><div id="ktSubscriptionList" style="display:grid;gap:10px"></div></div>
                 </section>
 
                 <!-- DEBT TRACKER -->
@@ -670,7 +680,8 @@
             "global-chat.js?v=global-chat-longpress-reactions-20261230-3",
             "social-reactions.js?v=chat-reactions-drag-20261230-5",
             "newsfeed.js?v=newsfeed-instagram-drag-20261230-7",
-            "affinity.js?v=affinity-saving-goals-20261230-2"
+            "affinity.js?v=affinity-saving-goals-20261230-3",
+            "subscription-tracker.js?v=subscription-tracker-20261230-1"
           ];
           const failedScripts = [];
           // Start every download immediately, while async=false preserves dependency order.
