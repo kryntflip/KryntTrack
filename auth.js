@@ -364,6 +364,7 @@
   let saveInProgress = Promise.resolve();
   let accountUserId = null;
   let accountName = "User";
+  let accountRole = "User";
 
   function queueCloudSave() {
     if (localStorage.getItem(MODE_KEY) !== "account" || !accountUserId) return;
@@ -544,7 +545,7 @@
       mount = document.createElement("div");
       mount.id = "ktAuthMount";
       mount.className = "kt-auth-mount";
-      topbar.appendChild(mount);
+      (topbar.querySelector(".topbar-left") || topbar).appendChild(mount);
     }
     mount.replaceChildren();
     const info = document.createElement("div");
@@ -553,8 +554,8 @@
     strong.className = "kt-auth-username";
     strong.textContent = accountName || (isGuest ? "Guest" : "User");
     const badge = document.createElement("span");
-    badge.className = "kt-auth-role-badge " + (isGuest ? "guest" : "user");
-    badge.textContent = isGuest ? "Guest" : "User";
+    badge.className = "kt-auth-role-badge " + (isGuest ? "guest" : accountRole.toLowerCase());
+    badge.textContent = isGuest ? "Guest" : accountRole;
     info.append(strong, badge);
     const button = document.createElement("button");
     button.id = "ktAuthAction";
@@ -603,6 +604,7 @@
       if (sessionData.session) await client.auth.signOut();
       restoreGuestSnapshot();
       accountName = "Guest";
+      accountRole = "Guest";
       if (!localStorage.getItem("kryntTrackProfileUsername")) {
         localStorage.setItem("kryntTrackProfileUsername", "Guest");
       }
@@ -630,6 +632,7 @@
     startBanMonitor();
     accountUserId = sessionData.session.user.id;
     accountName = statusData.username || "User";
+    accountRole = sessionData.session.user.app_metadata?.role === "admin" ? "Admin" : "User";
     sessionStorage.setItem("kryntTrackUsername", accountName);
     localStorage.setItem(MODE_KEY, "account");
 
