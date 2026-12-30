@@ -8,8 +8,9 @@ const username = sessionStorage.getItem("kryntTrackUsername") || "Guest";
 
 const $ = (id) => document.getElementById(id);
 
+const currencyCode = () => window.ktGetCurrency ? window.ktGetCurrency() : "PHP";
 const money = (amount) =>
-    window.ktFormatMoney ? window.ktFormatMoney(amount) : "₱" + Number(amount || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    window.ktFormatMoney ? window.ktFormatMoney(amount) : currencyCode()+" " + Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function readStorage(key) {
     try {
@@ -520,12 +521,12 @@ function recordGoalTransaction(id, type) {
     if (!goal) return;
 
     const label = type === "deposit" ? "Add savings" : "Withdraw savings";
-    const answer = prompt(label + " for " + goal.name + ". Enter amount (₱):");
+    const answer = prompt(label + " for " + goal.name + ". Enter amount (" + currencyCode() + "):");
     if (answer === null) return;
 
     const amount = Number(answer);
     if (!Number.isFinite(amount) || amount <= 0) {
-        alert("Enter a valid amount greater than ₱0.");
+        alert("Enter a valid amount greater than 0 (" + currencyCode() + ").");
         return;
     }
 
@@ -903,7 +904,7 @@ function debtValidationErrors(debt) {
     const paid = payments.reduce((sum, payment) => sum + Number(payment?.amount || 0), 0);
     if (!["owe", "owed"].includes(debt?.direction)) errors.push("Debt direction is missing or invalid.");
     if (!String(debt?.provider || "").trim() || !String(debt?.person || "").trim()) errors.push("Lender or person name is missing.");
-    if (!Number.isFinite(amount) || amount <= 0) errors.push("Total debt amount must be greater than ₱0.");
+    if (!Number.isFinite(amount) || amount <= 0) errors.push("Total debt amount must be greater than 0 (" + currencyCode() + ").");
     if (payments.some(p => !Number.isFinite(Number(p?.amount)) || Number(p.amount) <= 0 || (p.lateFee != null && (!Number.isFinite(Number(p.lateFee)) || Number(p.lateFee) < 0)) || !p.date || Number.isNaN(new Date(p.date).getTime()))) errors.push("One or more payment entries are invalid.");
     if (paid > amount + 0.005) errors.push("Recorded payments exceed the total debt amount.");
     if (debt?.paymentType === "installment") {
@@ -1131,14 +1132,14 @@ function recordDebtPayment(id) {
     if (!debt) return;
     const remaining = debtRemaining(debt);
     if (remaining <= 0) return;
-    const amountText = prompt("Enter payment amount (₱). Remaining balance: " + money(remaining));
+    const amountText = prompt("Enter payment amount (" + currencyCode() + "). Remaining balance: " + money(remaining));
     if (amountText === null) return;
     const amount = Number(amountText);
     if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) {
         alert("Enter an amount greater than ₱0 and no more than the remaining balance.");
         return;
     }
-    const lateFeeText = prompt("Late payment fee for this payment (₱). Enter 0 if none:", "0");
+    const lateFeeText = prompt("Late payment fee for this payment (" + currencyCode() + "). Enter 0 if none:", "0");
     if (lateFeeText === null) return;
     const lateFee = Number(lateFeeText);
     if (!Number.isFinite(lateFee) || lateFee < 0) { alert("Late payment fee must be ₱0 or a positive amount."); return; }
