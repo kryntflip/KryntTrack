@@ -598,7 +598,18 @@ startGoalCheerRotation();
 
 const compactGoalStyle = document.createElement("style");
 compactGoalStyle.textContent = `
-.goal-summary-list{display:grid;gap:12px}
+.goal-summary-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.goal-summary-card{box-shadow:0 8px 24px rgba(0,0,0,.10);transition:border-color .18s ease,transform .18s ease}
+.goal-summary-card:hover{transform:translateY(-2px)}
+.goal-summary-toggle{padding:17px}
+.goal-summary-heading strong{font-size:16px;line-height:1.35}
+.goal-summary-amounts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.goal-summary-amounts>span{padding:10px 12px;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:10px;background:rgba(168,85,247,.045)}
+.goal-summary-amounts small{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.goal-summary-amounts strong{font-size:14px;overflow-wrap:anywhere}
+.goal-summary-remaining{font-size:11px;opacity:.8}
+.goal-summary-arrow{margin-top:10px}
+.goal-expanded-details{padding:0 17px 17px}
 .goal-summary-card{display:block;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:15px;background:var(--card-bg,rgba(255,255,255,.025));overflow:hidden}
 .goal-summary-toggle{display:block;width:100%;padding:16px;text-align:left;color:inherit;background:transparent;border:0;cursor:pointer}
 .goal-preview-photo{display:block;width:112px;height:112px;max-width:100%;object-fit:cover;object-position:center;border-radius:10px;margin:0 0 14px}
@@ -980,7 +991,7 @@ if (debtForm) {
             installmentDates.some(date => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date + "T00:00:00").getTime())) ||
             monthsAlreadyPaid * monthlyPayment > amount
         )) {
-            alert("Check the installment months, monthly amount, months already paid, and due dates.");
+            alert("Please review your installment details: the monthly payments must cover the debt amount, paid months must be within the plan, and every installment needs a valid due date.");
             return;
         }
         debts.unshift({
