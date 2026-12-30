@@ -90,10 +90,8 @@
                     <span>Business Mode</span>
                 </a>
 
-                <button class="nav-item" data-page="support">
-                    <span class="nav-icon">♡</span>
-                    <span>Support the Creator</span>
-                </button>
+                <button class="nav-item" data-page="support"><span class="nav-icon">✦</span><span>Premium</span></button>
+                <button class="nav-item" data-page="admin" id="ktAdminNav" hidden><span class="nav-icon">♙</span><span>Admin Panel</span></button>
                 <button class="nav-item" data-page="referral">
                     <span class="nav-icon">♧</span>
                     <span>Referral</span>
@@ -461,21 +459,28 @@
                     </div>
                 </section>
 
-                <!-- SUPPORT THE CREATOR -->
+                <!-- PREMIUM -->
                 <section class="page-section" id="support">
-                    <div class="section-heading"><h2>Support the Creator</h2></div>
+                    <div class="section-heading"><div><h2>KryntTrack Premium</h2><p>More room for every part of your financial life.</p></div></div>
                     <div class="panel" style="max-width:680px;">
-                        <div style="font-size:30px;margin-bottom:10px;color:var(--accent,#a855f7);" aria-hidden="true">♡</div>
-                        <h3>Help make KryntTrack better</h3>
-                        <p style="line-height:1.7;color:var(--muted);">If KryntTrack has been helpful to you, you can support its development. Any amount is appreciated and will help with improving the app, adding features, and keeping it maintained. Thank you for your support!</p>
-                        <div style="margin-top:18px;padding:14px;border:1px dashed var(--border,rgba(168,85,247,.35));border-radius:12px;">
-                            <strong>GCash</strong>
-                            <div style="margin-top:10px;display:grid;gap:8px;">
-                            <div><small style="display:block;color:var(--muted);">GCash Number</small><strong style="font-size:18px;letter-spacing:.4px;">09939891747</strong></div>
-                            <div><small style="display:block;color:var(--muted);">Account Name</small><strong>Rodel T.</strong></div>
-                            <button type="button" class="secondary-button support-copy-button" id="copyGcashNumber"><span aria-hidden="true">▢</span><span>Copy GCash Number</span></button><p class="support-copy-status" id="gcashCopyStatus" role="status" aria-live="polite"></p>
-                        </div>
-                        </div>
+                        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(168,85,247,.13);color:var(--accent,#c084fc);font-size:11px;font-weight:800;letter-spacing:.5px;">✦ PREMIUM MEMBERSHIP</div>
+                        <h3 style="font-size:24px;margin:16px 0 6px;">Unlock unlimited accounts</h3>
+                        <p style="color:var(--muted);line-height:1.7;">Create as many Wallet and Savings accounts as you need. Your Premium access stays connected to your KryntTrack account on every device.</p>
+                        <div style="display:flex;align-items:baseline;gap:10px;margin:20px 0;"><strong style="font-size:34px;color:var(--accent,#c084fc);">₱15</strong><span style="color:var(--muted);text-decoration:line-through;font-size:16px;">₱49</span><span style="font-size:11px;color:var(--muted);">introductory offer</span></div>
+                        <ul style="padding-left:20px;line-height:1.9;color:var(--text,#eee);"><li>Unlimited Wallet accounts</li><li>Unlimited Savings accounts</li><li>Premium access follows your account across devices</li></ul>
+                        <p style="margin-top:18px;color:var(--muted);font-size:12px;">Premium is currently activated by a KryntTrack Admin. Payment and automatic checkout are not enabled yet.</p>
+                    </div>
+                </section>
+                <section class="page-section" id="admin">
+                    <div class="section-heading"><div><h2>Admin Panel</h2><p>Search registered accounts and manage Premium access.</p></div></div>
+                    <div class="panel" style="max-width:760px;">
+                        <h3>Premium Membership Management</h3>
+                        <form id="ktPremiumSearchForm" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;">
+                            <input id="ktPremiumSearch" type="search" minlength="2" maxlength="32" placeholder="Search exact or partial username" autocomplete="off" required style="flex:1;min-width:190px;">
+                            <button class="primary-button" type="submit" id="ktPremiumSearchButton">Search</button>
+                        </form>
+                        <p id="ktPremiumAdminStatus" role="status" aria-live="polite" style="color:var(--muted);font-size:12px;"></p>
+                        <div id="ktPremiumResults" style="display:grid;gap:10px;"></div>
                     </div>
                 </section>
 
@@ -701,7 +706,8 @@
             "social-reactions.js?v=chat-reactions-drag-20261230-5",
             "newsfeed.js?v=newsfeed-optimistic-cache-20261230-1",
             "affinity.js?v=affinity-currency-global-fix-1",
-            "subscription-tracker.js?v=subscription-tracker-20261230-3"
+            "subscription-tracker.js?v=subscription-tracker-20261230-3",
+            "premium-admin.js?v=20261231-premium-admin-1"
           ];
           const failedScripts = [];
           // Start every download immediately, while async=false preserves dependency order.
