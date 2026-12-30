@@ -650,28 +650,45 @@
           const ready = await window.KryntAuth.bootApp();
           if (!ready) return;
           const files = [
-            "dashboard.js?v=krynt-faq-removal-20261230-2",
+            "dashboard.js?v=20261230-startup-repair-3",
             "krynt-chat.js?v=sidebar-music-stability-20261230-6",
             "background-music.js?v=krynt-music-retry-20261230-1",
             "accounts.js?v=krynt-pink-modal-fix-20261230-1",
-            "dashboard-enhancements.js?v=krynt-faq-removal-20261230-1",
+            "dashboard-enhancements.js?v=20261230-startup-repair-3",
             "dashboard-icons.js?v=20261230-1",
             "referral.js?v=20261230-1",
             "friends-chat.js?v=krynt-friends-icons-20261230-1",
             "global-chat.js?v=global-chat-read-reply-20261230-10"
           ];
+          const failedScripts = [];
           for (const src of files) {
-            await new Promise((resolve, reject) => {
-              const script = document.createElement("script");
-              script.src = src;
-              script.onload = resolve;
-              script.onerror = () => reject(new Error("Could not load " + src));
-              document.body.appendChild(script);
-            });
+            try {
+              await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error("Could not load " + src));
+                document.body.appendChild(script);
+              });
+            } catch (scriptError) {
+              console.error("KryntTrack script failed:", src, scriptError);
+              failedScripts.push(src);
+            }
+          }
+          if (failedScripts.length) {
+            const notice = document.createElement("div");
+            notice.setAttribute("role", "alert");
+            notice.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;padding:12px 14px;border:1px solid #f87171;border-radius:12px;background:#241018;color:#fff;font:13px Inter,sans-serif";
+            notice.textContent = "Some KryntTrack features could not load. Please refresh or check your connection.";
+            document.body.appendChild(notice);
           }
         } catch (error) {
           console.error("KryntTrack startup failed:", error);
-          document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#08060d;color:#f8f5ff;font:14px Inter,sans-serif;padding:24px;text-align:center"><div><h2>KryntTrack could not start</h2><p>Please check your connection and refresh the page.</p></div></main>';
+          const notice = document.createElement("div");
+          notice.setAttribute("role", "alert");
+          notice.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;padding:14px;border:1px solid #f87171;border-radius:12px;background:#241018;color:#fff;font:13px Inter,sans-serif";
+          notice.textContent = "KryntTrack could not finish starting. Please refresh and try again.";
+          document.body.appendChild(notice);
         }
       })();
     </script>
