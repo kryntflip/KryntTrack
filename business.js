@@ -72,11 +72,12 @@ document.addEventListener("click", event => {
         status.textContent = message;
         status.style.color = error ? "#fb7185" : "var(--muted)";
     }
-    async function photoUrl(path) {
-        if (!path || !client || !accountMode) return "";
-        const { data, error } = await client.storage.from("kt-business-inventory").createSignedUrl(path, 3600);
+    async function photoUrls(paths) {
+        const unique = [...new Set(paths.filter(Boolean))];
+        if (!unique.length || !client || !accountMode) return new Map();
+        const { data, error } = await client.storage.from("kt-business-inventory").createSignedUrls(unique, 3600);
         if (error) throw error;
-        return data.signedUrl;
+        return new Map((data || []).filter(row => row.signedUrl).map(row => [row.path, row.signedUrl]));
     }
     async function render() {
         const items = readItems();
@@ -85,16 +86,15 @@ document.addEventListener("click", event => {
             return;
         }
         list.innerHTML = "";
+        let images = new Map();
+        try { images = await photoUrls(items.map(item => item.photoPath)); }
+        catch (error) { console.warn("Inventory photo previews unavailable:", error); }
         for (const item of items) {
-            let image = "";
-            if (item.photoPath) {
-                try { image = await photoUrl(item.photoPath); }
-                catch (error) { console.warn("Inventory photo preview unavailable:", error); }
-            }
+            const image = images.get(item.photoPath) || "";
             const card = document.createElement("article");
             card.style.cssText = "display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:12px;padding:12px;min-width:0;";
             const photo = image
-                ? '<img src="' + safe(image) + '" alt="' + safe(item.name) + '" style="width:76px;height:76px;object-fit:cover;border-radius:10px;flex:0 0 76px;">'
+                ? '<img loading="lazy" decoding="async" src="' + safe(image) + '" alt="' + safe(item.name) + '" style="width:76px;height:76px;object-fit:cover;border-radius:10px;flex:0 0 76px;">'
                 : '<div aria-label="No product photo" style="width:76px;height:76px;display:grid;place-items:center;border-radius:10px;background:var(--surface,#211a2c);color:var(--muted);font-size:24px;flex:0 0 76px;">▤</div>';
             card.innerHTML = photo +
                 '<div style="min-width:0;flex:1;"><strong style="display:block;overflow-wrap:anywhere;">' + safe(item.name) + '</strong>' +
