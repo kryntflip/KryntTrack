@@ -44,7 +44,7 @@ const get=()=>{
 const format=(amount,code=get())=>{
  const value=Number(amount);
  const safeValue=Number.isFinite(value)?value:0;
- try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(safeValue);}
+ try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code,currencyDisplay:'narrowSymbol',minimumFractionDigits:2,maximumFractionDigits:2}).format(safeValue);}
  catch(_){const item=currencies.find(x=>x[0]===code)||currencies.find(x=>x[0]==='PHP');return item[2]+' '+safeValue.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
 };
 window.ktGetCurrency=get;
