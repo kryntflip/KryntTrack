@@ -1462,7 +1462,16 @@
       ?.addEventListener('submit', submitTransaction, true);
 
     renderAccounts();
-    window.addEventListener('krynttrack:account-slots-updated', renderAccounts);
+    window.addEventListener('krynttrack:account-slots-updated', async () => {
+      const sessionResult = await window.KryntAuth?.client?.auth.getSession();
+      const userId = sessionResult?.data?.session?.user?.id;
+      if (userId) {
+        const {data: entitlement} = await window.KryntAuth.client
+          .from('kt_account_entitlements').select('base_slots,bonus_slots').eq('user_id', userId).maybeSingle();
+        MAX_ACCOUNT_SLOTS = Math.max(accounts.length, Number(entitlement?.base_slots ?? 3) + Number(entitlement?.bonus_slots ?? 0));
+      }
+      renderAccounts();
+    });
     if (window.KryntAuth?.client) {
       window.KryntAuth.client.auth.getSession().then(async ({data}) => {
         const userId = data?.session?.user?.id;
