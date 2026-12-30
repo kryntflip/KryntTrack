@@ -43,7 +43,8 @@ if(select){
   const code=select.value;if(!currencies.some(x=>x[0]===code))return;
   localStorage.setItem(KEY,code);
   document.getElementById('ktCurrencyStatus').textContent='Currency saved: '+code+'. Money amounts will use this currency where supported.';
-  window.dispatchEvent(new CustomEvent('kt-currency-changed',{detail:{currency:code}}));\n  window.location.reload();
+  window.dispatchEvent(new CustomEvent('kt-currency-changed',{detail:{currency:code}}));
+  window.location.reload();
  });
 }
 })();
