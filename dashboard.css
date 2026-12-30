@@ -2841,3 +2841,12 @@ body[data-theme="pink"] :focus-visible {
     outline: 2px solid #b52d6b !important;
     outline-offset: 2px !important;
 }
+
+
+/* Pink wordmark contrast refinement: pure white Krynt, softer pink Track. */
+body[data-theme="pink"] .sidebar-brand h2 {
+  color: #ffffff !important;
+}
+body[data-theme="pink"] .sidebar-brand h2 span {
+  color: #f6bfd7 !important;
+}
