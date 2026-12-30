@@ -24,31 +24,31 @@ function render(){
  const ironMarkup=wrapper(new DOMParser().parseFromString(iron,"image/svg+xml").documentElement);\n const spiderMarkup=wrapper(new DOMParser().parseFromString(spider,"image/svg+xml").documentElement);
  grid.innerHTML='<article class="kt-skin-card theme-skin-card '+(selected==="theme"?"selected":"")+'"><div class="kt-skin-art">'+defaultMarkup+'</div><h4>'+defaultName+'</h4><p>Matches your active '+(isFemale?"Pink":"Purple")+' Theme and uses the exact assistant design.</p><button type="button" data-equip-theme>'+(selected==="theme"?"✓ Equipped":"Equip default")+'</button></article>'+
  '<article class="kt-skin-card '+(selected==="iron"?"selected":"")+'"><div class="kt-skin-art">'+ironMarkup+'</div><h4>Iron Krynt</h4><p>Detailed red-and-gold armored suit with a glowing arc reactor. No cape.</p><button type="button" data-equip-iron>'+(selected==="iron"?"✓ Equipped":"Equip skin")+'</button></article>';
- if(preview)preview.innerHTML=selected==="iron"?ironMarkup:defaultMarkup;
+ if(preview)preview.innerHTML=selected==="iron"?ironMarkup:selected==="spider"?spiderMarkup:defaultMarkup;
  if(lockedGrid){const silhouette='<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 7c-12 0-20 9-20 22 0 9 4 16 10 20l-4 8-19 8-8 45h82l-8-45-19-8-4-8c6-4 10-11 10-20C70 16 62 7 50 7Z" fill="#000" stroke="#050505" stroke-width="3"/><path d="M29 62 17 83l9 7 12-17m33-11 12 21-9 7-12-17" fill="#000"/><path d="M37 108 34 120m29-12 3 12" stroke="#000" stroke-width="9"/></svg>';
  lockedGrid.innerHTML=["Hulk Krynt","Spider Krynt"].map(name=>{const art=name==="Spider Krynt"?'<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 5 62 12 69 28 67 46 82 55 92 113H8l10-58 15-9-2-18 7-16Z" fill="#080808" stroke="#000" stroke-width="3"/><path d="M34 15 50 10 66 15 61 28 50 34 39 28Z" fill="#080808"/><path d="m20 60 30 12 30-12M19 79l31 8 31-8M25 99l25 3 25-3" fill="none" stroke="#111" stroke-width="2"/><path d="m36 17 14 15 14-15M50 32v67M20 60l30 39 30-39" fill="none" stroke="#151515" stroke-width="1.5"/></svg>':silhouette;return '<article class="kt-skin-card locked"><div class="kt-skin-art">'+art+'</div><h4>'+name+'</h4><p>Upcoming hero skin</p><button type="button" disabled>Coming soon</button></article>'}).join("");}
  const current=document.getElementById("ktSkinCurrent");
- if(current)current.textContent=selected==="iron"?"Iron Krynt equipped":defaultName+" equipped · follows active theme";
+ if(current)current.textContent=selected==="iron"?"Iron Krynt equipped":selected==="spider"?"Spider Krynt equipped":defaultName+" equipped · follows active theme";
 }
 function apply(){
  const skin=currentSkin();
  launch.dataset.kryntSkin=skin;
  // Replace the assistant artwork itself; never stack a skin over the old SVG.
  launch.replaceChildren();
- if(skin==="iron"){
+ if(skin==="iron"||skin==="spider"){
   const equipped=document.createElementNS("http://www.w3.org/2000/svg","svg");
   equipped.setAttribute("viewBox","0 0 120 150");
   equipped.setAttribute("role","img");
-  equipped.setAttribute("aria-label","Iron Krynt armored superhero");
-  equipped.classList.add("krynt-bot-svg","iron-krynt-live");
+  equipped.setAttribute("aria-label",skin==="iron"?"Iron Krynt armored superhero":"Spider Krynt web superhero");
+  equipped.classList.add("krynt-bot-svg",skin==="iron"?"iron-krynt-live":"spider-krynt-live");
   equipped.setAttribute("width","82");
   equipped.setAttribute("height","92");
   equipped.setAttribute("preserveAspectRatio","xMidYMid meet");
   equipped.style.cssText="display:block;width:82px;height:92px;max-width:none;max-height:none;overflow:visible;position:relative;inset:auto;flex:none;opacity:1;visibility:visible";
-  equipped.innerHTML=iron.slice(iron.indexOf(">")+1,iron.lastIndexOf("</svg>"));
+  const artwork=skin==="iron"?iron:spider;equipped.innerHTML=artwork.slice(artwork.indexOf(">")+1,artwork.lastIndexOf("</svg>"));
   equipped.querySelectorAll("[id]").forEach(node=>{const oldId=node.id;const newId="ik-live-"+oldId;node.id=newId;equipped.querySelectorAll("*").forEach(child=>{for(const attr of ["fill","stroke","filter","clip-path"]){const value=child.getAttribute(attr);if(value&&value.includes("url(#"+oldId+")"))child.setAttribute(attr,value.replaceAll("url(#"+oldId+")","url(#"+newId+")"));}});});
   const liveWrap=document.createElement("span");
-  liveWrap.className="iron-krynt-live-wrap";
+  liveWrap.className=skin==="iron"?"iron-krynt-live-wrap":"spider-krynt-live-wrap";
   liveWrap.style.cssText="position:relative;display:grid;place-items:center;width:82px;height:92px;flex:none;overflow:visible";
   liveWrap.append(equipped);
   launch.append(liveWrap);
@@ -60,7 +60,7 @@ function apply(){
 }
 grid.addEventListener("click",e=>{
  if(e.target.closest("[data-equip-iron]")){selected="iron";localStorage.setItem(key,"iron");apply()}
- if(e.target.closest("[data-equip-theme]")){selected="theme";localStorage.setItem(key,"theme");apply()}
+ if(e.target.closest("[data-equip-theme]")){selected="theme";localStorage.setItem(key,"theme");apply()} if(e.target.closest("[data-equip-spider]")){selected="spider";localStorage.setItem(key,"spider");apply()}
 });
 new MutationObserver(()=>{if(selected!=="iron")apply();else render()}).observe(document.body,{attributes:true,attributeFilter:["data-theme"]});
 apply();
