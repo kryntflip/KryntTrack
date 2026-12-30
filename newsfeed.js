@@ -148,10 +148,9 @@ const body=document.createElement('div');body.className='kt-nf-body';body.textCo
 const pg=postReacts.filter(r=>r.post_id===p.id),counts=document.createElement('div');counts.className='kt-nf-counts';addCounts(counts,pg);
 const actions=document.createElement('div');actions.className='kt-nf-actions';
 const react=document.createElement('button');react.type='button';react.className='kt-nf-btn';const own=pg.find(r=>r.user_id===me);react.textContent=(own?kinds.find(k=>k[0]===own.reaction)?.[1]:'♡')+' React';bindReact(react,'kt_newsfeed_reactions','post_id',p.id);
-const commentToggle=document.createElement('button');commentToggle.type='button';commentToggle.className='kt-nf-btn';commentToggle.textContent='▢ Comment';actions.append(react,commentToggle);
+const commentToggle=document.createElement('button');commentToggle.type='button';commentToggle.className='kt-nf-btn';const postComments=comments.filter(c=>c.post_id===p.id);commentToggle.textContent='▢ Comment'+(postComments.length?' ('+postComments.length+')':'');commentToggle.setAttribute('aria-label',postComments.length+' comments');actions.append(react,commentToggle);
 const commentsArea=document.createElement('section');commentsArea.className='kt-nf-comments';
 const list=document.createElement('div');list.className='kt-nf-comment-list';
-const postComments=comments.filter(c=>c.post_id===p.id);
 postComments.forEach(c=>{
 const item=document.createElement('div');item.className='kt-nf-comment'+(c.parent_comment_id?' reply':'');
 const top=document.createElement('div');top.className='kt-nf-comment-top';
