@@ -231,13 +231,13 @@
     })();
   }
 
-  // Permanent account deletion is handled by the authenticated Supabase Edge Function.
+  // Permanent account deletion is handled by the authenticated KryntTrack Cloud Edge Function.
   const deleteAccountButton=$('deleteWebsiteAccountButton');
   if(deleteAccountButton){
     deleteAccountButton.addEventListener('click',async()=>{
       if(localStorage.getItem('kryntTrackAccessMode')==='guest'){alert('Guest Mode does not have a registered website account to delete.');return;}
       if(!client){alert('The secure account service is unavailable. Please try again later.');return;}
-      if(!confirm('Permanently delete your KryntTrack website account and all personal data stored in Supabase? This cannot be undone.'))return;
+      if(!confirm('Permanently delete your KryntTrack website account and all personal data stored in KryntTrack Cloud? This cannot be undone.'))return;
       const password=prompt('For security, enter your current KryntTrack password to confirm account deletion:');
       if(password===null)return;
       if(!password){alert('Your password is required to delete your account.');return;}
