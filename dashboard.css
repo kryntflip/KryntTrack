@@ -2650,7 +2650,7 @@ body[data-theme="pink"] .kt-sidebar-logout .nav-icon{color:#d94675!important}
 
 /* KryntTrack identity and refreshed social navigation */
 .sidebar-brand h2{color:#fff!important}
-.sidebar-brand h2 span{color:#fff!important}
+.sidebar-brand h2 span{color:var(--light-purple)!important}
 .kt-auth-mount{margin-left:auto!important}
 .topbar{gap:12px}
 .kt-fc-bubble .kt-fc-message-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
