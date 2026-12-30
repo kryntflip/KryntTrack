@@ -69,7 +69,10 @@
       shown.forEach(a=>{
         const card=document.createElement('button');card.type='button';card.className='kt-all-card';card.style.textAlign='left';card.style.color='inherit';
         const name=a.nickname||String(a.type||'Account').replace(/\b\w/g,c=>c.toUpperCase());
+        const original=Array.from(document.querySelectorAll('.kt-account-card')).find(x=>x.dataset.accountId===String(a.id));
+        const logo=original?.querySelector('img')?.cloneNode(true);
         card.innerHTML='<span class="kt-type-pill">'+safe(kind(a))+'</span><strong>'+safe(name)+'</strong><div style="margin-top:9px;font-size:17px;font-weight:800">'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(a.balance||0))+'</div><small class="kt-feature-muted">Open account</small>';
+        if(logo){logo.style.cssText='width:34px;height:34px;object-fit:contain;display:block;margin-bottom:8px';card.insertBefore(logo,card.firstChild);}
         card.addEventListener('click',()=>{
           document.querySelector('[data-page="accounts"]')?.click();
           const target=Array.from(document.querySelectorAll('.kt-account-card')).find(x=>x.dataset.accountId===String(a.id));
