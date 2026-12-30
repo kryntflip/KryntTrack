@@ -46,7 +46,7 @@ function bubble(m,receipt){
  el.className='kt-global-bubble'+(mine?' mine':'');el.dataset.messageId=m.id;
  const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=isBot?(m.bot_name||'KryntTrack User'):(mine?username():(names.get(m.sender_id)||'KryntTrack User'));
  el.appendChild(head);
- 
+ if(isBot){const tag=document.createElement('span');tag.className='kt-fc-read-state';tag.textContent='AUTO';tag.style.marginLeft='7px';head.appendChild(tag);}
  if(m.reply_to_id){const q=document.createElement('div');q.className='kt-fc-reply-quote';q.textContent='↪ '+quoteText(m.reply_to_id);el.appendChild(q);}
  const body=document.createElement('div');body.textContent=m.body;el.appendChild(body);
  const time=document.createElement('span');time.className='kt-fc-time';time.textContent=new Date(m.created_at).toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});el.appendChild(time);
