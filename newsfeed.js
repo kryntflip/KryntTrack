@@ -194,6 +194,6 @@ channel=client.channel('kt-newsfeed-live-'+me)
 .on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_reactions'},loadPosts)
 .on('postgres_changes',{event:'*',schema:'public',table:'kt_newsfeed_comment_reactions'},loadPosts).subscribe();
 })();
-window.addEventListener('krynttrack:open-notification-target',event=>{const target=event.detail;if(target?.type==='post'&&target.id){const card=document.querySelector('.kt-nf-post[data-post-id="'+CSS.escape(target.id)+'"]');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});}});
+window.addEventListener('krynttrack:open-notification-target',async event=>{const target=event.detail;if(target?.type==='post'&&target.id){await loadPosts();const card=document.querySelector('.kt-nf-post[data-post-id="'+CSS.escape(target.id)+'"]');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});}});
 window.addEventListener('beforeunload',()=>{removePicker();if(channel)client.removeChannel(channel);});
 })();
