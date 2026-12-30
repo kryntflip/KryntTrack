@@ -7,7 +7,17 @@ const $=s=>host.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cash=v=>window.ktFormatMoney?window.ktFormatMoney(v):'PHP '+Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const currencyCode=()=>window.ktGetCurrency?window.ktGetCurrency():'PHP';
-const labels={soulbound:'💞 Soulbound',day_ones:'🤝 Day Ones',besties:'⭐ Besties',confidants:'🫶 Confidants'};
+const labels={soulbound:'Soulbound',day_ones:'Day Ones',besties:'Besties',confidants:'Confidants'};
+const affinityIdentity=type=>{
+ const icons={
+  soulbound:'<path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20Z"/><path d="M4 5.5 7 7m13-1.5L17 7"/>',
+  day_ones:'<path d="m8 12 2.2 2.2a2 2 0 0 0 2.8 0l1.4-1.4"/><path d="m4 10 3-3 4 1 2-1 4 1 3 3-3 3-2-1-2 2-2-1-2 1-3-3Z"/><path d="m3 9 2 2m16-2-2 2"/>',
+  besties:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+  confidants:'<path d="M4 5.5h16v11H11l-4.5 3v-3H4Z"/><path d="M12 13.8s-3.2-2-3.2-4.1a1.8 1.8 0 0 1 3.2-1 1.8 1.8 0 0 1 3.2 1c0 2.1-3.2 4.1-3.2 4.1Z"/>'
+ };
+ const name=labels[type]||String(type||'Affinity');
+ return '<span class="kt-affinity-brand" style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[type]||icons.confidants)+'</svg>'+name+'</span>';
+};
 let me=null,myName='You';
 function say(msg,bad=false){const e=$('#ktAffinityStatus');if(e){e.textContent=msg;e.classList.toggle('error',bad);}}
 function shell(){
@@ -17,7 +27,7 @@ function shell(){
   <section class="kt-affinity-card"><h3>Create an Affinity Goal</h3><p class="kt-affinity-muted">Invite one person and choose whether to save together or compete separately.</p>
    <form id="ktAffinityCreate" class="kt-affinity-form">
     <div class="kt-affinity-field full"><label for="kaName">Goal name</label><input id="kaName" maxlength="80" placeholder="e.g. Summer trip" required></div>
-    <div class="kt-affinity-field"><label for="kaRelation">Relationship</label><select id="kaRelation"><option value="soulbound">💞 Soulbound</option><option value="day_ones">🤝 Day Ones</option><option value="besties">⭐ Besties</option><option value="confidants">🫶 Confidants</option></select></div>
+    <div class="kt-affinity-field"><label for="kaRelation">Relationship</label><select id="kaRelation"><option value="soulbound">Soulbound</option><option value="day_ones">Day Ones</option><option value="besties">Besties</option><option value="confidants">Confidants</option></select></div>
     <div class="kt-affinity-field"><label for="kaMode">Savings mode</label><select id="kaMode"><option value="shared">Shared Account — save together</option><option value="separate">Separate Accounts — competition</option></select></div>
     <div class="kt-affinity-field"><label for="kaTarget">Target amount (${currencyCode()})</label><input id="kaTarget" type="number" min="1" step=".01" placeholder="10000" required></div>
     <div class="kt-affinity-field"><label for="kaDate">Target date (optional)</label><input id="kaDate" type="date"></div>
@@ -62,7 +72,7 @@ async function showInvites(invites){
  const {data:gs,error}=await client.from('kt_affinity_goals').select('id,goal_name,relationship_type,mode,target_amount').in('id',invites.map(x=>x.goal_id));
  if(error){box.textContent=error.message;return;}
  const map=new Map((gs||[]).map(x=>[x.id,x]));box.className='';
- box.innerHTML=invites.map(i=>{const g=map.get(i.goal_id);return g?`<article class="kt-affinity-goal"><strong>${esc(g.goal_name)}</strong><p class="kt-affinity-muted">${labels[g.relationship_type]} · ${g.mode==='shared'?'Shared Account':'Separate Accounts'} · Target ${cash(g.target_amount)}</p><div class="kt-affinity-actions"><button class="kt-affinity-btn primary" data-ka-accept="${i.id}">Accept</button><button class="kt-affinity-btn" data-ka-decline="${i.id}">Decline</button></div></article>`:''}).join('');
+ box.innerHTML=invites.map(i=>{const g=map.get(i.goal_id);return g?`<article class="kt-affinity-goal"><strong>${esc(g.goal_name)}</strong><p class="kt-affinity-muted">${affinityIdentity(g.relationship_type)} · ${g.mode==='shared'?'Shared Account':'Separate Accounts'} · Target ${cash(g.target_amount)}</p><div class="kt-affinity-actions"><button class="kt-affinity-btn primary" data-ka-accept="${i.id}">Accept</button><button class="kt-affinity-btn" data-ka-decline="${i.id}">Decline</button></div></article>`:''}).join('');
  box.querySelectorAll('[data-ka-accept]').forEach(b=>b.addEventListener('click',()=>respond(b.dataset.kaAccept,'accepted',b)));
  box.querySelectorAll('[data-ka-decline]').forEach(b=>b.addEventListener('click',()=>respond(b.dataset.kaDecline,'declined',b)));
 }
@@ -84,7 +94,7 @@ async function showGoals(goals){
   const myMembership=ms.some(m=>m.user_id===me);
   const controls=g.status==='active'&&myMembership?'<div class="kt-affinity-actions"><button class="kt-affinity-btn primary" data-ka-add="'+g.id+'">Add savings</button><button class="kt-affinity-btn" data-ka-withdraw="'+g.id+'">Withdraw</button></div>':'';
   const due=g.target_date?' · Due '+new Date(g.target_date+'T00:00:00').toLocaleDateString('en-PH'):'';
-  return `<article class="kt-affinity-goal"><div class="kt-affinity-goal-head"><div><h3>${esc(g.goal_name)}</h3><p class="kt-affinity-muted">${labels[g.relationship_type]||g.relationship_type} · ${g.mode==='shared'?'Shared Account':'Separate Accounts'}${due}</p></div><span class="kt-affinity-pill">${g.status.toUpperCase()}</span></div><div class="kt-affinity-member-row">${cards||'<span class="kt-affinity-muted">Waiting for invited member to accept.</span>'}</div><div class="kt-affinity-progress"><span style="width:${pct}%"></span></div><p class="kt-affinity-muted">${g.mode==='shared'?'Combined savings: '+cash(combined):'Separate savings balances · target per member: '+cash(target)}</p>${controls}</article>`;
+  return `<article class="kt-affinity-goal"><div class="kt-affinity-goal-head"><div><h3>${esc(g.goal_name)}</h3><p class="kt-affinity-muted">${affinityIdentity(g.relationship_type)} · ${g.mode==='shared'?'Shared Account':'Separate Accounts'}${due}</p></div><span class="kt-affinity-pill">${g.status.toUpperCase()}</span></div><div class="kt-affinity-member-row">${cards||'<span class="kt-affinity-muted">Waiting for invited member to accept.</span>'}</div><div class="kt-affinity-progress"><span style="width:${pct}%"></span></div><p class="kt-affinity-muted">${g.mode==='shared'?'Combined savings: '+cash(combined):'Separate savings balances · target per member: '+cash(target)}</p>${controls}</article>`;
  }).join('');
  box.querySelectorAll('[data-ka-add]').forEach(b=>b.addEventListener('click',()=>{const a=prompt('How much would you like to add? ('+currencyCode()+')');if(a!==null)contribution(b.dataset.kaAdd,a,b);}));
  box.querySelectorAll('[data-ka-withdraw]').forEach(b=>b.addEventListener('click',()=>{const a=prompt('How much would you like to withdraw? ('+currencyCode()+')');if(a!==null)withdrawal(b.dataset.kaWithdraw,a,b);}));
