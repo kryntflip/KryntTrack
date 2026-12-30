@@ -1339,7 +1339,7 @@ function renderDashboard() {
    PERSONAL MODE BACKUP & RESTORE
 ===================================== */
 (function initializeBackupRestore() {
-    const accountKey = "kryntTrackAccounts_" + username;
+    const accountStorageId = sessionStorage.getItem("kryntTrackStorageId") || username;\n    const accountKey = "kryntTrackAccounts_" + accountStorageId;
     const keys = {
         accounts: accountKey,
         transactions: "kryntTrackTransactions",
