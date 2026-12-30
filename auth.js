@@ -389,6 +389,16 @@
   function startEntitlementMonitor() {
     if (entitlementMonitor) clearInterval(entitlementMonitor);
     entitlementMonitor = window.setInterval(() => refreshEntitlement().catch(error => console.warn("KryntTrack entitlement refresh:", error)), 12000);
+    if (accountUserId && !window.__kryntPremiumRealtime) {
+      window.__kryntPremiumRealtime = client.channel("kt-premium-" + accountUserId)
+        .on("postgres_changes", {
+          event: "*",
+          schema: "public",
+          table: "kt_account_entitlements",
+          filter: "user_id=eq." + accountUserId
+        }, () => refreshEntitlement().catch(error => console.warn("KryntTrack realtime entitlement refresh:", error)))
+        .subscribe();
+    }
   }
 
   function queueCloudSave() {
