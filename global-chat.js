@@ -83,6 +83,7 @@ async function loadMessages(markRead=true){
  }catch(e){status(e.message||'Could not load global messages.',true);}
  finally{loading=false;}
 }
+window.addEventListener('krynttrack:entitlement-updated',event=>{if(me&&event.detail?.role)roles.set(me,event.detail.role);});
 async function initialize(){
  const {data,error}=await client.auth.getUser();
  if(error||!data?.user){status('Please sign in again to use Global Chat.',true);return;}
