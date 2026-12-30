@@ -126,9 +126,13 @@
       if (!autoplayWasBlocked || userPaused || localStorage.getItem(PREF_KEY) === "off") return;
       play();
     };
-    ["pointerdown", "touchstart", "keydown"].forEach(type =>
+    // Mobile browsers restrict sound autoplay. Retry on the first real interaction.
+    ["pointerdown", "keydown"].forEach(type =>
       document.addEventListener(type, resumeAfterGesture, { passive: true })
     );
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && autoplayWasBlocked && !userPaused && localStorage.getItem(PREF_KEY) !== "off") resumeAfterGesture();
+    });
   }
 
   window.KryntBackgroundMusic = { play, pause, off };
