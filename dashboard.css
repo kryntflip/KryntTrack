@@ -2612,3 +2612,11 @@ body[data-theme="pink"] .kt-bottom-nav-item{color:#956b7e}
 body[data-theme="pink"] .kt-bottom-nav-item.active{background:#f9e2ec;color:#a32f69}
 @media(min-width:900px){.kt-bottom-nav{bottom:18px}.page-container{padding-bottom:115px!important}}
 @media(max-width:480px){.kt-bottom-nav{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);padding:6px}.kt-bottom-nav-item{min-height:48px;font-size:9px}.kt-bottom-nav-icon{font-size:19px}}
+
+
+/* Keep Super Krynt above the floating navigation dock on every screen size. */
+.super-krynt-float{right:12px!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;z-index:1300!important;gap:6px!important}
+.super-krynt-avatar{width:68px!important;height:76px!important}
+.super-krynt-avatar .krynt-bot-svg{width:68px!important;height:76px!important}
+.super-krynt-bubble{font-size:10px!important;padding:8px 10px!important;margin-bottom:18px!important}
+.krynt-chat-panel{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;right:12px!important;z-index:1400!important;height:min(540px,calc(100vh - 125px))!important}
