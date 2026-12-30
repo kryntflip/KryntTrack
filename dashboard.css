@@ -3051,3 +3051,61 @@ body[data-theme="pink"] .kt-premium-reminder{background:#fff5e8;color:#876779}
   opacity:1 !important;
   visibility:visible !important;
 }
+
+
+/* Normalize every equipped Super Krynt hero to the same visual footprint. */
+#kryntChatLaunch {
+  width:82px !important;
+  height:92px !important;
+  display:grid !important;
+  place-items:center !important;
+  overflow:visible !important;
+}
+#kryntChatLaunch > .krynt-bot-svg,
+#kryntChatLaunch .iron-krynt-live,
+#kryntChatLaunch .spider-krynt-live {
+  width:70px !important;
+  height:80px !important;
+  min-width:70px !important;
+  min-height:80px !important;
+  max-width:70px !important;
+  max-height:80px !important;
+  object-fit:contain !important;
+  flex:none !important;
+}
+#kryntChatLaunch .iron-krynt-live-wrap,
+#kryntChatLaunch .spider-krynt-live-wrap {
+  width:70px !important;
+  height:80px !important;
+  display:grid !important;
+  place-items:center !important;
+  overflow:visible !important;
+}
+#kryntChatLaunch .kt-skin-preview-avatar {
+  width:70px !important;
+  height:80px !important;
+  display:grid !important;
+  place-items:center !important;
+}
+#kryntChatLaunch .iron-krynt-live {
+  width:62px !important;
+  height:76px !important;
+  min-width:62px !important;
+  min-height:76px !important;
+  max-width:62px !important;
+  max-height:76px !important;
+}
+@media(max-width:600px) {
+  #kryntChatLaunch { width:66px !important; height:76px !important; }
+  #kryntChatLaunch > .krynt-bot-svg,
+  #kryntChatLaunch .iron-krynt-live,
+  #kryntChatLaunch .spider-krynt-live {
+    max-width:66px !important;
+    max-height:76px !important;
+  }
+  #kryntChatLaunch .iron-krynt-live-wrap,
+  #kryntChatLaunch .spider-krynt-live-wrap {
+    width:66px !important;
+    height:76px !important;
+  }
+}
