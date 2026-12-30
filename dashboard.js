@@ -244,14 +244,24 @@ document.addEventListener("keydown", event => {
                 if (!guestUsername.trim()) {
                     throw new Error("Your guest username is not available. Refresh and try again.");
                 }
+                let reviewUsername = guestUsername;
+                if (guestUsername.trim().toLowerCase() === "guest") {
+                    const { count, error: countError } = await client
+                        .from("kt_website_ratings")
+                        .select("id", { count: "exact", head: true })
+                        .is("user_id", null)
+                        .or("username.eq.Guest,username.like.Guest (Review#%)");
+                    if (countError) throw countError;
+                    reviewUsername = "Guest (Review#" + ((count || 0) + 1) + ")";
+                }
                 const { error } = await client.rpc("kt_submit_guest_website_rating", {
-                    p_username: guestUsername,
+                    p_username: reviewUsername,
                     p_stars: stars,
                     p_comment: comment
                 });
                 if (error) throw error;
                 hasExistingReview = true;
-                status.textContent = "Your rating has been published publicly as " + guestUsername + ".";
+                status.textContent = "Your rating has been published publicly as " + reviewUsername + ".";
                 await loadReviews();
             } else {
                 const { data: sessionData, error: sessionError } = await client.auth.getSession();
