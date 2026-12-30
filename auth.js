@@ -166,6 +166,19 @@
       refresh_token: result.session.refresh_token
     });
     if (error) throw error;
+    // Confirm the session is readable from persistent browser storage before
+    // navigating. This prevents a successful login from landing on a dashboard
+    // that immediately believes the user is signed out.
+    let confirmedSession = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const check = await client.auth.getSession();
+      confirmedSession = check.data?.session || null;
+      if (confirmedSession?.user?.id && confirmedSession.access_token) break;
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    if (!confirmedSession?.user?.id || !confirmedSession.access_token) {
+      throw new Error("Login succeeded, but this browser could not save your session. Please allow site storage/cookies and try again.");
+    }
     localStorage.setItem(MODE_KEY, "account");
     if (result.session.username) {
       sessionStorage.setItem("kryntTrackUsername", result.session.username);
@@ -682,11 +695,21 @@
       return true;
     }
 
-    const { data: sessionData, error: sessionError } = await client.auth.getSession();
-    if (sessionError || !sessionData.session) {
-      clearAppData();
+    let sessionData = null;
+    let sessionError = null;
+    // Mobile browsers can briefly return an empty session while the persisted
+    // Supabase session is being restored. Retry before treating it as expired.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const result = await client.auth.getSession();
+      sessionData = result.data;
+      sessionError = result.error;
+      if (!sessionError && sessionData?.session?.access_token) break;
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+    if (sessionError || !sessionData?.session?.access_token) {
+      // Do not clear local financial data on a temporary auth-storage failure.
       localStorage.setItem(MODE_KEY, "none");
-      location.replace("index.html");
+      location.replace("index.html?session=restore");
       return false;
     }
 
