@@ -47,7 +47,7 @@ ${guest?'<div class="kt-fc-panel"><h3>Register to use Friends & Chat</h3><p clas
 <form id="ktFcCompose" class="kt-fc-compose" hidden><div style="flex:1;min-width:0"><textarea id="ktFcMessageInput" class="kt-fc-input" maxlength="500" rows="2" placeholder="Write a message…" required></textarea><div id="ktFcCount" class="kt-fc-muted kt-fc-count">0 / 500</div></div><button id="ktFcSend" class="kt-fc-btn primary" type="submit">Send</button></form></section>
 </div>`}`;
 pageContainer.appendChild(page);
-const showPage=()=>{document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s===page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));nav.classList.add('active');const t=$('pageTitle');if(t)t.textContent='Friends & Chat';sessionStorage.setItem('kryntTrackCurrentPage','friends-chat');$('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});};
+const showPage=()=>{document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s===page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));nav.classList.add('active');const t=$('pageTitle');if(t)t.textContent='Friends & Chat';$('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});};
 nav.addEventListener('click',showPage);
 if(guest||!client)return;
 let me=null,selectedFriend=null,messageTimer=null,directoryTimer=null,loadingMessages=false;
