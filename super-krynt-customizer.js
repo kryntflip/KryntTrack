@@ -46,6 +46,7 @@ function apply(){
   equipped.setAttribute("preserveAspectRatio","xMidYMid meet");
   equipped.style.cssText="display:block;width:82px;height:92px;max-width:none;max-height:none;overflow:visible;position:relative;inset:auto;flex:none;opacity:1;visibility:visible";
   equipped.innerHTML=iron.slice(iron.indexOf(">")+1,iron.lastIndexOf("</svg>"));
+  equipped.querySelectorAll("[id]").forEach(node=>{const oldId=node.id;const newId="ik-live-"+oldId;node.id=newId;equipped.querySelectorAll("*").forEach(child=>{for(const attr of ["fill","stroke","filter","clip-path"]){const value=child.getAttribute(attr);if(value&&value.includes("url(#"+oldId+")"))child.setAttribute(attr,value.replaceAll("url(#"+oldId+")","url(#"+newId+")"));}});});
   const liveWrap=document.createElement("span");
   liveWrap.className="iron-krynt-live-wrap";
   liveWrap.style.cssText="position:relative;display:grid;place-items:center;width:82px;height:92px;flex:none;overflow:visible";
