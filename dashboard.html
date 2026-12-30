@@ -21,6 +21,15 @@
     </style>
 
     <link rel="stylesheet" href="responsive.css?v=20261229-1">
+    <style>
+        .music-settings-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        #ktBackgroundMusicPlayer{position:fixed;right:16px;bottom:16px;z-index:120;width:240px;height:200px;background:#100b18;border:1px solid #7040a0;border-radius:14px;overflow:hidden;box-shadow:0 12px 34px #0009;display:none}
+        #ktBackgroundMusicPlayer.is-playing{display:block}
+        #ktBackgroundMusicPlayer .music-player-label{height:28px;padding:5px 9px;background:#171020;color:#f8f5ff;font:600 11px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #ktBackgroundMusicPlayer iframe{display:block;width:240px;height:172px;border:0}
+        @media(max-width:520px){#ktBackgroundMusicPlayer{right:10px;bottom:10px;width:220px;height:200px}#ktBackgroundMusicPlayer iframe{width:220px;height:172px}}
+    </style>
+
 </head>
 <body>
 
@@ -547,6 +556,15 @@
                         </div>
                     </div>
 
+                    <div class="panel settings-panel" id="backgroundMusicSettings">
+                        <h3>Background Music</h3>
+                        <p class="settings-description">Play AJR – The Good Part while you use KryntTrack. The YouTube player stays visible so playback follows YouTube's embed requirements.</p>
+                        <div class="music-settings-controls">
+                            <button class="primary-button" id="musicToggleButton" type="button">Play Music</button>
+                            <span id="musicPlaybackStatus" class="settings-description" role="status" aria-live="polite">Music is off.</span>
+                        </div>
+                    </div>
+
                     <div class="panel settings-panel theme-settings-panel">
                         <h3>Theme</h3>
                         <p class="settings-description">Choose the color style for your dashboard.</p>
@@ -671,5 +689,84 @@
         }
       })();
     </script>
+    <div id="ktBackgroundMusicPlayer" aria-label="YouTube background music player">
+        <div class="music-player-label">Now playing: AJR – The Good Part</div>
+        <div id="ktYouTubeMusicFrame"></div>
+    </div>
+    <script>
+      (function () {
+        const VIDEO_ID = "U7itjaZZxqw";
+        const playerShell = document.getElementById("ktBackgroundMusicPlayer");
+        const frameHost = document.getElementById("ktYouTubeMusicFrame");
+        const toggle = document.getElementById("musicToggleButton");
+        const status = document.getElementById("musicPlaybackStatus");
+        const STORAGE_KEY = "kryntTrackBackgroundMusicEnabled";
+        let enabled = localStorage.getItem(STORAGE_KEY) === "true";
+        let player = null;
+        let apiReady = false;
+        let apiLoading = false;
+
+        function updateControls(message) {
+          if (toggle) toggle.textContent = enabled ? "Turn Music Off" : "Play Music";
+          if (status) status.textContent = message || (enabled ? "Music player is on. Use the YouTube controls to pause or adjust playback." : "Music is off.");
+          playerShell.classList.toggle("is-playing", enabled);
+        }
+        function loadYouTubeAPI() {
+          if (apiReady) { createPlayer(); return; }
+          if (apiLoading) return;
+          apiLoading = true;
+          window.onYouTubeIframeAPIReady = function () {
+            apiReady = true;
+            createPlayer();
+          };
+          const script = document.createElement("script");
+          script.src = "https://www.youtube.com/iframe_api";
+          script.onerror = function () {
+            apiLoading = false;
+            enabled = false;
+            localStorage.setItem(STORAGE_KEY, "false");
+            updateControls("Unable to load YouTube. Check your connection and try again.");
+          };
+          document.head.appendChild(script);
+        }
+        function createPlayer() {
+          if (!enabled || player || !window.YT?.Player) return;
+          player = new YT.Player("ktYouTubeMusicFrame", {
+            width: "240",
+            height: "172",
+            videoId: VIDEO_ID,
+            playerVars: {autoplay:1, controls:1, playsinline:1, rel:0, enablejsapi:1},
+            events: {
+              onReady: function (event) { if (enabled) event.target.playVideo(); },
+              onStateChange: function (event) {
+                if (event.data === YT.PlayerState.PLAYING) updateControls("Playing AJR – The Good Part.");
+                else if (event.data === YT.PlayerState.PAUSED) updateControls("Music is paused. Use the player or turn music off.");
+                else if (event.data === YT.PlayerState.ENDED) updateControls("The song has ended.");
+              },
+              onError: function () { updateControls("YouTube could not play this video. Check its availability and embedding permissions."); }
+            }
+          });
+        }
+        function stopPlayer() {
+          try { player?.stopVideo(); player?.destroy(); } catch (_) {}
+          player = null;
+          frameHost.replaceChildren();
+        }
+        toggle?.addEventListener("click", function () {
+          enabled = !enabled;
+          localStorage.setItem(STORAGE_KEY, String(enabled));
+          if (enabled) {
+            updateControls("Loading AJR – The Good Part…");
+            loadYouTubeAPI();
+          } else {
+            stopPlayer();
+            updateControls("Music is off.");
+          }
+        });
+        updateControls();
+        if (enabled) updateControls("Music is enabled. Tap Turn Music Off, then Play Music to start playback.");
+      })();
+    </script>
+
 </body>
 </html>
