@@ -10,7 +10,7 @@ const globalNav=document.createElement('button');
 globalNav.id='ktGlobalNav';globalNav.type='button';globalNav.className='kt-bottom-nav-item';
 globalNav.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5c-2.4-2.6-3.6-5.8-3.6-9.5S9.6 5.1 12 2.5Z"/><path d="M5.2 6.5h13.6M5.2 17.5h13.6"/></svg></span><span>Global Chat</span><span id="ktGlobalUnreadBadge" class="kt-fc-nav-badge" hidden>0</span>';
 nav.insertBefore(globalNav,friendsNav);
-friendsNav.innerHTML='<span class="kt-bottom-nav-icon">♧</span><span>Friends &amp; Chat</span>';
+friendsNav.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="9" r="2.1"/><path d="M8.2 15a3.8 3.8 0 0 1 7.6 0"/><path d="M3 16h4l1.2 2h7.6L17 16h4"/></svg></span><span>Friends &amp; Chat</span>';
 const page=document.createElement('section');
 page.id='ktGlobalChatPage';page.className='page-section';
 page.innerHTML=`
