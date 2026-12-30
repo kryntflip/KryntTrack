@@ -39,7 +39,7 @@
       status("Background music is playing.");
       return true;
     } catch (error) {
-      status("Tap Play to start music. Your browser blocked automatic playback.");
+      status("Your browser blocked autoplay. Music will start automatically after your first tap or interaction.");
       return false;
     }
   }
@@ -73,8 +73,19 @@
       return;
     }
 
-    // Attempt autoplay after auth.js has completed login and the dashboard scripts load.
+    // Attempt autoplay immediately after the authenticated dashboard loads.
+    // If the browser blocks sound autoplay, start automatically on the user's first interaction.
     play();
+    const startAfterInteraction = () => {
+      if (localStorage.getItem(PREF_KEY) === "off") return;
+      if (!audio || audio.paused) play();
+      document.removeEventListener("pointerdown", startAfterInteraction, true);
+      document.removeEventListener("touchstart", startAfterInteraction, true);
+      document.removeEventListener("keydown", startAfterInteraction, true);
+    };
+    document.addEventListener("pointerdown", startAfterInteraction, true);
+    document.addEventListener("touchstart", startAfterInteraction, true);
+    document.addEventListener("keydown", startAfterInteraction, true);
   }
 
   window.KryntBackgroundMusic = { play, pause, off };
