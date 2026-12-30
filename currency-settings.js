@@ -35,12 +35,18 @@ const currencies = [
 const KEY='kryntTrackCurrency';
 const supportedCodes=new Set(currencies.map(([code])=>code));
 const get=()=>{
- const saved=localStorage.getItem(KEY)||'PHP';
+ const saved=String(localStorage.getItem(KEY)||'PHP').trim().toUpperCase();
  if(supportedCodes.has(saved))return saved;
  localStorage.setItem(KEY,'PHP');
  return 'PHP';
 };
-const format=(amount,code=get())=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code}).format(Number(amount||0));}catch(_){return code+' '+Number(amount||0).toFixed(2);}};
+// Currency preference changes presentation only. The numeric amount is never converted.
+const format=(amount,code=get())=>{
+ const value=Number(amount);
+ const safeValue=Number.isFinite(value)?value:0;
+ try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(safeValue);}
+ catch(_){const item=currencies.find(x=>x[0]===code)||currencies.find(x=>x[0]==='PHP');return item[2]+' '+safeValue.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+};
 window.ktGetCurrency=get;
 window.ktFormatMoney=format;
 window.ktCurrencyList=currencies;
