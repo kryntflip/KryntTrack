@@ -529,12 +529,18 @@
                     <div class="panel settings-panel" id="currencySettingsPanel">
                         <h3>Currency</h3>
                         <p class="settings-description">Choose the currency used for money amounts in your KryntTrack dashboard.</p>
-                        <div class="profile-name-form">
+                        <div class="profile-name-form kt-currency-form">
                             <label for="ktCurrencySelect">Display currency</label>
-                            <div class="profile-name-controls">
+                            <p class="kt-currency-help">Choose a commonly used currency. Your existing amounts will be displayed using this selection.</p>
+                            <div class="kt-currency-select-wrap">
                                 <select id="ktCurrencySelect" aria-label="Display currency"></select>
-                                <button class="primary-button" id="ktSaveCurrency" type="button">Save Currency</button>
+                                <span class="kt-currency-chevron" aria-hidden="true">⌄</span>
                             </div>
+                            <div class="kt-currency-current">
+                                <span>Selected currency</span>
+                                <strong id="ktCurrencyPreview">₱  PHP · Philippine peso</strong>
+                            </div>
+                            <button class="primary-button kt-currency-save" id="ktSaveCurrency" type="button">Apply Currency</button>
                             <p id="ktCurrencyStatus" class="backup-status" role="status" aria-live="polite"></p>
                         </div>
                     </div>
