@@ -158,10 +158,10 @@
   });
   function parseCalc(source){
     const input=String(source).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
-    if(!input.trim()||!/^[0-9+*/().\\s-]+$/.test(input))throw new Error('Enter a valid arithmetic expression.');
+    if(!input.trim()||!/^[0-9+*/().\s-]+$/.test(input))throw new Error('Enter a valid arithmetic expression.');
     let i=0;
-    function space(){while(/\\s/.test(input[i]||''))i++;}
-    function factor(){space();if(input[i]==='+'){i++;return factor();}if(input[i]==='-'){i++;return -factor();}if(input[i]==='('){i++;const v=expr();space();if(input[i++]!==')')throw new Error('Missing closing parenthesis.');return v;}const m=input.slice(i).match(/^(?:\\d+\\.?\\d*|\\.\\d+)/);if(!m)throw new Error('Check the expression.');i+=m[0].length;return Number(m[0]);}
+    function space(){while(/\s/.test(input[i]||''))i++;}
+    function factor(){space();if(input[i]==='+'){i++;return factor();}if(input[i]==='-'){i++;return -factor();}if(input[i]==='('){i++;const v=expr();space();if(input[i++]!==')')throw new Error('Missing closing parenthesis.');return v;}const m=input.slice(i).match(/^(?:\d+\\.?\d*|\\.\d+)/);if(!m)throw new Error('Check the expression.');i+=m[0].length;return Number(m[0]);}
     function term(){let v=factor();while(true){space();const op=input[i];if(op!=='*'&&op!=='/')break;i++;const n=factor();if(op==='/'&&n===0)throw new Error('Cannot divide by zero.');v=op==='*'?v*n:v/n;}return v;}
     function expr(){let v=term();while(true){space();const op=input[i];if(op!=='+'&&op!=='-')break;i++;const n=term();v=op==='+'?v+n:v-n;}return v;}
     const result=expr();space();if(i!==input.length||!Number.isFinite(result))throw new Error('Invalid calculation.');return Number(result.toFixed(10));
