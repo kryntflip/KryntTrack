@@ -708,6 +708,9 @@
     const cloudPromise = client.from("kt_user_data").select("data").eq("user_id", accountUserId).maybeSingle().then(cloudResult => {
       if (cloudResult.error) throw cloudResult.error;
       const saved = cloudResult.data?.data && typeof cloudResult.data.data === "object" ? cloudResult.data.data : {};
+      // When a cloud row exists, it is the authoritative account snapshot. Clear
+      // stale device-only keys first so removed settings do not reappear on login.
+      if (cloudResult.data) clearAppData();
       Object.entries(saved).forEach(([key, value]) => {
         if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
       });
