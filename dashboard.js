@@ -9,10 +9,7 @@ const username = sessionStorage.getItem("kryntTrackUsername") || "Guest";
 const $ = (id) => document.getElementById(id);
 
 const money = (amount) =>
-    "₱" + Number(amount || 0).toLocaleString("en-PH", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
+    window.ktFormatMoney ? window.ktFormatMoney(amount) : "₱" + Number(amount || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function readStorage(key) {
     try {
