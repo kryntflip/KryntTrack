@@ -151,10 +151,10 @@
       const ready = await window.KryntAuth.bootApp();
       if (!ready) return;
       const currencyScript = document.createElement("script");
-      currencyScript.src = "currency-settings.js?v=currency-settings-20261230-1";
-      document.body.appendChild(currencyScript);
+      currencyScript.src = "currency-settings.js?v=currency-settings-20261230-2";
+      currencyScript.onload = () => {
       const script = document.createElement("script");
-      script.src = "business.js?v=business-pos-20261230-3";
+      script.src = "business.js?v=business-pos-20261230-4";
       script.onload = () => {
         const name = sessionStorage.getItem("kryntTrackUsername") || "Guest";
         const display = document.getElementById("displayUsername");
@@ -163,6 +163,8 @@
         if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
       };
       document.body.appendChild(script);
+      };
+      document.body.appendChild(currencyScript);
     } catch (error) {
       console.error("KryntTrack startup failed:", error);
       document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#08060d;color:#f8f5ff;font:14px Inter,sans-serif;padding:24px;text-align:center"><div><h2>KryntTrack could not start</h2><p>Please check your connection and refresh the page.</p></div></main>';
