@@ -6,7 +6,7 @@
     const pinkChoice = document.querySelector('input[name="dashboardTheme"][value="pink"]');
   const pinkLabel = pinkChoice?.closest(".theme-choice");
   const status = document.getElementById("ktPinkThemeStatus");
-  let allowed = false, expiry = null, premium = false, channel = null;
+  let allowed = false, expiry = null, premium = false, trialClaimed = false, channel = null;
 
   function setTheme(theme, persist = true) {
     const selected = theme === "pink" && allowed ? "pink" : "default";
@@ -31,20 +31,22 @@
     else if (expiry && expiry > Date.now()) {
       const left = expiry - Date.now();
       status.textContent = "Free Pink Theme trial · " + Math.floor(left / 3600000) + "h " + Math.floor((left % 3600000) / 60000) + "m remaining";
-    } else status.textContent = "Pink Theme is a Premium feature. Redeem your one-time 6-hour trial in Settings.";
+    } else if (trialClaimed) status.textContent = "Your free Pink Theme trial has already been used. Premium is required to unlock Pink Theme again.";
+    else status.textContent = "Pink Theme is a Premium feature. Redeem your one-time 6-hour trial in Settings.";
   }
 
   async function refresh() {
     const sessionResult = await client?.auth.getSession();
     const user = sessionResult?.data?.session?.user;
     const mode = document.body.dataset.ktMode || localStorage.getItem("kryntTrackAccessMode") || "";
-    premium = false; expiry = null;
+    premium = false; expiry = null; trialClaimed = false;
     if (user && mode === "account") {
       const { data, error } = await client.from("kt_account_entitlements")
         .select("is_premium,pink_theme_trial_claimed_at,pink_theme_trial_until,pink_theme_reward_until")
         .eq("user_id", user.id).maybeSingle();
       if (error) throw error;
       premium = data?.is_premium === true;
+      trialClaimed = !!data?.pink_theme_trial_claimed_at;
       const trialExpiry = data?.pink_theme_trial_until ? new Date(data.pink_theme_trial_until).getTime() : 0;
       const rewardExpiry = data?.pink_theme_reward_until ? new Date(data.pink_theme_reward_until).getTime() : 0;
       expiry = Math.max(trialExpiry, rewardExpiry) || null;
@@ -82,6 +84,7 @@
       expiry = data ? new Date(data).getTime() : null;
       allowed = !!expiry && expiry > Date.now();
       renderAccess();
+      trialClaimed = true;
       if (message) message.textContent = "Your free 6-hour Pink Theme trial is now active. Select Pink Theme above to use it.";
       setTheme("pink");
       window.KryntPinkThemeAllowed = allowed;
