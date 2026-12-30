@@ -4,7 +4,7 @@
 const client=window.KryntAuth?.client,$=id=>document.getElementById(id);
 const guest=localStorage.getItem('kryntTrackAccessMode')==='guest';
 const style=document.createElement('style');
-style.textContent=\`
+style.textContent=`
 .kt-fc-wrap{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;min-height:560px}
 .kt-fc-panel{background:rgba(19,14,28,.94);border:1px solid rgba(168,85,247,.2);border-radius:13px;padding:16px;min-width:0}
 .kt-fc-muted{color:#a99bb6;font-size:12px;line-height:1.5}
@@ -27,16 +27,16 @@ style.textContent=\`
 .kt-fc-compose textarea{resize:vertical;min-height:43px;max-height:110px;flex:1}
 .kt-fc-count{text-align:right;margin-top:5px}.kt-fc-status{min-height:18px;margin-top:8px}
 @media(max-width:720px){.kt-fc-wrap{grid-template-columns:1fr}.kt-fc-chat{min-height:440px}.kt-fc-messages{min-height:250px;max-height:360px}}
-\`;
+`;
 document.head.appendChild(style);
 const navArea=document.querySelector('.sidebar-nav'),pageContainer=document.querySelector('.page-container');
 if(!navArea||!pageContainer||$('ktFriendsChatNav'))return;
 const nav=document.createElement('button');nav.id='ktFriendsChatNav';nav.type='button';nav.className='nav-item';nav.innerHTML='<span class="nav-icon">✉</span><span>Friends & Chat</span>';
 const anchor=navArea.querySelector('[data-page="accounts"]');(anchor||navArea.lastElementChild)?.insertAdjacentElement('afterend',nav);
 const page=document.createElement('section');page.id='ktFriendsChat';page.className='page-section';
-page.innerHTML=\`
+page.innerHTML=`
 <div class="section-heading"><div><h2>Friends & Chat</h2><p class="kt-fc-muted">Find people on KryntTrack and chat privately with your friends.</p></div></div>
-\${guest?'<div class="kt-fc-panel"><h3>Register to use Friends & Chat</h3><p class="kt-fc-muted">Friend requests and private chats are available to registered KryntTrack accounts only. Your guest finance data will remain on this device.</p></div>':\`
+${guest?'<div class="kt-fc-panel"><h3>Register to use Friends & Chat</h3><p class="kt-fc-muted">Friend requests and private chats are available to registered KryntTrack accounts only. Your guest finance data will remain on this device.</p></div>':`
 <div class="kt-fc-wrap">
 <aside class="kt-fc-panel"><h3>Find users</h3><p class="kt-fc-muted">Search by username (at least 2 characters).</p>
 <form id="ktFcSearchForm" style="display:flex;gap:7px;margin-top:12px"><input id="ktFcSearchInput" class="kt-fc-input" maxlength="32" placeholder="Enter username" autocomplete="off" required><button class="kt-fc-btn primary" type="submit">Search</button></form>
@@ -45,7 +45,7 @@ page.innerHTML=\`
 <section class="kt-fc-panel kt-fc-chat"><div class="kt-fc-chat-head"><div><strong id="ktFcChatTitle">Choose a friend</strong><div class="kt-fc-muted" id="ktFcChatSubtitle">Your private conversations appear here.</div></div></div>
 <div id="ktFcMessages" class="kt-fc-messages"><p class="kt-fc-muted" style="text-align:center;margin:auto">Add a friend or choose someone from your list to start chatting.</p></div>
 <form id="ktFcCompose" class="kt-fc-compose" hidden><div style="flex:1;min-width:0"><textarea id="ktFcMessageInput" class="kt-fc-input" maxlength="500" rows="2" placeholder="Write a message…" required></textarea><div id="ktFcCount" class="kt-fc-muted kt-fc-count">0 / 500</div></div><button id="ktFcSend" class="kt-fc-btn primary" type="submit">Send</button></form></section>
-</div>\`}\`;
+</div>`}`;
 pageContainer.appendChild(page);
 const showPage=()=>{document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s===page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));nav.classList.add('active');const t=$('pageTitle');if(t)t.textContent='Friends & Chat';sessionStorage.setItem('kryntTrackCurrentPage','friends-chat');$('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});};
 nav.addEventListener('click',showPage);
