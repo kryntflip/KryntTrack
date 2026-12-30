@@ -100,9 +100,11 @@
       if(error){list.textContent=error.message;return;}
       if(!data?.length){list.textContent='No suggestions yet. Be the first to share an idea.';return;}
       const {data:sess}=await client.auth.getSession();const uid=sess?.session?.user?.id;
+      const ownedGuest = (!uid && isGuest) ? await client.rpc('kt_guest_owned_suggestion_ids',{p_edit_token:guestToken()}) : {data:[]};
+      const guestOwnedIds = new Set((ownedGuest.data||[]).map(String));
       list.replaceChildren();
       data.forEach(row=>{
-        const own=(uid && row.user_id===uid)||(!uid&&isGuest&&row.user_id===null);
+        const own=(uid && row.user_id===uid)||(!uid&&isGuest&&guestOwnedIds.has(String(row.id)));
         const article=document.createElement('article');article.className='kt-suggestion';
         const title=document.createElement('strong');title.textContent=row.username||'KryntTrack User';
         const body=document.createElement('p');body.textContent=row.content;
@@ -165,9 +167,11 @@
     function guestToken(){let t=localStorage.getItem(guestTokenKey);if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(guestTokenKey,t);}return t;}
     async function addReviewControls(){
       const {data:sess}=await client.auth.getSession();const uid=sess?.session?.user?.id;const isGuest=localStorage.getItem('kryntTrackAccessMode')==='guest';
+      const ownedGuest = (!uid && isGuest) ? await client.rpc('kt_guest_owned_rating_ids',{p_edit_token:guestToken()}) : {data:[]};
+      const guestOwnedIds = new Set((ownedGuest.data||[]).map(String));
       reviewList.querySelectorAll('article[data-review-id]').forEach(article=>{
         if(article.dataset.controlsAdded)return;const id=article.dataset.reviewId;const owner=article.dataset.reviewOwner||'';
-        if(!(uid&&owner===uid)&&!(isGuest&&!uid&&owner==='guest'))return;
+        if(!(uid&&owner===uid)&&!(isGuest&&!uid&&guestOwnedIds.has(String(id))))return;
         article.dataset.controlsAdded='1';
         const actions=document.createElement('div');actions.className='kt-suggestion-actions';
         const edit=document.createElement('button');edit.type='button';edit.className='kt-feature-button';edit.textContent='Edit Comment';
