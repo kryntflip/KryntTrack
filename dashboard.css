@@ -2669,3 +2669,5 @@ body[data-theme="pink"] .kt-sidebar-logout .nav-icon{color:#d94675!important}
 .kt-global-actions{display:flex;gap:7px;margin-top:7px}
 .kt-global-actions button{border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.12);color:#eee2ff;border-radius:6px;padding:4px 7px;font:600 10px Inter,sans-serif}
 @media(max-width:700px){.kt-auth-mount{gap:5px}.kt-auth-username{max-width:82px}.kt-global-bubble{max-width:94%}.kt-global-chat-panel{min-height:65vh}}
+
+.kt-auth-role-badge.admin{color:#fff;background:rgba(126,34,206,.32);border:1px solid rgba(192,132,252,.55)}
