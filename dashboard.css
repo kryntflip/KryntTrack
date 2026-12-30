@@ -2951,3 +2951,9 @@ body[data-theme="pink"] .kt-chat-reaction-chip.selected{background:#f0cbd9!impor
 .kt-fc-chat-head strong{font-size:15px}
 .kt-fc-chat-head .kt-role-badge{margin-left:7px}
 @media(max-width:720px){.kt-fc-panel{padding:13px}.kt-fc-wrap{gap:12px}.kt-fc-recent-heading{margin-top:9px}}
+
+/* Premium-only Pink Theme access and strict hidden-panel handling. */
+#admin[hidden], #ktAdminNav[hidden] { display:none !important; }
+.kt-pink-locked { opacity:.58; position:relative; }
+.kt-pink-locked::after { content:"PREMIUM"; position:absolute; right:10px; top:8px; font-size:8px; font-weight:900; letter-spacing:.6px; color:var(--muted); }
+.theme-choice input:disabled { cursor:not-allowed; }
