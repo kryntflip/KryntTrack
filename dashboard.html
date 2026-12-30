@@ -39,8 +39,8 @@
 </head>
 <body>
 <script>
-/* Apply the saved theme before the dashboard UI can paint. */
-(function(){try{var t=localStorage.getItem("kryntTrackTheme")==="pink"?"pink":"default";document.body.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="pink"?"#fff7fb":"#08060d";}catch(e){document.body.dataset.theme="default";}})();
+/* Apply the saved theme before the dashboard UI can paint, and wait for access verification. */
+(function(){document.body.classList.add("kt-theme-pending");try{var t=localStorage.getItem("kryntTrackTheme")==="pink"?"pink":"default";document.body.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="pink"?"#fff7fb":"#08060d";}catch(e){document.body.dataset.theme="default";}})();
 </script>
 
     <div class="app-layout">
