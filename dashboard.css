@@ -2865,3 +2865,19 @@ body[data-theme="pink"] .sidebar-brand h2 {
 body[data-theme="pink"] .sidebar-brand h2 span {
     color: #ec4899 !important;
 }
+
+
+/* Final wordmark rendering: no shadow/filter in either theme; exact pink-logo colors in Pink Mode. */
+.sidebar-brand h2,
+.sidebar-brand h2 span {
+    text-shadow: none !important;
+    -webkit-text-shadow: none !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+}
+body[data-theme="pink"] .sidebar-brand h2 {
+    color: #ffffff !important;
+}
+body[data-theme="pink"] .sidebar-brand h2 span {
+    color: #ec4899 !important;
+}
