@@ -1760,4 +1760,4 @@ window.addEventListener("krynttrack:cloud-data-loaded", () => {
 });
 
 renderDashboard();
-showPage(dashboardHasUpdate ? "overview" : (sessionStorage.getItem(DASHBOARD_PAGE_KEY) || "overview"));
+showPage(sessionStorage.getItem(DASHBOARD_PAGE_KEY) || "overview");
