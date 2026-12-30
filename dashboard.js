@@ -132,8 +132,6 @@ document.addEventListener("keydown", event => {
     const guestMode = localStorage.getItem("kryntTrackAccessMode") === "guest";
     let selectedStars = 0;
     let loaded = false;
-    let hasExistingReview = false;
-
     const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
         "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     })[char]);
@@ -147,10 +145,9 @@ document.addEventListener("keydown", event => {
         });
         ratingValue.value = selectedStars ? String(selectedStars) : "";
     }
-
     starWrap.addEventListener("click", event => {
         const button = event.target.closest("[data-rating]");
-        if (!button || hasExistingReview) return;
+        if (!button) return;
         selectedStars = Number(button.dataset.rating);
         paintStars();
     });
@@ -164,9 +161,8 @@ document.addEventListener("keydown", event => {
         summary.textContent = "Loading public reviews…";
         try {
             const { data, error } = await client.from("kt_website_ratings")
-                .select("id,username,stars,comment,created_at,updated_at")
-                .order("created_at", { ascending: false })
-                .limit(100);
+                .select("id,username,stars,comment,created_at")
+                .order("created_at", { ascending: false }).limit(100);
             if (error) throw error;
             const rows = data || [];
             if (!rows.length) {
@@ -176,7 +172,7 @@ document.addEventListener("keydown", event => {
                 const average = rows.reduce((sum, row) => sum + Number(row.stars), 0) / rows.length;
                 summary.textContent = average.toFixed(1) + " out of 5 stars · " + rows.length + (rows.length === 100 ? "+":"") + " recent review" + (rows.length === 1 ? "" : "s");
                 list.innerHTML = rows.map(row => {
-                    const date = new Date(row.updated_at || row.created_at).toLocaleDateString("en-PH", {year:"numeric",month:"short",day:"numeric"});
+                    const date = new Date(row.created_at).toLocaleDateString("en-PH", {year:"numeric",month:"short",day:"numeric"});
                     return '<article style="border:1px solid var(--border);border-radius:12px;padding:14px;">' +
                         '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
                         '<strong>' + escapeHTML(row.username || "KryntTrack User") + '</strong>' +
@@ -185,33 +181,11 @@ document.addEventListener("keydown", event => {
                         '<small style="color:var(--muted);">' + escapeHTML(date) + '</small></article>';
                 }).join("");
             }
-
-            hasExistingReview = false;
-            if (guestMode) {
-                const guestUsername = sessionStorage.getItem("kryntTrackUsername") || "";
-                submit.disabled = false;
-                submit.textContent = "Submit Rating";
-                status.textContent = "You are rating as " + guestUsername + ".";
-            } else {
-                const { data: sessionData } = await client.auth.getSession();
-                const currentUserId = sessionData.session?.user?.id;
-                if (currentUserId) {
-                    const { data: ownReview, error: ownReviewError } = await client
-                        .from("kt_website_ratings")
-                        .select("stars,comment")
-                        .eq("user_id", currentUserId)
-                        .maybeSingle();
-                    if (ownReviewError) throw ownReviewError;
-                    if (ownReview) {
-                        hasExistingReview = true;
-                        selectedStars = Number(ownReview.stars);
-                        commentInput.value = ownReview.comment || "";
-                        submit.textContent = "Update Rating";
-                        paintStars();
-                    }
-                }
-                submit.disabled = false;
-            }
+            status.textContent = guestMode
+                ? "You are rating as " + (sessionStorage.getItem("kryntTrackUsername") || "Guest") + ". You may submit multiple reviews."
+                : "You may submit multiple reviews. Published reviews cannot be edited or deleted.";
+            submit.disabled = false;
+            submit.textContent = "Submit Rating";
             loaded = true;
         } catch (error) {
             summary.textContent = "Could not load public reviews.";
@@ -221,72 +195,51 @@ document.addEventListener("keydown", event => {
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        if (!client) {
-            status.textContent = "Ratings are temporarily unavailable. Please try again later.";
-            return;
-        }
-        const stars = selectedStars;
-        const comment = commentInput.value.trim();
-        if (!stars) {
-            status.textContent = "Please choose a star rating from 1 to 5.";
-            return;
-        }
-        if (comment.length < 3 || comment.length > 1000) {
-            status.textContent = "Your comment must be between 3 and 1,000 characters.";
-            return;
-        }
+        if (!client) { status.textContent = "Ratings are temporarily unavailable. Please try again later."; return; }
+        const stars = selectedStars, comment = commentInput.value.trim();
+        if (!stars) { status.textContent = "Please choose a star rating from 1 to 5."; return; }
+        if (comment.length < 3 || comment.length > 1000) { status.textContent = "Your comment must be between 3 and 1,000 characters."; return; }
         submit.disabled = true;
         submit.textContent = "Submitting…";
         status.textContent = "Saving your public review…";
         try {
             if (guestMode) {
-                const guestUsername = sessionStorage.getItem("kryntTrackUsername") || "";
-                if (!guestUsername.trim()) {
-                    throw new Error("Your guest username is not available. Refresh and try again.");
-                }
-                let reviewUsername = guestUsername;
-                if (guestUsername.trim().toLowerCase() === "guest") {
-                    const { count, error: countError } = await client
-                        .from("kt_website_ratings")
-                        .select("id", { count: "exact", head: true })
-                        .is("user_id", null)
-                        .or("username.eq.Guest,username.like.Guest (Review#%)");
+                const guestUsername = sessionStorage.getItem("kryntTrackUsername") || "Guest";
+                let reviewUsername = guestUsername.trim() || "Guest";
+                if (reviewUsername.toLowerCase() === "guest") {
+                    const { count, error: countError } = await client.from("kt_website_ratings")
+                        .select("id", { count: "exact", head: true }).is("user_id", null)
+                        .like("username", "Guest (Review#%)");
                     if (countError) throw countError;
                     reviewUsername = "Guest (Review#" + ((count || 0) + 1) + ")";
                 }
                 const { error } = await client.rpc("kt_submit_guest_website_rating", {
-                    p_username: reviewUsername,
-                    p_stars: stars,
-                    p_comment: comment
+                    p_username: reviewUsername, p_stars: stars, p_comment: comment
                 });
                 if (error) throw error;
-                hasExistingReview = true;
                 status.textContent = "Your rating has been published publicly as " + reviewUsername + ".";
-                await loadReviews();
             } else {
                 const { data: sessionData, error: sessionError } = await client.auth.getSession();
                 if (sessionError) throw sessionError;
                 const userId = sessionData.session?.user?.id;
                 if (!userId) throw new Error("Your session expired. Please sign in again.");
-                const { error } = await client.from("kt_website_ratings").upsert({
-                    user_id: userId, stars, comment
-                }, { onConflict: "user_id" });
+                const { error } = await client.from("kt_website_ratings").insert({ user_id: userId, stars, comment });
                 if (error) throw error;
-                hasExistingReview = true;
-                status.textContent = "Your rating has been published. You can update it anytime.";
-                await loadReviews();
+                status.textContent = "Your rating has been published. You can submit another review anytime.";
             }
+            selectedStars = 0;
+            commentInput.value = "";
+            paintStars();
+            await loadReviews();
         } catch (error) {
             status.textContent = error.message || "Unable to submit your rating. Please try again.";
+        } finally {
             submit.disabled = false;
-            submit.textContent = hasExistingReview ? (guestMode ? "Already Rated" : "Update Rating") : "Submit Rating";
+            submit.textContent = "Submit Rating";
         }
     });
-
     $("refreshWebsiteRatings")?.addEventListener("click", loadReviews);
-    document.querySelector('[data-page="reviews"]')?.addEventListener("click", () => {
-        if (!loaded) loadReviews();
-    });
+    document.querySelector('[data-page="reviews"]')?.addEventListener("click", () => { if (!loaded) loadReviews(); });
     loadReviews();
     paintStars();
 })();
