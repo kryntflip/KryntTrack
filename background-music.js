@@ -11,6 +11,8 @@
   const PREF_KEY = "kryntTrackBackgroundMusicEnabled";
   let audio = null;
   let initialized = false;
+  let autoplayWasBlocked = false;
+  let userPaused = false;
 
   function status(message) {
     const node = document.getElementById("musicStatus");
@@ -47,23 +49,30 @@
 
   async function play() {
     localStorage.setItem(PREF_KEY, "on");
+    userPaused = false;
     const player = getAudio();
     try {
       await player.play();
+      autoplayWasBlocked = false;
       status("Background music is playing.");
       return true;
     } catch (error) {
-      status("Your browser blocked autoplay. Music will start automatically after your first tap or interaction.");
+      autoplayWasBlocked = true;
+      status("Autoplay was blocked by your browser. Tap anywhere once to start the music.");
       return false;
     }
   }
 
   function pause() {
+    userPaused = true;
+    autoplayWasBlocked = false;
     if (audio) audio.pause();
     status("Music is paused.");
   }
 
   function off() {
+    userPaused = true;
+    autoplayWasBlocked = false;
     localStorage.setItem(PREF_KEY, "off");
     if (audio) {
       audio.pause();
@@ -79,7 +88,11 @@
       if (audio && !audio.paused) pause();
       else play();
     });
-    if (offButton) offButton.addEventListener("click", off);
+    if (offButton) offButton.addEventListener("click", () => {
+      off();
+      const card = document.getElementById("overviewMusicCard");
+      if (card) card.style.display = "none";
+    });
     status(audio && !audio.paused ? "Now playing" : (localStorage.getItem(PREF_KEY) === "off" ? "Music is off." : "Ready to play"));
   }
 
@@ -99,9 +112,15 @@
       return;
     }
 
-    // Attempt autoplay once. If blocked, the visible Play control starts it after a user tap.
-    // Do not auto-resume on arbitrary taps: that would override a user's Pause command.
+    // Attempt autoplay. Browsers may require a first user gesture before allowing sound.
     play();
+    const resumeAfterGesture = () => {
+      if (!autoplayWasBlocked || userPaused || localStorage.getItem(PREF_KEY) === "off") return;
+      play();
+    };
+    ["pointerdown", "touchstart", "keydown"].forEach(type =>
+      document.addEventListener(type, resumeAfterGesture, { passive: true })
+    );
   }
 
   window.KryntBackgroundMusic = { play, pause, off };
