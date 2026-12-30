@@ -11,9 +11,9 @@
     .kt-all-filter{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
     .kt-all-filter button,.kt-feature-button{border:1px solid rgba(168,85,247,.3);border-radius:8px;padding:8px 12px;color:#e9d5ff;background:rgba(168,85,247,.1);font-weight:650}
     .kt-all-filter button.active,.kt-feature-button.primary{background:linear-gradient(110deg,#7e22ce,#a855f7);color:white}
-    .kt-all-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .kt-all-card{padding:13px;border:1px solid rgba(168,85,247,.2);border-radius:10px;background:linear-gradient(145deg,#21152d,#100b18);min-width:0}
-    .kt-all-card strong{display:block;overflow-wrap:anywhere}.kt-type-pill{display:inline-block;margin-bottom:8px;padding:3px 8px;border-radius:20px;background:rgba(168,85,247,.18);color:#d8b4fe;font-size:10px}
+    .kt-all-grid{display:grid;grid-template-columns:1fr;gap:9px}
+    .kt-all-card{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(168,85,247,.2);border-radius:11px;background:linear-gradient(110deg,rgba(35,23,49,.98),rgba(16,11,24,.98));min-width:0;min-height:76px;transition:border-color .18s,transform .18s}
+    .kt-all-card:active{transform:scale(.99)}.kt-all-card-main{display:flex;align-items:center;gap:11px;flex:1;min-width:0}.kt-all-card-copy{min-width:0}.kt-all-card strong{display:block;overflow-wrap:anywhere;font-size:13px}.kt-all-card-logo{width:38px;height:38px;object-fit:contain;flex:0 0 38px}.kt-all-card-balance{font-size:14px;font-weight:800;text-align:right;white-space:nowrap}.kt-all-card .kt-type-pill{display:inline-block;margin:0 0 4px;padding:3px 8px;border-radius:20px;background:rgba(168,85,247,.18);color:#d8b4fe;font-size:10px}
     .kt-suggestion{padding:13px;border:1px solid rgba(168,85,247,.2);border-radius:10px}.kt-suggestion p{white-space:pre-wrap;overflow-wrap:anywhere}
     .kt-suggestion-actions{display:flex;gap:8px;flex-wrap:wrap}
     .kt-feature-panel input,.kt-feature-panel textarea{box-sizing:border-box;width:100%;padding:11px;border-radius:8px;border:1px solid #49345a;background:#0b0811;color:#fff}
@@ -74,8 +74,9 @@
         const name=a.nickname||String(a.type||'Account').replace(/\b\w/g,c=>c.toUpperCase());
         const original=Array.from(document.querySelectorAll('.kt-account-card')).find(x=>x.dataset.accountId===String(a.id));
         const logo=original?.querySelector('img')?.cloneNode(true);
-        card.innerHTML='<span class="kt-type-pill">'+safe(kind(a))+'</span><strong>'+safe(name)+'</strong><div style="margin-top:9px;font-size:17px;font-weight:800">'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(a.balance||0))+'</div><small class="kt-feature-muted">Open account</small>';
-        if(logo){logo.style.cssText='width:34px;height:34px;object-fit:contain;display:block;margin-bottom:8px';card.insertBefore(logo,card.firstChild);}
+        card.innerHTML='<div class="kt-all-card-main"><div class="kt-all-card-copy"><span class="kt-type-pill">'+safe(kind(a))+'</span><strong>'+safe(name)+'</strong><small class="kt-feature-muted">Open account</small></div></div><div class="kt-all-card-balance">'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(a.balance||0))+'</div>';
+        const main=card.querySelector('.kt-all-card-main');
+        if(logo){logo.className='kt-all-card-logo';logo.removeAttribute('style');main.insertBefore(logo,main.firstChild);}
         card.addEventListener('click',()=>{
           document.querySelector('[data-page="accounts"]')?.click();
           const target=Array.from(document.querySelectorAll('.kt-account-card')).find(x=>x.dataset.accountId===String(a.id));
@@ -216,7 +217,7 @@
         }
         if(ent?.day1_claimed_at){
           status.textContent='Day 1 claimed';
-          message.textContent='You received +1 account slot. Your account limit is now '+(Math.max(Number(ent.base_slots||3),3)+Number(ent.bonus_slots||0))+' slots. Days 2–7: Not assigned.';
+          message.textContent='You received your one-time Day 1 reward. Your account limit is now '+(3+(ent.day1_claimed_at?1:0))+' slots. Days 2–7: Not assigned.';
           days.firstElementChild.style.background='rgba(34,197,94,.12)';
           days.firstElementChild.querySelector('span').textContent='Claimed ✓';
         }else{
@@ -225,6 +226,38 @@
         }
       }catch(error){status.textContent='Could not load rewards';message.textContent=error.message||'Please refresh and try again.';console.error('Daily rewards:',error);}
     })();
+  }
+
+  // Permanent account deletion is handled by the authenticated Supabase Edge Function.
+  const deleteAccountButton=$('deleteWebsiteAccountButton');
+  if(deleteAccountButton){
+    deleteAccountButton.addEventListener('click',async()=>{
+      if(localStorage.getItem('kryntTrackAccessMode')==='guest'){alert('Guest Mode does not have a registered website account to delete.');return;}
+      if(!client){alert('The secure account service is unavailable. Please try again later.');return;}
+      if(!confirm('Permanently delete your KryntTrack website account and all personal data stored in Supabase? This cannot be undone.'))return;
+      const password=prompt('For security, enter your current KryntTrack password to confirm account deletion:');
+      if(password===null)return;
+      if(!password){alert('Your password is required to delete your account.');return;}
+      const status=$('deleteWebsiteAccountStatus');
+      deleteAccountButton.disabled=true;
+      deleteAccountButton.textContent='Deleting account…';
+      if(status)status.textContent='Verifying your password and deleting your account securely…';
+      try{
+        await window.KryntAuth.syncNow();
+        const {data:sessionData,error:sessionError}=await client.auth.getSession();
+        if(sessionError||!sessionData?.session)throw new Error('Your session has expired. Please sign in again.');
+        await window.KryntAuth.callEdge('delete-account',{password},sessionData.session.access_token);
+        await client.auth.signOut({scope:'local'}).catch(()=>{});
+        localStorage.removeItem('kryntTrackAccessMode');
+        sessionStorage.removeItem('kryntTrackUsername');
+        location.replace('index.html');
+      }catch(error){
+        if(status)status.textContent=error.message||'The account could not be deleted. No changes were made.';
+        alert(error.message||'The account could not be deleted. Please try again.');
+        deleteAccountButton.disabled=false;
+        deleteAccountButton.textContent='Delete My Website Account';
+      }
+    });
   }
 
   // Remove the account sign-out control from the top-right header; logout is in the sidebar.
