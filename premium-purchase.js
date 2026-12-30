@@ -7,6 +7,7 @@
   const $ = id => document.getElementById(id);
   const form = $("ktPremiumPaymentForm");
   const buy = $("ktBuyPremiumButton");
+  const hero = $("ktPremiumHero");
   const status = $("ktPremiumPaymentStatus");
   const requestPanel = $("ktPremiumRequestStatus");
   let adminId = null;
@@ -43,9 +44,11 @@
     if (!requestPanel) return;
     if (!row) {
       requestPanel.hidden = true;
+      if (hero) hero.hidden = false;
       return;
     }
     requestPanel.hidden = false;
+    if (hero) hero.hidden = true;
     const title = $("ktPremiumRequestTitle");
     const body = $("ktPremiumRequestBody");
     const open = $("ktOpenAdminPremiumChat");
@@ -106,6 +109,7 @@
       return;
     }
     form.hidden = false;
+    if (hero) hero.hidden = true;
     buy.hidden = true;
   });
 
@@ -126,6 +130,7 @@
 
   $("ktCancelPremiumPayment")?.addEventListener("click", () => {
     form.hidden = true;
+    if (hero) hero.hidden = false;
     if (buy) buy.hidden = false;
     message(status, "");
   });
@@ -169,6 +174,8 @@
       await refreshRequest();
     } catch (error) {
       message(status, error.message || "Could not submit payment details.", true);
+      form.hidden = false;
+      if (hero) hero.hidden = true;
     } finally {
       button.disabled = false;
       button.textContent = "Submit for verification";
