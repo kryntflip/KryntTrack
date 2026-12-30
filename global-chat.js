@@ -8,7 +8,7 @@ if(!nav||!friendsNav||!container||$('ktGlobalChatPage'))return;
 const guest=localStorage.getItem('kryntTrackAccessMode')==='guest';
 const globalNav=document.createElement('button');
 globalNav.id='ktGlobalNav';globalNav.type='button';globalNav.className='kt-bottom-nav-item';
-globalNav.innerHTML='<span class="kt-bottom-nav-icon">◎</span><span>Global Chat</span>';
+globalNav.innerHTML='<span class="kt-bottom-nav-icon">◎</span><span>Global Chat</span><span id="ktGlobalUnreadBadge" class="kt-fc-nav-badge" hidden>0</span>';
 nav.insertBefore(globalNav,friendsNav);
 friendsNav.innerHTML='<span class="kt-bottom-nav-icon">♧</span><span>Friends &amp; Chat</span>';
 const page=document.createElement('section');
@@ -31,7 +31,7 @@ function showGlobal(){
  const title=$('pageTitle');if(title)title.textContent='Global Chat';
  $('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('visible');
  window.scrollTo({top:0,behavior:'smooth'});
- if(!guest)loadMessages();
+ if(!guest)loadMessages(true);
 }
 globalNav.addEventListener('click',showGlobal);
 friendsNav.addEventListener('click',()=>{globalNav.classList.remove('active');});
@@ -57,10 +57,10 @@ function bubble(m,receipt){
   if(error){status(error.message||'Could not hide message.',true);return;}el.remove();status('Message removed from your inbox.');
  });
  actions.append(rb,db);el.appendChild(actions);
- if(!mine&&!receipt?.read_at){const unread=document.createElement('span');unread.className='kt-fc-read-state';unread.textContent='Unread';el.appendChild(unread);}
+ if(!mine){const state=document.createElement('span');state.className='kt-fc-read-state';state.textContent=receipt?.read_at?'Read':'Unread';el.appendChild(state);}
  return el;
 }
-async function loadMessages(){
+async function loadMessages(markRead=true){
  if(loading||!me)return;loading=true;
  const box=$('ktGlobalMessages');
  try{
@@ -75,12 +75,13 @@ async function loadMessages(){
   const unread=visible.filter(m=>m.sender_id!==me&&!receiptMap.get(m.id)?.read_at);
   $('ktGlobalUnread').textContent=unread.length+' unread';
   const now=new Date().toISOString();
-  if(unread.length){
+  if(unread.length&&markRead){
    const rows=unread.map(m=>({message_id:m.id,user_id:me,read_at:now}));
    const {error:readError}=await client.from('kt_global_message_inbox').upsert(rows,{onConflict:'message_id,user_id'});
    if(readError)throw readError;
    unread.forEach(m=>receiptMap.set(m.id,{...(receiptMap.get(m.id)||{}),read_at:now}));
   }
+  const badge=$('ktGlobalUnreadBadge');if(badge){badge.textContent=unread.length>99?'99+':String(unread.length);badge.hidden=unread.length===0;}
   box.replaceChildren();
   if(!visible.length){const p=document.createElement('p');p.className='kt-fc-muted';p.textContent='No global messages yet. Start the conversation!';box.appendChild(p);}
   else visible.forEach(m=>box.appendChild(bubble(m,receiptMap.get(m.id))));
@@ -91,9 +92,9 @@ async function loadMessages(){
 async function initialize(){
  const {data,error}=await client.auth.getUser();
  if(error||!data?.user){status('Please sign in again to use Global Chat.',true);return;}
- me=data.user.id;await loadMessages();
+ me=data.user.id;await loadMessages(false);
  channel=client.channel('kt-global-live-'+me)
- .on('postgres_changes',{event:'INSERT',schema:'public',table:'kt_global_messages'},()=>{if(page.classList.contains('active'))loadMessages();else{const b=$('ktGlobalUnread');if(b)b.textContent='New message';}})
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'kt_global_messages'},()=>{if(page.classList.contains('active'))loadMessages(true);else loadMessages(false);})
  .subscribe();
 }
 $('ktGlobalCompose').addEventListener('submit',async e=>{
