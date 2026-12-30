@@ -147,7 +147,7 @@
       const panel=document.createElement('section');panel.id='ktDay1Reward';panel.className='kt-feature-panel';
       panel.innerHTML='<h3>Daily Login Reward</h3><p class="kt-feature-muted">Day 1: +1 account slot. Days 2–7 are not assigned yet.</p><button class="kt-feature-button primary" id="ktClaimDay1">Claim Day 1 Reward</button><span id="ktRewardStatus" class="kt-feature-muted"></span>';
       host.insertBefore(panel,host.querySelector('.stats-grid'));
-      $('ktClaimDay1').onclick=async()=>{const btn=$('ktClaimDay1');btn.disabled=true;const {data:claimed,error}=await client.rpc('kt_claim_day1_account_slot');if(error){$('ktRewardStatus').textContent=error.message;btn.disabled=false;return;}const row=Array.isArray(claimed)?claimed[0]:claimed;$('ktRewardStatus').textContent=row?.claimed?'Reward claimed! Your account capacity increased by one.':'Day 1 reward was already claimed.';btn.textContent='Day 1 Reward Claimed';};
+      $('ktClaimDay1').onclick=async()=>{const btn=$('ktClaimDay1');btn.disabled=true;const {data:claimed,error}=await client.rpc('kt_claim_day1_account_slot');if(error){$('ktRewardStatus').textContent=error.message;btn.disabled=false;return;}const row=Array.isArray(claimed)?claimed[0]:claimed;if(row?.claimed){$('ktRewardStatus').textContent='Reward claimed! You received +1 account slot.';btn.textContent='Day 1 Reward Claimed';window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));}else{$('ktRewardStatus').textContent='Day 1 reward was already claimed.';btn.textContent='Day 1 Reward Claimed';}};
     }).catch(()=>{});
   }
 
