@@ -36,7 +36,7 @@ const navArea=document.querySelector('.sidebar-nav'),pageContainer=document.quer
 if(!navArea||!pageContainer||$('ktBottomNav'))return;
 const bottomNav=document.createElement('nav');bottomNav.id='ktBottomNav';bottomNav.className='kt-bottom-nav';bottomNav.setAttribute('aria-label','Main navigation');
 const homeNav=document.createElement('button');homeNav.id='ktHomeNav';homeNav.type='button';homeNav.className='kt-bottom-nav-item';homeNav.innerHTML='<span class="kt-bottom-nav-icon">⌂</span><span>Home</span>';
-const friendsNav=document.createElement('button');friendsNav.id='ktFriendsNav';friendsNav.type='button';friendsNav.className='kt-bottom-nav-item';friendsNav.innerHTML='<span class="kt-bottom-nav-icon">♧</span><span>Friends &amp; Chat</span>';
+const friendsNav=document.createElement('button');friendsNav.id='ktFriendsNav';friendsNav.type='button';friendsNav.className='kt-bottom-nav-item';friendsNav.innerHTML='<span class="kt-bottom-nav-icon">♧</span><span>Friends &amp; Chat</span><span id="ktFcNavBadge" class="kt-fc-nav-badge" hidden>0</span>';
 const chatNav=document.createElement('button');chatNav.id='ktChatNav';chatNav.type='button';chatNav.className='kt-bottom-nav-item';chatNav.innerHTML='<span class="kt-bottom-nav-icon">✉</span><span>Chat</span><span id="ktFcNavBadge" class="kt-fc-nav-badge" hidden>0</span>';
 const profileNav=document.createElement('button');profileNav.id='ktProfileNav';profileNav.type='button';profileNav.className='kt-bottom-nav-item';profileNav.innerHTML='<span class="kt-bottom-nav-icon">◎</span><span>Profile</span>';
 homeNav.classList.add('active');bottomNav.append(homeNav,friendsNav,profileNav);document.body.appendChild(bottomNav);
