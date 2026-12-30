@@ -27,7 +27,7 @@
         .overview-music-art{width:54px;height:54px;flex:0 0 54px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#6d28d9,#a855f7)}
         .overview-music-info{flex:1;min-width:0}.overview-music-eyebrow{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#c4b5fd}
         .overview-music-info h3{margin:5px 0;font-size:15px}.overview-music-status{margin:0;color:var(--muted);font-size:11px}
-        .overview-music-controls{display:flex;gap:7px;flex-wrap:wrap}.overview-music-controls button{padding:8px 11px;font-size:11px}
+        .overview-music-controls{display:flex;gap:7px;flex-wrap:wrap}.overview-music-controls button{padding:8px;font-size:11px}.overview-music-controls .music-icon-button{width:40px;height:40px;display:grid;place-items:center;border-radius:12px}.music-icon-button svg{width:19px;height:19px;display:block}
         .kt-music-visualizer{height:25px;display:flex;align-items:center;gap:3px}.kt-music-visualizer i{display:block;width:3px;height:7px;border-radius:4px;background:#fff;opacity:.85}
         .kt-music-visualizer.is-playing i{animation:ktMusicBars .7s ease-in-out infinite alternate}.kt-music-visualizer.is-playing i:nth-child(2){animation-delay:.15s}.kt-music-visualizer.is-playing i:nth-child(3){animation-delay:.3s}.kt-music-visualizer.is-playing i:nth-child(4){animation-delay:.1s}.kt-music-visualizer.is-playing i:nth-child(5){animation-delay:.25s}
         @keyframes ktMusicBars{from{height:5px}to{height:24px}}
@@ -135,6 +135,21 @@
                 <!-- OVERVIEW -->
                 <section class="page-section active" id="overview">
 
+                    <article class="panel overview-music-card" id="overviewMusicCard">
+                        <div class="overview-music-art" aria-hidden="true">
+                            <span class="kt-music-visualizer"><i></i><i></i><i></i><i></i><i></i></span>
+                        </div>
+                        <div class="overview-music-info">
+                            <div class="overview-music-eyebrow">KRYNTTRACK BACKGROUND MUSIC</div>
+                            <h3>AJR – The Good Part</h3>
+                            <p id="overviewMusicStatus" class="overview-music-status">Checking music status…</p>
+                        </div>
+                        <div class="overview-music-controls">
+                            <button type="button" class="secondary-button music-icon-button" id="overviewMusicToggle" aria-label="Pause music" title="Pause music"><svg id="overviewMusicToggleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+                            <button type="button" class="danger-button music-icon-button" id="overviewMusicOff" aria-label="Turn music off" title="Turn music off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                        </div>
+                    </article>
+
                     <div class="welcome-heading">
                         <div class="welcome-copy">
                             <h2 id="welcomeName">Welcome to KryntTrack.</h2>
@@ -201,21 +216,7 @@
 
                     </div>
 
-                    <article class="panel overview-music-card" id="overviewMusicCard">
-                        <div class="overview-music-art" aria-hidden="true">
-                            <span class="kt-music-visualizer"><i></i><i></i><i></i><i></i><i></i></span>
-                        </div>
-                        <div class="overview-music-info">
-                            <div class="overview-music-eyebrow">KRYNTTRACK BACKGROUND MUSIC</div>
-                            <h3>AJR – The Good Part</h3>
-                            <p id="overviewMusicStatus" class="overview-music-status">Checking music status…</p>
-                        </div>
-                        <div class="overview-music-controls">
-                            <button type="button" class="secondary-button" id="overviewMusicPlay">Play</button>
-                            <button type="button" class="secondary-button" id="overviewMusicPause">Pause</button>
-                            <button type="button" class="danger-button" id="overviewMusicOff">Off</button>
-                        </div>
-                    </article>
+
 
                     <div class="overview-section-kicker overview-goals-kicker">YOUR PLAN</div>
                     <div class="content-grid">
@@ -693,10 +694,10 @@
           const files = [
             "dashboard.js?v=overview-debt-validation-page-state-20261230-1",
             "krynt-chat.js?v=pink-bot-logo-public-ratings-20261230-1",
-            "background-music.js?v=20261230-2",
+            "background-music.js?v=20261230-3",
             "accounts.js?v=account-slots-fix-20261230-1",
             "dashboard-enhancements.js?v=account-slots-overview-delete-20261230-1",
-            "friends-chat.js?v=20261230-2"
+            "friends-chat.js?v=20261230-3"
           ];
           for (const src of files) {
             await new Promise((resolve, reject) => {
