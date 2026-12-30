@@ -14,7 +14,8 @@ const iron="<svg viewBox=\"0 0 120 150\" role=\"img\" aria-label=\"Iron Krynt ad
 let selected=localStorage.getItem(key)==="iron"?"iron":"theme";
 const themeSkin=()=>document.body.dataset.theme==="pink"?"female":"male";
 const defaultSvg=()=>defaultTemplates[themeSkin()]?.cloneNode(true);
-const wrapper=(svg)=>{if(!svg)return "";svg.classList.add("krynt-bot-svg");return '<span class="super-krynt-avatar kt-skin-preview-avatar">'+svg.outerHTML+'</span>'};
+let svgInstance=0;
+const wrapper=(svg)=>{if(!svg)return "";svg.classList.add("krynt-bot-svg");const prefix="ik"+(++svgInstance)+"-";svg.querySelectorAll("[id]").forEach(node=>{const oldId=node.id;node.id=prefix+oldId;svg.querySelectorAll("*").forEach(child=>{for(const attr of ["fill","stroke","filter","clip-path"]){const value=child.getAttribute(attr);if(value&&value.includes("url(#"+oldId+")"))child.setAttribute(attr,value.replaceAll("url(#"+oldId+")","url(#"+prefix+oldId+")"));}});});return '<span class="super-krynt-avatar kt-skin-preview-avatar">'+svg.outerHTML+'</span>'};
 const currentSkin=()=>selected==="iron"?"iron":themeSkin();
 function render(){
  const isFemale=themeSkin()==="female";
@@ -25,7 +26,7 @@ function render(){
  '<article class="kt-skin-card '+(selected==="iron"?"selected":"")+'"><div class="kt-skin-art">'+ironMarkup+'</div><h4>Iron Krynt</h4><p>Detailed red-and-gold armored suit with a glowing arc reactor. No cape.</p><button type="button" data-equip-iron>'+(selected==="iron"?"✓ Equipped":"Equip skin")+'</button></article>';
  if(preview)preview.innerHTML=selected==="iron"?ironMarkup:defaultMarkup;
  if(lockedGrid){const silhouette='<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 7c-12 0-20 9-20 22 0 9 4 16 10 20l-4 8-19 8-8 45h82l-8-45-19-8-4-8c6-4 10-11 10-20C70 16 62 7 50 7Z" fill="#000" stroke="#050505" stroke-width="3"/><path d="M29 62 17 83l9 7 12-17m33-11 12 21-9 7-12-17" fill="#000"/><path d="M37 108 34 120m29-12 3 12" stroke="#000" stroke-width="9"/></svg>';
- lockedGrid.innerHTML=["Hulk Krynt","Spider Krynt"].map(name=>'<article class="kt-skin-card locked"><div class="kt-skin-art">'+silhouette+'</div><h4>'+name+'</h4><p>Upcoming hero skin</p><button type="button" disabled>Coming soon</button></article>').join("");}
+ lockedGrid.innerHTML=["Hulk Krynt","Spider Krynt"].map(name=>{const art=name==="Spider Krynt"?'<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 5 62 12 69 28 67 46 82 55 92 113H8l10-58 15-9-2-18 7-16Z" fill="#080808" stroke="#000" stroke-width="3"/><path d="M34 15 50 10 66 15 61 28 50 34 39 28Z" fill="#080808"/><path d="m20 60 30 12 30-12M19 79l31 8 31-8M25 99l25 3 25-3" fill="none" stroke="#111" stroke-width="2"/><path d="m36 17 14 15 14-15M50 32v67M20 60l30 39 30-39" fill="none" stroke="#151515" stroke-width="1.5"/></svg>':silhouette;return '<article class="kt-skin-card locked"><div class="kt-skin-art">'+art+'</div><h4>'+name+'</h4><p>Upcoming hero skin</p><button type="button" disabled>Coming soon</button></article>'}).join("");}
  const current=document.getElementById("ktSkinCurrent");
  if(current)current.textContent=selected==="iron"?"Iron Krynt equipped":defaultName+" equipped · follows active theme";
 }
@@ -40,8 +41,16 @@ function apply(){
   equipped.setAttribute("role","img");
   equipped.setAttribute("aria-label","Iron Krynt armored superhero");
   equipped.classList.add("krynt-bot-svg","iron-krynt-live");
+  equipped.setAttribute("width","82");
+  equipped.setAttribute("height","92");
+  equipped.setAttribute("preserveAspectRatio","xMidYMid meet");
+  equipped.style.cssText="display:block;width:82px;height:92px;max-width:none;max-height:none;overflow:visible;position:relative;inset:auto;flex:none;opacity:1;visibility:visible";
   equipped.innerHTML=iron.slice(iron.indexOf(">")+1,iron.lastIndexOf("</svg>"));
-  launch.append(equipped);
+  const liveWrap=document.createElement("span");
+  liveWrap.className="iron-krynt-live-wrap";
+  liveWrap.style.cssText="position:relative;display:grid;place-items:center;width:82px;height:92px;flex:none;overflow:visible";
+  liveWrap.append(equipped);
+  launch.append(liveWrap);
  }else{
   const equipped=defaultSvg();
   if(equipped)launch.append(equipped);
