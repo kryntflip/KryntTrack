@@ -25,6 +25,7 @@ ${guest?`<article class="panel"><h3>Register to join Global Chat</h3><p class="k
 </section></div>`}`;
 container.appendChild(page);
 function showGlobal(){
+ if(me)client.from('kt_notifications').update({read_at:new Date().toISOString()}).eq('user_id',me).eq('notification_type','global_message').is('read_at',null).then(()=>{});
  document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x===page));
  document.querySelectorAll('.kt-bottom-nav-item').forEach(x=>x.classList.remove('active'));
  globalNav.classList.add('active');
