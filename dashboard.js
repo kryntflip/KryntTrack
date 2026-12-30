@@ -1161,7 +1161,7 @@ function renderDebts() {
         const validationErrors = debtValidationErrors(debt);
         const invalid = validationErrors.length > 0;
         const remaining = debtRemaining(debt);
-        const paid = Number(debt.amount) - remaining;
+        const paid = (Array.isArray(debt.payments) ? debt.payments : []).reduce((sum, payment) => sum + (Number.isFinite(Number(payment.amount)) ? Number(payment.amount) : 0), 0);
         const card = document.createElement("article");
         card.className = "debt-card" + (invalid ? " debt-card-invalid" : "");
         const top = document.createElement("div");
