@@ -2563,3 +2563,35 @@ body[data-theme="pink"] .kt-fc-input{background:#fff7fb!important;color:#482238!
 .kt-menu-notification-badge[hidden]{display:none!important}
 .menu-button{position:relative}
 .menu-button .kt-menu-notification-badge{position:absolute;top:-5px;right:-5px;width:auto;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;background:#ef4444;color:#fff;border:0;line-height:18px;z-index:2}
+
+/* Pink Girl theme refinements: exact logo pink and overview accents */
+body[data-theme="pink"] .sidebar-brand h2 span{color:#ec4899!important}
+body[data-theme="pink"] #ktOverviewAllAccounts.kt-feature-panel,
+body[data-theme="pink"] #ktDailyRewards.kt-feature-panel{background:linear-gradient(145deg,#fffafd,#fce8f1)!important;border:1px solid #edbfd2!important;color:#51263d!important;box-shadow:0 10px 26px rgba(171,72,119,.08)}
+body[data-theme="pink"] #ktOverviewAllAccounts h3,
+body[data-theme="pink"] #ktDailyRewards h3{color:#71334f!important}
+body[data-theme="pink"] #ktOverviewAllAccounts .kt-feature-muted,
+body[data-theme="pink"] #ktDailyRewards .kt-feature-muted{color:#956b7e!important}
+body[data-theme="pink"] .kt-all-card{background:linear-gradient(125deg,#fffafd,#f9e5ef)!important;border:1px solid #e9bfd1!important;color:#51263d!important;box-shadow:0 5px 15px rgba(171,72,119,.055)}
+body[data-theme="pink"] .kt-all-card strong{color:#51263d!important}
+body[data-theme="pink"] .kt-all-card .kt-type-pill{background:#f5d3e2!important;color:#a32f69!important}
+body[data-theme="pink"] .kt-all-card-balance{color:#a32f69!important}
+body[data-theme="pink"] .kt-all-filter button{background:#fff4f8!important;border-color:#e9bfd1!important;color:#85425f!important}
+body[data-theme="pink"] .kt-all-filter button.active,body[data-theme="pink"] #ktDailyRewardToggle{background:linear-gradient(115deg,#c63f83,#ec4899)!important;color:#fff!important;border-color:#d65b91!important}
+body[data-theme="pink"] #ktDailyRewards [data-reward-day],body[data-theme="pink"] #ktDailyRewards .reward-day{background:#fff4f8!important;border-color:#edbfd2!important;color:#783a58!important}
+body[data-theme="pink"] .overview-music-card{background:linear-gradient(120deg,#fff0f6,#f8dce9)!important;border-color:#e8b2ca!important;color:#57243e!important;box-shadow:0 6px 18px rgba(171,72,119,.09)}
+body[data-theme="pink"] .overview-music-art{background:linear-gradient(145deg,#ec4899,#f9a8d4)!important}
+body[data-theme="pink"] .overview-music-eyebrow{color:#b83270!important}
+body[data-theme="pink"] .overview-music-info h3{color:#51263d!important}
+body[data-theme="pink"] .overview-music-status,body[data-theme="pink"] .overview-music-note{color:#956b7e!important}
+body[data-theme="pink"] .overview-music-controls .music-icon-button{background:linear-gradient(145deg,#c63f83,#ec4899)!important;color:#fff!important;border-color:#d65b91!important;box-shadow:0 3px 8px rgba(171,72,119,.18)}
+body[data-theme="pink"] .overview-music-controls #overviewMusicOff{background:linear-gradient(145deg,#a93a68,#d85c91)!important}
+body[data-theme="pink"] .kt-feature-button{background:#f9e2ec!important;color:#873c5c!important;border-color:#e5b5ca!important}
+body[data-theme="pink"] .kt-feature-button.primary{background:linear-gradient(115deg,#c63f83,#ec4899)!important;color:#fff!important}
+.kt-fc-wrap.is-friends-view .kt-fc-chat{display:none}
+.kt-fc-wrap.is-chat-view{grid-template-columns:minmax(0,1fr)}
+.kt-fc-wrap.is-chat-view>.kt-fc-friends-panel{display:none}
+.kt-fc-wrap.is-chat-view .kt-fc-chat{display:flex;min-height:520px}
+.kt-fc-chat-head{flex-wrap:wrap}
+.kt-fc-system-open{margin-left:auto}
+@media(max-width:720px){.kt-fc-wrap.is-chat-view .kt-fc-chat{min-height:calc(70vh - 30px)}}
