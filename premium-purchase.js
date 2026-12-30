@@ -10,8 +10,7 @@
   const hero = $("ktPremiumHero");
   const status = $("ktPremiumPaymentStatus");
   const requestPanel = $("ktPremiumRequestStatus");
-  let adminId = null;
-  let latestRequest = null;
+
 
   const message = (node, text, bad = false) => {
     if (!node) return;
@@ -19,28 +18,7 @@
     node.style.color = bad ? "#fb7185" : "var(--muted)";
   };
 
-  async function getAdmin() {
-    const { data, error } = await client.rpc("kt_get_admin_chat_target");
-    if (error) throw error;
-    const row = Array.isArray(data) ? data[0] : data;
-    if (!row?.user_id) throw new Error("The Admin chat is currently unavailable.");
-    adminId = row.user_id;
-    return row;
-  }
-
-  async function openAdminChat() {
-    try {
-      const admin = await getAdmin();
-      document.dispatchEvent(new CustomEvent("krynttrack:open-private-chat", {
-        detail: { userId: admin.user_id, username: admin.username || "Admin" }
-      }));
-    } catch (error) {
-      message(status, error.message || "Could not open Admin chat.", true);
-    }
-  }
-
   function showRequest(row) {
-    latestRequest = row || null;
     if (!requestPanel) return;
     if (!row) {
       requestPanel.hidden = true;
@@ -51,19 +29,15 @@
     if (hero) hero.hidden = true;
     const title = $("ktPremiumRequestTitle");
     const body = $("ktPremiumRequestBody");
-    const open = $("ktOpenAdminPremiumChat");
     if (row.status === "pending") {
       title.textContent = "Still Pending — Waiting for Admin Verification";
       body.textContent = "Your ₱15 payment details were sent to Admin. Please wait while your GCash payment is checked. You will receive an update here after review.";
-      open.hidden = false;
     } else if (row.status === "approved") {
       title.textContent = "Payment Verified — Premium Activated";
       body.textContent = "Your Premium membership is active. " + (row.premium_number !== undefined && row.premium_number !== null ? "Your number is Premium User " + String(row.premium_number).padStart(3, "0") + "." : "Your membership is ready.");
-      open.hidden = false;
     } else {
       title.textContent = "Payment Rejected";
       body.textContent = "Admin could not verify this payment." + (row.admin_note ? " Note: " + row.admin_note : " Please check your details and contact Admin.");
-      open.hidden = false;
       if (buy) buy.hidden = false;
     }
   }
@@ -135,8 +109,6 @@
     message(status, "");
   });
 
-  $("ktOpenAdminPremiumChat")?.addEventListener("click", openAdminChat);
-
   form?.addEventListener("submit", async event => {
     event.preventDefault();
     const button = $("ktSendPremiumPayment");
@@ -161,16 +133,7 @@
       showRequest({ id: requestId, status: "pending" });
       form.hidden = true;
       if (buy) buy.hidden = true;
-      message(status, "Payment details sent. Opening your Admin chat…");
-      try {
-        const admin = await getAdmin();
-        document.dispatchEvent(new CustomEvent("krynttrack:open-private-chat", {
-          detail: { userId: admin.user_id, username: admin.username || "Admin" }
-        }));
-      } catch (chatError) {
-        console.warn("Admin chat redirect failed:", chatError);
-        message($("ktPremiumRequestBody"), "Your payment is safely submitted and pending Admin verification. Open Admin Chat when it becomes available.");
-      }
+      message(status, "Payment details submitted. Waiting for Admin verification. Updates will arrive in Notifications.");
       await refreshRequest();
     } catch (error) {
       message(status, error.message || "Could not submit payment details.", true);
