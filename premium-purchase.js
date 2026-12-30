@@ -74,6 +74,15 @@
       .order("created_at", { ascending: false }).limit(1);
     if (error) throw error;
     const row = data?.[0] || null;
+    const { data: entitlement } = await client.from("kt_account_entitlements")
+      .select("premium_number,is_premium").eq("user_id", sessionData.session.user.id).maybeSingle();
+    if (entitlement?.is_premium) {
+      if (buy) buy.hidden = true;
+      if (!row || row.status !== "pending") {
+        showRequest({ status: "approved", premium_number: entitlement.premium_number });
+        return;
+      }
+    }
     if (row) {
       if (row.status === "approved") {
         const { data: entitlement } = await client.from("kt_account_entitlements")
@@ -93,13 +102,16 @@
     const { data } = await client.auth.getSession();
     if (!data.session || document.body.dataset.ktMode === "guest") {
       message(status, "Please create or log in to a KryntTrack account before purchasing Premium.", true);
-      if (form) form.hidden = false;
+      if (form) form.hidden = true;
       return;
     }
     form.hidden = false;
     buy.hidden = true;
     const date = $("ktPremiumPaidDate");
-    if (date && !date.value) date.value = new Date().toLocaleDateString("en-CA");
+    if (date && !date.value) {
+      const now = new Date();
+      date.value = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+    }
   });
 
   $("ktCopyGcashNumber")?.addEventListener("click", async () => {
