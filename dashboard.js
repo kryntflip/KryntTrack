@@ -1714,44 +1714,6 @@ initializeProfilePicture();
 
 
 /* =====================================
-   DASHBOARD THEME
-===================================== */
-function initializeDashboardTheme() {
-    const storageKey = "kryntTrackTheme";
-    const storedTheme = localStorage.getItem(storageKey);
-    const savedTheme = storedTheme === "pink" ? "pink" : "default";
-    const choices = document.querySelectorAll('input[name="dashboardTheme"]');
-
-    function finishThemeChange(selected, save) {
-        document.body.dataset.theme = selected;
-        const logo = document.querySelector(".sidebar-logo img");
-        if (logo) {
-            logo.src = selected === "pink" ? "assets/logos/krynttrack-pink.svg" : "assets/logos/krynttrack.svg";
-            logo.alt = selected === "pink" ? "KryntTrack pink logo" : "KryntTrack logo";
-        }
-        choices.forEach(choice => { choice.checked = choice.value === selected; });
-        if (save) {
-            try { localStorage.setItem(storageKey, selected); } catch (error) {}
-        }
-    }
-
-    function applyTheme(theme, save = true) {
-        const selected = theme === "pink" ? "pink" : "default";
-        finishThemeChange(selected, save);
-    }
-
-    choices.forEach(choice => {
-        choice.addEventListener("change", () => {
-            if (choice.checked) applyTheme(choice.value);
-        });
-    });
-
-    applyTheme(savedTheme, false);
-}
-
-initializeDashboardTheme();
-
-/* =====================================
    INITIALIZE
 ===================================== */
 
@@ -1759,14 +1721,7 @@ window.addEventListener("krynttrack:cloud-data-loaded", () => {
     transactions = readStorage("kryntTrackTransactions");
     goals = readStorage("kryntTrackGoals");
     if (typeof debts !== "undefined") debts = readStorage("kryntTrackDebts");
-    const savedTheme = localStorage.getItem("kryntTrackTheme") === "pink" ? "pink" : "default";
-    document.body.dataset.theme = savedTheme;
-    const logo = document.querySelector(".sidebar-logo img");
-    if (logo) {
-        logo.src = savedTheme === "pink" ? "assets/logos/krynttrack-pink.svg" : "assets/logos/krynttrack.svg";
-        logo.alt = savedTheme === "pink" ? "KryntTrack pink logo" : "KryntTrack logo";
-    }
-    document.querySelectorAll('input[name="dashboardTheme"]').forEach(choice => { choice.checked = choice.value === savedTheme; });
+    // pink-theme.js applies the saved theme only after checking Premium/trial access.
     const savedName = localStorage.getItem("kryntTrackProfileUsername") || sessionStorage.getItem("kryntTrackUsername") || "";
     const welcome = document.getElementById("welcomeName");
     if (welcome) welcome.textContent = savedName ? "Welcome back, " + savedName + "!" : "Welcome to KryntTrack.";
