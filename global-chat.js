@@ -75,7 +75,7 @@ async function loadMessages(markRead=true){
    if(readError)throw readError;
    unread.forEach(m=>receiptMap.set(m.id,{...(receiptMap.get(m.id)||{}),read_at:now}));
   }
-  const badge=$('ktGlobalUnreadBadge');if(badge){badge.textContent=unread.length>99?'99+':String(unread.length);badge.hidden=unread.length===0;}
+  const badge=$('ktGlobalUnreadBadge');if(badge){badge.textContent=unread.length>99?'99+':String(unread.length);badge.hidden=unread.length===0;}if(markRead&&page.classList.contains('active'))await client.from('kt_notifications').update({read_at:new Date().toISOString()}).eq('user_id',me).eq('notification_type','global_message').is('read_at',null);
   box.replaceChildren();
   if(!visible.length){const p=document.createElement('p');p.className='kt-fc-muted';p.textContent='No global messages yet. Start the conversation!';box.appendChild(p);}
   else visible.forEach(m=>box.appendChild(bubble(m,receiptMap.get(m.id))));
