@@ -376,7 +376,7 @@
           <button class="kt-add-button" id="ktAddAccount">+ Add Wallet</button>
         </div>
         <div style="color:#95899f;font-size:11.5px">Total Wallet Balance</div>
-        <div class="kt-account-total" id="ktAccountTotal">₱0.00</div>
+        <div class="kt-account-total" id="ktAccountTotal">${money(0)}</div>
         <div class="kt-account-grid" id="ktAccountGrid"></div>
         <p class="kt-account-limit" id="ktAccountLimit" aria-live="polite"></p>
       </section>
@@ -386,7 +386,7 @@
           <button class="kt-add-button" id="ktAddSavingsAccount">+ Add Savings</button>
         </div>
         <div style="color:#95899f;font-size:11.5px">Total Savings Balance</div>
-        <div class="kt-account-total" id="ktSavingsAccountTotal">₱0.00</div>
+        <div class="kt-account-total" id="ktSavingsAccountTotal">${money(0)}</div>
         <div class="kt-account-grid" id="ktSavingsAccountGrid"></div>
       </section>`;
   }
