@@ -37,14 +37,14 @@ globalNav.addEventListener('click',showGlobal);
 friendsNav.addEventListener('click',()=>{globalNav.classList.remove('active');});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>globalNav.classList.remove('active')));
 if(guest||!client)return;
-let me=null,reply=null,cache=new Map(),names=new Map(),channel=null,loading=false;
+let me=null,reply=null,cache=new Map(),names=new Map(),roles=new Map(),channel=null,loading=false;
 const status=(m,bad=false)=>{const el=$('ktGlobalStatus');if(el){el.textContent=m||'';el.style.color=bad?'#fb7185':'#a99bb6';}};
 const username=()=>sessionStorage.getItem('kryntTrackUsername')||'KryntTrack User';
 function quoteText(id){return cache.get(id)?.body||'Earlier message';}
 function bubble(m,receipt){
  const mine=m.sender_id===me,el=document.createElement('article');
  el.className='kt-global-bubble'+(mine?' mine':'');el.dataset.messageId=m.id;
- const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=mine?username():(names.get(m.sender_id)||'KryntTrack User');el.appendChild(head);
+ const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=mine?username():(names.get(m.sender_id)||'KryntTrack User');el.appendChild(head);if(!mine){const role=document.createElement('span');role.className='kt-role-badge kt-role-'+String(roles.get(m.sender_id)||'User').toLowerCase();role.textContent=roles.get(m.sender_id)||'User';head.appendChild(role);}
  if(m.reply_to_id){const q=document.createElement('div');q.className='kt-fc-reply-quote';q.textContent='↪ '+quoteText(m.reply_to_id);el.appendChild(q);}
  const body=document.createElement('div');body.textContent=m.body;el.appendChild(body);
  const time=document.createElement('span');time.className='kt-fc-time';time.textContent=new Date(m.created_at).toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});el.appendChild(time);
@@ -64,7 +64,7 @@ async function loadMessages(markRead=true){
   const merged=[...(messages||[])].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   const receiptMap=new Map((inbox||[]).map(x=>[x.message_id,x]));
   const visible=merged.filter(m=>!receiptMap.get(m.id)?.deleted_at);
-  cache.clear();visible.forEach(m=>cache.set(m.id,m));names.clear();const senderIds=[...new Set(visible.map(m=>m.sender_id))];const nameResult=await client.rpc('kt_global_chat_usernames',{p_user_ids:senderIds});(nameResult.data||[]).forEach(x=>names.set(x.user_id,x.username||'KryntTrack User'));
+  cache.clear();visible.forEach(m=>cache.set(m.id,m));names.clear();const senderIds=[...new Set(visible.map(m=>m.sender_id))];const [nameResult,badgeResult]=await Promise.all([client.rpc('kt_global_chat_usernames',{p_user_ids:senderIds}),client.rpc('kt_social_user_badges',{p_user_ids:senderIds})]);(nameResult.data||[]).forEach(x=>names.set(x.user_id,x.username||'KryntTrack User'));(badgeResult.data||[]).forEach(x=>roles.set(x.user_id,x.role||'User'));
   const unread=visible.filter(m=>m.sender_id!==me&&!receiptMap.get(m.id)?.read_at);
   $('ktGlobalUnread').textContent=unread.length+' unread';
   const now=new Date().toISOString();
