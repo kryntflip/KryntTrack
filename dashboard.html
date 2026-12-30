@@ -23,11 +23,11 @@
     <link rel="stylesheet" href="responsive.css?v=20261229-1">
     <style>
         .music-settings-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-        #ktBackgroundMusicPlayer{position:fixed;right:16px;bottom:16px;z-index:120;width:240px;height:200px;background:#100b18;border:1px solid #7040a0;border-radius:14px;overflow:hidden;box-shadow:0 12px 34px #0009;display:none}
+        #ktBackgroundMusicPlayer{position:fixed;right:16px;bottom:16px;z-index:120;width:240px;height:228px;background:#100b18;border:1px solid #7040a0;border-radius:14px;overflow:hidden;box-shadow:0 12px 34px #0009;display:none}
         #ktBackgroundMusicPlayer.is-playing{display:block}
         #ktBackgroundMusicPlayer .music-player-label{height:28px;padding:5px 9px;background:#171020;color:#f8f5ff;font:600 11px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        #ktBackgroundMusicPlayer iframe{display:block;width:240px;height:172px;border:0}
-        @media(max-width:520px){#ktBackgroundMusicPlayer{right:10px;bottom:10px;width:220px;height:200px}#ktBackgroundMusicPlayer iframe{width:220px;height:172px}}
+        #ktBackgroundMusicPlayer iframe{display:block;width:240px;height:200px;border:0}
+        @media(max-width:520px){#ktBackgroundMusicPlayer{right:10px;bottom:10px;width:220px;height:228px}#ktBackgroundMusicPlayer iframe{width:220px;height:200px}}
     </style>
 
 </head>
@@ -733,7 +733,7 @@
           if (!enabled || player || !window.YT?.Player) return;
           player = new YT.Player("ktYouTubeMusicFrame", {
             width: "240",
-            height: "172",
+            height: "200",
             videoId: VIDEO_ID,
             playerVars: {autoplay:1, controls:1, playsinline:1, rel:0, enablejsapi:1},
             events: {
@@ -764,7 +764,7 @@
           }
         });
         updateControls();
-        if (enabled) updateControls("Music is enabled. Tap Turn Music Off, then Play Music to start playback.");
+        if (enabled) { updateControls("Restoring background music…"); loadYouTubeAPI(); }
       })();
     </script>
 
