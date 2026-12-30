@@ -183,6 +183,7 @@
     rewardToggle.id='ktDailyRewardToggle';rewardToggle.type='button';rewardToggle.className='kt-feature-button primary';
     rewardToggle.setAttribute('aria-expanded','false');rewardToggle.setAttribute('aria-controls','ktDailyRewards');
     rewardToggle.textContent='🎁 Daily Reward · 7 Days';
+    rewardToggle.setAttribute('aria-label','Open daily login rewards');
     rewardToggle.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:11px 15px;cursor:pointer';
     const panel=document.createElement('section');
     panel.id='ktDailyRewards';panel.className='kt-feature-panel';panel.hidden=true;
