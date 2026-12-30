@@ -173,27 +173,59 @@
   }
   display?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();keys.querySelector('button:nth-child(16)')?.click();}});
 
-  // Automatically grant the one-time Day 1 account slot on first authenticated dashboard login.
-  if(client && localStorage.getItem('kryntTrackAccessMode')!=='guest'){
-    client.auth.getSession().then(async ({data})=>{
-      if(!data?.session?.user)return;
-      const {data:ent,error:readError}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').eq('user_id',data.session.user.id).maybeSingle();
-      if(readError)return;
-      if(ent?.day1_claimed_at)return;
-      const {data:claimed,error}=await client.rpc('kt_claim_day1_account_slot');
-      if(error){console.error('Day 1 reward could not be granted:',error);return;}
-      const row=Array.isArray(claimed)?claimed[0]:claimed;
-      if(row?.claimed){
-        window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));
-        const host=$('overview');
-        if(host&&!$('ktDay1Reward')){
-          const panel=document.createElement('section');panel.id='ktDay1Reward';panel.className='kt-feature-panel';
-          panel.innerHTML='<h3>Daily Login Reward</h3><p class="kt-feature-muted">Day 1 reward received: +1 account slot. Days 2–7 are not assigned yet.</p>';
-          host.insertBefore(panel,host.querySelector('.stats-grid'));
+  // Keep the seven-day login reward visible on Overview; only Day 1 is assigned.
+  const overviewHost=$('overview');
+  if(overviewHost&&!$('ktDailyRewards')){
+    const panel=document.createElement('section');
+    panel.id='ktDailyRewards';panel.className='kt-feature-panel';
+    panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h3>7-Day Login Rewards</h3><p class="kt-feature-muted">Log in daily to check your reward progress.</p></div><strong id="ktRewardStatus" class="kt-feature-muted">Checking reward…</strong></div><div id="ktRewardDays" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:14px"></div><p id="ktRewardMessage" class="kt-feature-muted" style="margin:12px 0 0">Day 1: +1 account slot. Days 2–7: Not assigned.</p>';
+    const stats=overviewHost.querySelector('.stats-grid');
+    if(stats)stats.insertAdjacentElement('beforebegin',panel);else overviewHost.prepend(panel);
+    const days=$('ktRewardDays');
+    for(let day=1;day<=7;day++){
+      const item=document.createElement('div');
+      item.style.cssText='padding:10px 4px;text-align:center;border:1px solid rgba(168,85,247,.25);border-radius:9px;background:rgba(168,85,247,.08);min-width:0';
+      item.innerHTML='<strong style="display:block;font-size:12px">Day '+day+'</strong><span style="display:block;font-size:10px;color:#b9a9c8;margin-top:5px">'+(day===1?'+1 Slot':'Not assigned')+'</span>';
+      if(day===1)item.style.borderColor='rgba(168,85,247,.7)';
+      days.appendChild(item);
+    }
+    (async()=>{
+      const status=$('ktRewardStatus'),message=$('ktRewardMessage');
+      if(localStorage.getItem('kryntTrackAccessMode')==='guest'||!client){status.textContent='Registered login required';message.textContent='Day 1 reward: +1 account slot for registered accounts. Days 2–7 are not assigned.';return;}
+      try{
+        const {data:sessionData}=await client.auth.getSession();
+        const user=sessionData?.session?.user;
+        if(!user){status.textContent='Log in to claim';return;}
+        let {data:ent,error}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').eq('user_id',user.id).maybeSingle();
+        if(error)throw error;
+        if(!ent?.day1_claimed_at){
+          const result=await client.rpc('kt_claim_day1_account_slot');
+          if(result.error)throw result.error;
+          const claimed=Array.isArray(result.data)?result.data[0]:result.data;
+          if(claimed?.claimed){
+            window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));
+            ({data:ent,error}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').eq('user_id',user.id).maybeSingle());
+            if(error)throw error;
+          }
         }
-      }
-    }).catch(()=>{});
+        if(ent?.day1_claimed_at){
+          status.textContent='Day 1 claimed';
+          message.textContent='You received +1 account slot. Your account limit is now '+(Math.max(Number(ent.base_slots||3),3)+Number(ent.bonus_slots||0))+' slots. Days 2–7: Not assigned.';
+          days.firstElementChild.style.background='rgba(34,197,94,.12)';
+          days.firstElementChild.querySelector('span').textContent='Claimed ✓';
+        }else{
+          status.textContent='Reward pending';
+          message.textContent='Day 1: +1 account slot. Days 2–7: Not assigned.';
+        }
+      }catch(error){status.textContent='Could not load rewards';message.textContent=error.message||'Please refresh and try again.';console.error('Daily rewards:',error);}
+    })();
   }
+
+  // Remove the account sign-out control from the top-right header; logout is in the sidebar.
+  document.getElementById('ktAuthMount')?.remove();
+  document.querySelector('.topbar-user #ktAuthAction')?.remove();
+  document.querySelector('.topbar-user')?.remove();
+
 
   // Keep existing username save logic; add an explicit Edit step before it.
   const input=$('profileUsernameInput'),save=$('saveProfileUsernameButton');
