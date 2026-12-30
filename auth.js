@@ -436,7 +436,7 @@
       .kt-auth-username{display:block;font-size:12px;color:#f4eaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}
       .kt-auth-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.25px}
       .kt-auth-role-badge.user{color:#e9d5ff;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.35)}
-      .kt-auth-role-badge.guest{color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.32)}
+      .kt-auth-role-badge.guest{color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.32)}\n      .kt-auth-role-badge.admin{color:#86efac;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3)}\n      body[data-theme="pink"] .kt-auth-username{color:#4a1936}\n      body[data-theme="pink"] .kt-auth-role-badge.user{color:#9d315f;background:#f9e5ee;border-color:#e8bfd1}\n      body[data-theme="pink"] .kt-auth-role-badge.admin{color:#16845b;background:#ddf3e8;border-color:#b6e4cd}\n      body[data-theme="pink"] .kt-auth-action{color:#9d315f;background:#fff3f8;border-color:#e8bfd1}
       .kt-auth-action{border:1px solid rgba(168,85,247,.3);background:rgba(168,85,247,.08);color:#e9d5ff;border-radius:9px;padding:9px 12px;font:600 11px Inter,sans-serif;cursor:pointer}
       .kt-auth-action:hover{border-color:#a855f7;background:rgba(168,85,247,.16)}
       .kt-account-panel{margin-top:16px}
