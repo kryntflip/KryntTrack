@@ -77,7 +77,7 @@ async function loadMessages(markRead=true){
   const receiptMap=new Map((inbox||[]).map(x=>[x.message_id,x]));
   const visible=merged.filter(m=>m.is_bot||!receiptMap.get(m.id)?.deleted_at);
   cache.clear();visible.forEach(m=>cache.set(m.id,m));names.clear();const senderIds=[...new Set(visible.filter(m=>!m.is_bot).map(m=>m.sender_id))];const nameResult=await client.rpc('kt_global_chat_usernames',{p_user_ids:senderIds});(nameResult.data||[]).forEach(x=>names.set(x.user_id,x.username||'KryntTrack User'));
-  const unread=visible.filter(m=>m.sender_id!==me&&!receiptMap.get(m.id)?.read_at);
+  const unread=visible.filter(m=>!m.is_bot&&m.sender_id!==me&&!receiptMap.get(m.id)?.read_at);
   $('ktGlobalUnread').textContent=unread.length+' unread';
   const now=new Date().toISOString();
   if(unread.length&&markRead){
