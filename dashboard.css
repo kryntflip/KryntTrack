@@ -2851,3 +2851,17 @@ body[data-theme="pink"] .kt-currency-select-wrap select{background:#fffafd;color
 body[data-theme="pink"] .kt-currency-select-wrap select option{background:#fffafd;color:#442238}
 body[data-theme="pink"] .kt-currency-current{background:#fff3f8;border-color:#e8bfd1}
 body[data-theme="pink"] .kt-currency-current strong{color:#442238}
+
+
+/* Match the pink logo exactly and keep the wordmark completely shadow-free. */
+body[data-theme="pink"] .sidebar-brand h2,
+body[data-theme="pink"] .sidebar-brand h2 span {
+    text-shadow: none !important;
+    filter: none !important;
+}
+body[data-theme="pink"] .sidebar-brand h2 {
+    color: #ffffff !important;
+}
+body[data-theme="pink"] .sidebar-brand h2 span {
+    color: #ec4899 !important;
+}
