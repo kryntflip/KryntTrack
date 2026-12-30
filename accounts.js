@@ -1468,7 +1468,7 @@
       if (userId) {
         const {data: entitlement} = await window.KryntAuth.client
           .from('kt_account_entitlements').select('base_slots,bonus_slots').eq('user_id', userId).maybeSingle();
-        MAX_ACCOUNT_SLOTS = Math.max(accounts.length, Number(entitlement?.base_slots ?? 3) + Number(entitlement?.bonus_slots ?? 0));
+        MAX_ACCOUNT_SLOTS = Math.max(Number(entitlement?.base_slots ?? 3), accounts.length) + Number(entitlement?.bonus_slots ?? 0);
       }
       renderAccounts();
     });
@@ -1478,7 +1478,7 @@
         if (!userId) return;
         const {data: entitlement} = await window.KryntAuth.client
           .from('kt_account_entitlements').select('base_slots,bonus_slots').eq('user_id', userId).maybeSingle();
-        MAX_ACCOUNT_SLOTS = Math.max(accounts.length, Number(entitlement?.base_slots ?? 3) + Number(entitlement?.bonus_slots ?? 0));
+        MAX_ACCOUNT_SLOTS = Math.max(Number(entitlement?.base_slots ?? 3), accounts.length) + Number(entitlement?.bonus_slots ?? 0);
         renderAccounts();
       }).catch(() => {});
     }
