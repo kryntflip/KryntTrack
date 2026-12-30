@@ -95,7 +95,7 @@
     const settingsNav=navBottom.querySelector('[data-page="settings"]');if(settingsNav)settingsNav.insertAdjacentElement('beforebegin',b);else navBottom.appendChild(b);
     const section=document.createElement('section');section.className='page-section';section.id='suggestions';
     section.innerHTML='<div class="section-heading"><h2>Suggestions</h2></div><div class="kt-feature-panel"><h3>Share an idea</h3><p class="kt-feature-muted">Guests and registered users can suggest improvements. Please do not include private information.</p><p class="kt-feature-muted" id="ktSuggestionPostingAs"></p><form id="ktSuggestionForm" style="display:grid;gap:10px"><textarea id="ktSuggestionText" minlength="5" maxlength="2000" required placeholder="Write your suggestion..."></textarea><button class="kt-feature-button primary" type="submit">Submit Suggestion</button><p id="ktSuggestionStatus" class="kt-feature-muted" role="status"></p></form></div><div class="kt-feature-panel"><h3>Community Suggestions</h3><div id="ktSuggestionList" style="display:grid;gap:10px">Loading suggestions…</div></div>';
-    const settingsSection=$('settings');if(settingsSection)settingsSection.insertAdjacentElement('beforebegin',section);else pageContainer.appendChild(section);
+    const settingsSection=$('settings');if(settingsSection)settingsSection.insertAdjacentElement('beforebegin',section);else document.querySelector('.page-container')?.appendChild(section);
     const guestTokenKey='ktGuestEditToken';
     function guestToken(){let t=localStorage.getItem(guestTokenKey);if(!t){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);t=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(guestTokenKey,t);}return t;}
     const isGuest=localStorage.getItem('kryntTrackAccessMode')==='guest';
@@ -153,7 +153,7 @@
   calcNav.addEventListener('click',()=>{document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x.id==='calculator'));document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.toggle('active',x===calcNav));if($('pageTitle'))$('pageTitle').textContent='Calculator';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');});
   const calcSection=document.createElement('section');calcSection.className='page-section';calcSection.id='calculator';
   calcSection.innerHTML='<div class="section-heading"><h2>Calculator</h2></div><div class="kt-feature-panel" style="max-width:420px"><input id="ktCalcDisplay" aria-label="Calculator display" inputmode="decimal" placeholder="0" style="font-size:25px;text-align:right;margin-bottom:12px"><div id="ktCalcKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><p id="ktCalcStatus" class="kt-feature-muted" role="status"></p></div>';
-  $('faq')?.insertAdjacentElement('beforebegin',calcSection);
+  const calcAnchor=$('settings');if(calcAnchor)calcAnchor.insertAdjacentElement('beforebegin',calcSection);else document.querySelector('.page-container')?.appendChild(calcSection);
   const display=$('ktCalcDisplay'),keys=$('ktCalcKeys');
   [['C','clear'],['⌫','back'],['÷','/'],['×','*'],['7','7'],['8','8'],['9','9'],['−','-'],['4','4'],['5','5'],['6','6'],['+','+'],['1','1'],['2','2'],['3','3'],['=','equals'],['0','0'],['.','.'],['(', '('],[')',' )']].forEach(([label,value])=>{
     const key=document.createElement('button');key.type='button';key.className='kt-feature-button';key.textContent=label;
