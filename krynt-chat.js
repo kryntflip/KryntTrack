@@ -102,6 +102,18 @@
     }
 
     let replyQueue = [];
+    async function forwardToAdmin(question) {
+      try {
+        const client = window.KryntAuth?.client;
+        if (!client || document.body.dataset.ktMode !== "account") return;
+        const { error } = await client.rpc("kt_forward_super_krynt_message", { p_body: question });
+        if (error) throw error;
+        addMessage("I forwarded your message to the KryntTrack admin. It will appear as a message from Super Krynt.", "bot");
+      } catch (error) {
+        console.warn("Super Krynt could not forward the message:", error);
+        addMessage("I couldn't forward that message right now. Please try again later.", "bot");
+      }
+    }
     let replying = false;
     async function processQueue() {
       if (replying || !replyQueue.length) return;
@@ -128,6 +140,7 @@
       const question = input.value.trim();
       if (!question) return;
       addMessage(question, "user");
+      forwardToAdmin(question);
       input.value = "";
       replyQueue.push(question);
       processQueue();
