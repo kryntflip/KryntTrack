@@ -9,6 +9,7 @@
   const status = document.getElementById("ktPremiumAdminStatus");
   const requests = document.getElementById("ktPremiumRequests");
   const premiumUsers = document.getElementById("ktPremiumUsersList");
+  const premiumUsersHeading = document.getElementById("ktPremiumUsersHeading");
   if (!client || !nav || !form || !input || !results || !status) return;
   let isAdmin = false;
   let refreshTimer = null;
@@ -88,7 +89,8 @@
     const {data,error}=await client.rpc("kt_admin_list_premium_users");
     if(error)throw error;
     premiumUsers.replaceChildren();
-    if(!data?.length){premiumUsers.append(make("p","No active Premium users yet.","color:var(--muted)"));return;}
+    if(premiumUsersHeading) premiumUsersHeading.textContent = "Premium Members ("+(data?.length||0)+")";
+    if(!data?.length){premiumUsers.append(make("p","No active Premium members yet.","color:var(--muted)"));return;}
     data.forEach(row=>{
       const card=make("div",undefined,"display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px;border:1px solid var(--border);border-radius:10px");
       card.append(make("strong",row.username||"KryntTrack User"));
@@ -108,7 +110,7 @@
       card.append(make("strong",(row.username||"User")+" · ₱"+Number(row.amount).toFixed(2)));
       card.append(make("small","Reference: "+row.reference_number,"color:var(--muted);overflow-wrap:anywhere"));
       card.append(make("small","Paid: "+new Date(row.paid_at).toLocaleString("en-PH"),"color:var(--muted)"));
-      card.append(make("small","Sender phone: "+row.sender_phone,"color:var(--muted)"));
+      
       card.append(make("small","Submitted: "+new Date(row.created_at).toLocaleString("en-PH"),"color:var(--muted)"));
       const note=make("input");note.type="text";note.maxLength=300;note.placeholder="Optional note (especially if rejecting)";note.style.cssText="width:100%;box-sizing:border-box;";
       const actions=make("div",undefined,"display:flex;gap:8px;flex-wrap:wrap");
