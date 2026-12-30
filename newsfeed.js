@@ -62,11 +62,12 @@ pages.append(page);
 const $=id=>document.getElementById(id);
 const kinds=[['heart','❤️','Heart'],['haha','😂','Haha'],['wow','😮','Wow'],['sad','😢','Sad'],['angry','😡','Angry'],['like','👍','Like']];
 let me=null,channel=null,loading=false,activePicker=null;
+const usernameCache=new Map();
 const status=(s,bad=false)=>{const e=$('ktNfStatus');if(e){e.textContent=s||'';e.style.color=bad?'#fb7185':'';}};
 function openPage(){sessionStorage.setItem('kryntTrackCurrentPage','newsfeed');document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x===page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x===nav));const t=$('pageTitle');if(t)t.textContent='Newsfeed';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});loadPosts();}
 nav.addEventListener('click',openPage);
 if(sessionStorage.getItem('kryntTrackCurrentPage')==='newsfeed')openPage();
-async function namesFor(ids){if(!ids.length)return new Map();try{const {data,error}=await client.rpc('kt_global_chat_usernames',{p_user_ids:ids});if(error)throw error;return new Map((data||[]).map(x=>[x.user_id,x.username||'KryntTrack User']));}catch(_){return new Map();}}
+async function namesFor(ids){const missing=[...new Set(ids)].filter(id=>id&&!usernameCache.has(id));if(missing.length){try{const {data,error}=await client.rpc('kt_global_chat_usernames',{p_user_ids:missing});if(error)throw error;(data||[]).forEach(x=>usernameCache.set(x.user_id,x.username||'KryntTrack User'));}catch(_){missing.forEach(id=>usernameCache.set(id,'KryntTrack User'));}}return new Map([...new Set(ids)].map(id=>[id,usernameCache.get(id)||'KryntTrack User']));}
 function removePicker(){activePicker?.remove();activePicker=null;}
 function makePicker(target,x,y,table,keyCol,keyId,onDone){
 removePicker();
@@ -85,14 +86,19 @@ document.addEventListener('pointermove',move,{capture:true,passive:false});
 document.addEventListener('pointerup',up,true);
 document.addEventListener('pointercancel',cancel,true);
 }
-async function writeReaction(table,keyCol,keyId,reaction){
+async function writeReaction(table,keyCol,keyId,reaction,button){
+const previous=button?.textContent||'♡ React';
+if(button){button.textContent=(kinds.find(k=>k[0]===reaction)?.[1]||'👍')+' React';button.disabled=true;button.setAttribute('aria-busy','true');}
+try{
 const {data:mine,error:readError}=await client.from(table).select('id,reaction').eq(keyCol,keyId).eq('user_id',me).maybeSingle();
-if(readError){status(readError.message,true);return;}
+if(readError)throw readError;
 let result;
 if(mine?.reaction===reaction)result=await client.from(table).delete().eq('id',mine.id);
 else result=await client.from(table).upsert({[keyCol]:keyId,user_id:me,reaction},{onConflict:keyCol+',user_id'});
-if(result.error){status(result.error.message,true);return;}
+if(result.error)throw result.error;
 await loadPosts();
+}catch(error){if(button)button.textContent=previous;status(error.message||'Could not save reaction.',true);}
+finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');}}
 }
 function bindReact(btn,table,keyCol,keyId){
 btn.classList.add('kt-nf-react-trigger');
@@ -103,7 +109,7 @@ pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
 longPressed=false;clearTimeout(timer);
 timer=setTimeout(()=>{
 longPressed=true;
-makePicker(btn,pointer.x,pointer.y,table,keyCol,keyId,writeReaction);
+makePicker(btn,pointer.x,pointer.y,table,keyCol,keyId,(t,k,id,r)=>writeReaction(t,k,id,r,btn));
 },400);
 });
 const stop=()=>{clearTimeout(timer);timer=null;};
@@ -112,7 +118,7 @@ btn.addEventListener('pointercancel',()=>{stop();removePicker();});
 btn.addEventListener('contextmenu',e=>e.preventDefault());
 btn.addEventListener('click',e=>{
 if(longPressed){e.preventDefault();e.stopPropagation();longPressed=false;return;}
-writeReaction(table,keyCol,keyId,'like');
+writeReaction(table,keyCol,keyId,'like',btn);
 });
 }
 function initials(name){const parts=String(name||'K').trim().split(/\s+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:parts[0]?.slice(0,2)||'K').toUpperCase();}
