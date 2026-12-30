@@ -10,6 +10,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+    (function(){try{var t=localStorage.getItem("kryntTrackTheme")==="pink"?"pink":"default";document.documentElement.dataset.ktTheme=t;document.write('<style>body{visibility:hidden}body[data-theme="'+t+'"]{visibility:visible}</style>');}catch(e){document.write('<style>body{visibility:visible}</style>');}})();
+    </script>
     <link rel="stylesheet" href="dashboard.css?v=business-inventory-photo-sync-20261230-1">
     <style>
         .business-brand-tag { color:#c084fc; font-size:9.2px; letter-spacing:1.4px; font-weight:700; margin-top:4px; }
@@ -23,6 +26,7 @@
     <link rel="stylesheet" href="responsive.css?v=20261229-1">
 </head>
 <body>
+<script>document.body.dataset.theme=localStorage.getItem("kryntTrackTheme")==="pink"?"pink":"default";</script>
 <div class="app-layout">
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
@@ -110,7 +114,16 @@
 </div></section>
             <section class="page-section" id="purchases"><div class="section-heading"><h2>Purchases</h2></div><div class="placeholder-panel"><div class="placeholder-icon">＋</div><h3>Purchases</h3><span class="business-coming">Coming soon</span></div></section>
             <section class="page-section" id="reports"><div class="section-heading"><h2>Business Reports</h2></div><div class="placeholder-panel"><div class="placeholder-icon">▥</div><h3>Business Reports</h3><span class="business-coming">Coming soon</span></div></section>
-            <section class="page-section" id="businessSettings"><div class="section-heading"><h2>Business Settings</h2></div>            <section class="panel settings-panel" data-guest-only>
+            <section class="page-section" id="businessSettings"><div class="section-heading"><h2>Business Settings</h2></div>
+<section class="panel settings-panel" style="max-width:720px">
+<h3>Business Profile</h3>
+<p class="settings-description">Set the name that appears at the top of your POS receipts.</p>
+<form id="businessProfileForm" class="data-form">
+<div class="form-group"><label for="businessDisplayName">Business name</label><input id="businessDisplayName" type="text" maxlength="80" placeholder="e.g. Rodel's Store" required></div>
+<button class="primary-button" type="submit">Save Business Name</button>
+<p id="businessProfileStatus" class="settings-description" role="status" aria-live="polite"></p>
+</form>
+</section>            <section class="panel settings-panel" data-guest-only>
                 <h3>Backup &amp; Restore</h3>
                 <p class="settings-description">Guest Mode only. Download a separate copy of your Business Mode data or restore it on this device or another device.</p>
                 <div class="backup-actions">
@@ -159,7 +172,7 @@
       currencyScript.src = "currency-settings.js?v=currency-settings-20261230-3";
       currencyScript.onload = () => {
       const script = document.createElement("script");
-      script.src = "business.js?v=business-pos-receipts-20261231-1";
+      script.src = "business.js?v=business-profile-receipt-20261231-2";
       script.onload = () => {
         const name = sessionStorage.getItem("kryntTrackUsername") || "Guest";
         const display = document.getElementById("displayUsername");
