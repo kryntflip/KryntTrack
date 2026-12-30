@@ -543,6 +543,17 @@
                         <p id="deleteWebsiteAccountStatus" class="backup-status" role="status" aria-live="polite"></p>
                     </div>
 
+                    <div class="panel settings-panel" id="backgroundMusicSettings">
+                        <h3>Background Music</h3>
+                        <p class="settings-description">Play KryntTrack background music while using your dashboard. Music stays active as you switch dashboard pages.</p>
+                        <div class="music-controls" style="display:flex;gap:10px;flex-wrap:wrap">
+                            <button class="primary-button" id="musicPlayButton" type="button">Play</button>
+                            <button class="secondary-button" id="musicPauseButton" type="button">Pause</button>
+                            <button class="danger-button" id="musicOffButton" type="button">Off</button>
+                        </div>
+                        <p id="musicStatus" class="backup-status" role="status" aria-live="polite">Music is off.</p>
+                    </div>
+
                     <div class="panel settings-panel">
                         <h3>App Information</h3>
                         <div class="settings-row">
@@ -657,6 +668,7 @@
           const files = [
             "dashboard.js?v=overview-debt-validation-page-state-20261230-1",
             "krynt-chat.js?v=pink-bot-logo-public-ratings-20261230-1",
+            "background-music.js?v=20261230-1",
             "accounts.js?v=account-slots-fix-20261230-1",
             "dashboard-enhancements.js?v=account-slots-overview-delete-20261230-1"
           ];
