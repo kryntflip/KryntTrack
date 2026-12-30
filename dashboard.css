@@ -2822,3 +2822,17 @@ body[data-theme="pink"] .kt-affinity-progress span{background:linear-gradient(90
  #ktAuthMount .kt-auth-username{max-width:78px!important;font-size:10px!important}
  #ktAuthMount .kt-auth-role-badge{font-size:9px!important;padding:3px 6px!important}
 }
+
+
+/* Pink theme: keep surfaces clean and flat. The purple theme is untouched. */
+body[data-theme="pink"] *,
+body[data-theme="pink"] *::before,
+body[data-theme="pink"] *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+body[data-theme="pink"] .super-krynt-avatar,
+body[data-theme="pink"] .krynt-bot-svg .hero-eye,
+body[data-theme="pink"] .krynt-bot-svg .hero-antenna-tip {
+    filter: none !important;
+}
