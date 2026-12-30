@@ -33,19 +33,32 @@ const currencies = [
  ['ZAR','South African rand','R']
 ];
 const KEY='kryntTrackCurrency';
-const get=()=>localStorage.getItem(KEY)||'PHP';
+const supportedCodes=new Set(currencies.map(([code])=>code));
+const get=()=>{
+ const saved=localStorage.getItem(KEY)||'PHP';
+ if(supportedCodes.has(saved))return saved;
+ localStorage.setItem(KEY,'PHP');
+ return 'PHP';
+};
 const format=(amount,code=get())=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code}).format(Number(amount||0));}catch(_){return code+' '+Number(amount||0).toFixed(2);}};
 window.ktGetCurrency=get;
 window.ktFormatMoney=format;
 window.ktCurrencyList=currencies;
 const select=document.getElementById('ktCurrencySelect');
 if(select){
- select.innerHTML=currencies.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([code,name,symbol])=>'<option value="'+code+'">'+symbol+' — '+code+' — '+name+'</option>').join('');
+ const preview=document.getElementById('ktCurrencyPreview');
+ const updatePreview=()=>{
+  const item=currencies.find(([code])=>code===select.value)||currencies.find(([code])=>code==='PHP');
+  if(preview)preview.textContent=item[2]+'  '+item[0]+' · '+item[1];
+ };
+ select.innerHTML=currencies.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([code,name,symbol])=>'<option value="'+code+'">'+symbol+'  '+code+' · '+name+'</option>').join('');
  select.value=get();
+ updatePreview();
+ select.addEventListener('change',updatePreview);
  document.getElementById('ktSaveCurrency')?.addEventListener('click',()=>{
   const code=select.value;if(!currencies.some(x=>x[0]===code))return;
   localStorage.setItem(KEY,code);
-  document.getElementById('ktCurrencyStatus').textContent='Currency saved: '+code+'. Money amounts will use this currency where supported.';
+  document.getElementById('ktCurrencyStatus').textContent='Currency updated to '+code+'. Refreshing your dashboard…';
   window.dispatchEvent(new CustomEvent('kt-currency-changed',{detail:{currency:code}}));
   window.location.reload();
  });
