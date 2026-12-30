@@ -547,6 +547,8 @@
       mount.className = "kt-auth-mount";
       topbar.appendChild(mount);
     }
+    mount.className = "kt-auth-mount";
+    mount.setAttribute("aria-label", "Signed-in account");
     mount.replaceChildren();
     const info = document.createElement("div");
     info.className = "kt-auth-user";
@@ -554,16 +556,10 @@
     strong.className = "kt-auth-username";
     strong.textContent = accountName || (isGuest ? "Guest" : "User");
     const badge = document.createElement("span");
-    badge.className = "kt-auth-role-badge " + (isGuest ? "guest" : accountRole.toLowerCase());
-    badge.textContent = isGuest ? "Guest" : accountRole;
+    badge.className = "kt-auth-role-badge " + (isGuest ? "guest" : String(accountRole || "User").toLowerCase());
+    badge.textContent = isGuest ? "Guest" : (accountRole || "User");
     info.append(strong, badge);
-    const button = document.createElement("button");
-    button.id = "ktAuthAction";
-    button.className = "kt-auth-action";
-    button.type = "button";
-    button.textContent = isGuest ? "Exit Guest" : "Log Out";
-    button.addEventListener("click", action);
-    mount.append(info, button);
+    mount.append(info);
     const sidebarLogout = document.getElementById("ktSidebarLogout");
     if (sidebarLogout) {
       sidebarLogout.textContent = "";
