@@ -126,7 +126,7 @@
     }
   };
 
-  const MAX_WALLET_ACCOUNTS = 4;
+  let MAX_ACCOUNT_SLOTS = Math.max(3, accounts.length);
   const SAVINGS_TYPES = new Set([
     'afsplai','atome','aub','bankcom','banko','bdo','bankofmakati','bpi','cbs',
     'cebuana','chinabank','cimb','citysavings','cooperativebank','ctbc','dbp',
@@ -341,18 +341,25 @@
     renderGroup(wallets, 'ktAccountGrid', 'ktAccountTotal', 'No wallet accounts yet. Add your first wallet.');
     renderGroup(savings, 'ktSavingsAccountGrid', 'ktSavingsAccountTotal', 'No savings accounts yet. Add your first savings account.');
 
-    const atLimit = wallets.length >= MAX_WALLET_ACCOUNTS;
+    const atLimit = accounts.length >= MAX_ACCOUNT_SLOTS;
     const walletAdd = document.getElementById('ktAddAccount');
     if (walletAdd) {
       walletAdd.disabled = atLimit;
       walletAdd.setAttribute('aria-disabled', String(atLimit));
-      walletAdd.title = atLimit ? 'Maximum of 4 wallet accounts reached.' : 'Add a wallet account';
+      walletAdd.title = atLimit ? 'All account slots are currently in use.' : 'Add a wallet account';
     }
+    const savingsAdd = document.getElementById('ktAddSavingsAccount');
+    if (savingsAdd) {
+      savingsAdd.disabled = atLimit;
+      savingsAdd.setAttribute('aria-disabled', String(atLimit));
+      savingsAdd.title = atLimit ? 'All account slots are currently in use.' : 'Add a savings account';
+    }
+
     const limitNote = document.getElementById('ktAccountLimit');
     if (limitNote) {
       limitNote.textContent = atLimit
-        ? 'You have reached the maximum of 4 wallet accounts.'
-        : wallets.length + ' of 4 wallet accounts added.';
+        ? 'You have used all ' + MAX_ACCOUNT_SLOTS + ' account slots.'
+        : accounts.length + ' of ' + MAX_ACCOUNT_SLOTS + ' account slots used.';
     }
 
     refreshAccountPickers();
@@ -1453,6 +1460,17 @@
       ?.addEventListener('submit', submitTransaction, true);
 
     renderAccounts();
+    window.addEventListener('krynttrack:account-slots-updated', renderAccounts);
+    if (window.KryntAuth?.client) {
+      window.KryntAuth.client.auth.getSession().then(async ({data}) => {
+        const userId = data?.session?.user?.id;
+        if (!userId) return;
+        const {data: entitlement} = await window.KryntAuth.client
+          .from('kt_account_entitlements').select('base_slots,bonus_slots').eq('user_id', userId).maybeSingle();
+        MAX_ACCOUNT_SLOTS = Math.max(accounts.length, Number(entitlement?.base_slots ?? 3) + Number(entitlement?.bonus_slots ?? 0));
+        renderAccounts();
+      }).catch(() => {});
+    }
   }
 
   if (document.readyState === 'loading') {
