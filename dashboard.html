@@ -591,7 +591,7 @@
 
                     <div class="panel settings-panel theme-settings-panel">
                         <h3>Theme</h3>
-                        <p class="settings-description">Choose the color style for your dashboard.</p>
+                        <p class="settings-description">Purple is available to everyone. Pink Theme is a Premium benefit, with a 6-hour free trial for new accounts.</p>
                         <div class="theme-choice-row">
                             <label class="theme-choice">
                                 <input type="radio" name="dashboardTheme" value="default">
@@ -601,9 +601,10 @@
                             <label class="theme-choice">
                                 <input type="radio" name="dashboardTheme" value="pink">
                                 <span class="theme-swatch theme-swatch-pink"></span>
-                                <span><strong>Pink (Girl Mode)</strong><small>Pink theme</small></span>
+                                <span><strong>Pink Theme <span aria-hidden="true">✦</span></strong><small>Premium · 6-hour new-account trial</small></span>
                             </label>
                         </div>
+                        <p id="ktPinkThemeStatus" class="settings-description" role="status" aria-live="polite">Checking Pink Theme access…</p>
                     </div>
 
                     <div class="panel settings-panel">
@@ -694,7 +695,8 @@
           if (!ready) return;
           const files = [
             "currency-settings.js?v=20261231-cloud-settings-1",
-            "dashboard.js?v=20261231-premium-settings-1",
+            "dashboard.js?v=20261231-premium-settings-2",
+            "pink-theme.js?v=20261231-premium-pink-1",
             "krynt-chat.js?v=sidebar-music-stability-20261230-6",
             "background-music.js?v=20261231-cloud-music-1",
             "accounts.js?v=20261231-premium-slots-1",
