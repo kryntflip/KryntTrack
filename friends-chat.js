@@ -33,14 +33,13 @@ style.textContent=`
 `;
 document.head.appendChild(style);
 const navArea=document.querySelector('.sidebar-nav'),pageContainer=document.querySelector('.page-container');
-if(!navArea||!pageContainer||$('ktFriendsChatNav'))return;
-const nav=document.createElement('button');nav.id='ktFriendsChatNav';nav.type='button';nav.className='nav-item';nav.innerHTML='<span class="nav-icon">✉</span><span>Friends & Chat</span><span id="ktFcNavBadge" class="kt-fc-nav-badge" hidden>0</span>';
-const anchor=navArea.querySelector('[data-page="accounts"]');
-const friendsNav=document.createElement('button');friendsNav.id='ktFriendsNav';friendsNav.type='button';friendsNav.className='nav-item';friendsNav.innerHTML='<span class="nav-icon">♧</span><span>Friends</span>';
-const chatNav=document.createElement('button');chatNav.id='ktChatNav';chatNav.type='button';chatNav.className='nav-item';chatNav.innerHTML='<span class="nav-icon">✉</span><span>Chat</span><span id="ktFcNavBadge" class="kt-fc-nav-badge" hidden>0</span>';
-const profileNav=document.createElement('button');profileNav.id='ktProfileNav';profileNav.type='button';profileNav.className='nav-item';profileNav.innerHTML='<span class="nav-icon">◎</span><span>Profile</span>';
-nav.remove();
-if(anchor){anchor.insertAdjacentElement('beforebegin',friendsNav);friendsNav.insertAdjacentElement('afterend',chatNav);chatNav.insertAdjacentElement('afterend',profileNav);}
+if(!navArea||!pageContainer||$('ktBottomNav'))return;
+const bottomNav=document.createElement('nav');bottomNav.id='ktBottomNav';bottomNav.className='kt-bottom-nav';bottomNav.setAttribute('aria-label','Main navigation');
+const homeNav=document.createElement('button');homeNav.id='ktHomeNav';homeNav.type='button';homeNav.className='kt-bottom-nav-item';homeNav.innerHTML='<span class="kt-bottom-nav-icon">⌂</span><span>Home</span>';
+const friendsNav=document.createElement('button');friendsNav.id='ktFriendsNav';friendsNav.type='button';friendsNav.className='kt-bottom-nav-item';friendsNav.innerHTML='<span class="kt-bottom-nav-icon">♧</span><span>Friends</span>';
+const chatNav=document.createElement('button');chatNav.id='ktChatNav';chatNav.type='button';chatNav.className='kt-bottom-nav-item';chatNav.innerHTML='<span class="kt-bottom-nav-icon">✉</span><span>Chat</span><span id="ktFcNavBadge" class="kt-fc-nav-badge" hidden>0</span>';
+const profileNav=document.createElement('button');profileNav.id='ktProfileNav';profileNav.type='button';profileNav.className='kt-bottom-nav-item';profileNav.innerHTML='<span class="kt-bottom-nav-icon">◎</span><span>Profile</span>';
+bottomNav.append(homeNav,friendsNav,chatNav,profileNav);document.body.appendChild(bottomNav);
 const page=document.createElement('section');page.id='ktFriendsChat';page.className='page-section';
 page.innerHTML=`
 <div class="section-heading"><div><h2>Friends & Chat</h2><p class="kt-fc-muted">Find people on KryntTrack and chat privately with your friends.</p></div></div>
@@ -56,8 +55,11 @@ ${guest?'<div class="kt-fc-panel"><h3>Register to use Friends & Chat</h3><p clas
 </div>`}`;
 pageContainer.appendChild(page);
 const wrap=()=>page.querySelector('.kt-fc-wrap');
-function activateSocial(which){document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s===page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));const t=$('pageTitle');if(which==='profile'){document.querySelector('[data-page="settings"]')?.click();document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));profileNav.classList.add('active');if(t)t.textContent='Profile';}else{const w=wrap();w?.classList.toggle('is-friends-view',which==='friends');w?.classList.toggle('is-chat-view',which==='chat');(which==='friends'?friendsNav:chatNav).classList.add('active');if(t)t.textContent=which==='friends'?'Friends':'Chat';}$('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});}
-friendsNav.addEventListener('click',()=>activateSocial('friends'));chatNav.addEventListener('click',()=>activateSocial('chat'));profileNav.addEventListener('click',()=>activateSocial('profile'));nav.addEventListener('click',()=>activateSocial('friends'));
+function activateSocial(which){document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s===page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.kt-bottom-nav-item').forEach(b=>b.classList.remove('active'));const t=$('pageTitle');if(which==='profile'){document.querySelector('[data-page="settings"]')?.click();document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));profileNav.classList.add('active');if(t)t.textContent='Profile';}else{const w=wrap();w?.classList.toggle('is-friends-view',which==='friends');w?.classList.toggle('is-chat-view',which==='chat');(which==='friends'?friendsNav:chatNav).classList.add('active');if(t)t.textContent=which==='friends'?'Friends':'Chat';}$('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});}
+homeNav.addEventListener('click',()=>{document.querySelector('[data-page="overview"]')?.click();document.querySelectorAll('.kt-bottom-nav-item').forEach(b=>b.classList.remove('active'));homeNav.classList.add('active');});
+friendsNav.addEventListener('click',()=>activateSocial('friends'));chatNav.addEventListener('click',()=>activateSocial('chat'));profileNav.addEventListener('click',()=>activateSocial('profile'));
+document.querySelector('[data-page="overview"]')?.addEventListener('click',()=>{document.querySelectorAll('.kt-bottom-nav-item').forEach(b=>b.classList.remove('active'));homeNav.classList.add('active');});
+document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page!=='overview')b.addEventListener('click',()=>document.querySelectorAll('.kt-bottom-nav-item').forEach(x=>x.classList.remove('active')));});
 if(guest||!client){friendsNav.addEventListener('click',()=>activateSocial('friends'));chatNav.addEventListener('click',()=>activateSocial('chat'));return;}
 let me=null,selectedFriend=null,selectedFriendName='',directoryTimer=null,notificationTimer=null,loadingMessages=false,realtimeChannel=null;
 const READ_KEY='kryntTrackChatReadAt';
