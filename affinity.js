@@ -94,5 +94,6 @@ async function init(){
  const {data,error}=await client.auth.getUser();if(error||!data.user){host.innerHTML='<div class="panel"><p>Please sign in to use Affinity Saving Goals.</p></div>';return;}
  me=data.user.id;const {data:a}=await client.from('kt_accounts').select('username').eq('user_id',me).maybeSingle();myName=a?.username||'You';await refresh();
 }
+window.addEventListener('kt-currency-changed',()=>{if(me)refresh().catch(e=>say(e.message||'Unable to refresh currency display.',true));});
 init().catch(e=>{console.error('Affinity init error',e);say(e.message||'Unable to load Affinity goals.',true);});
 })();
