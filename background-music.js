@@ -19,6 +19,15 @@
     if (overviewStatus) overviewStatus.textContent = message;
     const playing = Boolean(audio && !audio.paused && !audio.ended);
     document.querySelectorAll(".kt-music-visualizer").forEach(el => el.classList.toggle("is-playing", playing));
+    const toggleButton = document.getElementById("overviewMusicToggle");
+    const toggleIcon = document.getElementById("overviewMusicToggleIcon");
+    if (toggleButton && toggleIcon) {
+      toggleButton.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+      toggleButton.title = playing ? "Pause music" : "Play music";
+      toggleIcon.innerHTML = playing
+        ? '<path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/>'
+        : '<path d="M8 5v14l11-7z" fill="currentColor"/>';
+    }
     document.dispatchEvent(new CustomEvent("krynt-music-state", { detail: { playing, message } }));
   }
 
@@ -64,13 +73,13 @@
   }
 
   function bindOverviewControls() {
-    const playButton = document.getElementById("overviewMusicPlay");
-    const pauseButton = document.getElementById("overviewMusicPause");
+    const toggleButton = document.getElementById("overviewMusicToggle");
     const offButton = document.getElementById("overviewMusicOff");
-    if (playButton) playButton.addEventListener("click", play);
-    if (pauseButton) pauseButton.addEventListener("click", pause);
+    if (toggleButton) toggleButton.addEventListener("click", () => {
+      if (audio && !audio.paused) pause();
+      else play();
+    });
     if (offButton) offButton.addEventListener("click", off);
-    bindOverviewControls();
     status(audio && !audio.paused ? "Now playing" : (localStorage.getItem(PREF_KEY) === "off" ? "Music is off." : "Ready to play"));
   }
 
