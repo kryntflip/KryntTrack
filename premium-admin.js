@@ -3,14 +3,11 @@
   "use strict";
   const client = window.KryntAuth?.client;
   const nav = document.getElementById("ktAdminNav");
-  const membersNav = document.getElementById("ktPremiumMembersNav");
   const form = document.getElementById("ktPremiumSearchForm");
   const input = document.getElementById("ktPremiumSearch");
   const results = document.getElementById("ktPremiumResults");
   const status = document.getElementById("ktPremiumAdminStatus");
   const requests = document.getElementById("ktPremiumRequests");
-  const premiumUsers = document.getElementById("ktPremiumUsersList");
-  const premiumUsersHeading = document.getElementById("ktPremiumUsersHeading");
   if (!client || !nav || !form || !input || !results || !status) return;
   let isAdmin = false;
   let refreshTimer = null;
@@ -23,10 +20,6 @@
     isAdmin = data.session?.user?.app_metadata?.role === "admin";
     nav.hidden = !isAdmin;
     nav.style.setProperty("display", isAdmin ? "" : "none", "important");
-    if (membersNav) {
-      membersNav.hidden = !isAdmin;
-      membersNav.style.setProperty("display", isAdmin ? "" : "none", "important");
-    }
     const section = document.getElementById("admin");
     if (section) {
       section.hidden = !isAdmin;
@@ -34,7 +27,7 @@
     }
     if (isAdmin) {
       say("Admin access verified. Review payment requests or manage Premium memberships.");
-      await Promise.all([loadRequests(), loadPremiumUsers()]);
+      await loadRequests();
     }
   }
 
@@ -67,7 +60,7 @@
             }catch(e){emailNote=" In-app thank-you letter created, but email delivery failed.";}
           }
           if(row.user_id===window.KryntAuthUserId)await window.KryntAuth.refreshEntitlement();
-          await Promise.all([searchAccounts(),loadPremiumUsers()]);
+          await searchAccounts();
           say(enabled?row.username+" is now Premium User "+String(updated.premium_number??0).padStart(3,"0")+"."+emailNote:"Premium was removed from "+row.username+".");
         }catch(error){say(error.message||"Could not update Premium access.",true);action.disabled=false;}
       });
@@ -89,20 +82,6 @@
     }finally{if(button){button.disabled=false;button.textContent="Search";}}
   }
 
-  async function loadPremiumUsers(){
-    if(!isAdmin||!premiumUsers)return;
-    const {data,error}=await client.rpc("kt_admin_list_premium_users");
-    if(error)throw error;
-    premiumUsers.replaceChildren();
-    if(premiumUsersHeading) premiumUsersHeading.textContent = "Premium Members ("+(data?.length||0)+")";
-    if(!data?.length){premiumUsers.append(make("p","No active Premium members yet.","color:var(--muted)"));return;}
-    data.forEach(row=>{
-      const card=make("div",undefined,"display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px;border:1px solid var(--border);border-radius:10px");
-      card.append(make("strong",row.username||"KryntTrack User"));
-      card.append(make("span","Premium User "+String(row.premium_number??0).padStart(3,"0"),"color:var(--accent,#c084fc);font-size:12px;font-weight:800;white-space:nowrap"));
-      premiumUsers.append(card);
-    });
-  }
 
   async function loadRequests(){
     if(!isAdmin||!requests)return;
@@ -138,7 +117,7 @@
           }
           if(row.user_id===window.KryntAuthUserId)await window.KryntAuth.refreshEntitlement();
           say(approved?(row.username+" approved as Premium User "+String(updated.premium_number??0).padStart(3,"0")+"."+emailMessage):(row.username+"'s payment was rejected."));
-          await Promise.all([loadRequests(),loadPremiumUsers()]);
+          await loadRequests();
         }catch(e){say(e.message||"Could not review payment.",true);approve.disabled=false;reject.disabled=false;}
       };
       approve.addEventListener("click",()=>review(true));reject.addEventListener("click",()=>review(false));
@@ -153,6 +132,6 @@
     if(section){section.hidden=true;section.style.setProperty("display","none","important");}
     say(error.message||"Admin verification failed.",true);
   });
-  refreshTimer=setInterval(()=>{if(isAdmin){loadRequests().catch(()=>{});loadPremiumUsers().catch(()=>{});}},15000);
+  refreshTimer=setInterval(()=>{if(isAdmin){loadRequests().catch(()=>{});}},15000);
   window.addEventListener("beforeunload",()=>{if(refreshTimer)clearInterval(refreshTimer);});
 })();
