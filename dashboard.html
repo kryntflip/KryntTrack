@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=20261231-premium-reference-only-1">
+    <link rel="stylesheet" href="dashboard.css?v=20261231-premium-checkout-pink-trial-1">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; }
@@ -462,19 +462,20 @@
                 <!-- PREMIUM -->
                 <section class="page-section" id="support">
                     <div class="section-heading"><div><h2>KryntTrack Premium</h2><p>More room for every part of your financial life.</p></div></div>
+                    <div class="panel" id="ktPinkTrialPanel" style="margin-bottom:14px"><div class="panel-heading"><div><h3>Free Pink Theme Trial</h3><p>Redeem your one-time 6-hour Pink Theme access, even if your account was created earlier.</p></div></div><button type="button" class="secondary-button" id="ktRedeemPinkTrial">Redeem 6-Hour Trial</button><p id="ktPinkTrialMessage" class="settings-description" role="status" aria-live="polite"></p></div>
                     <div class="kt-premium-shell">
-                        <div class="kt-premium-hero">
+                        <div class="kt-premium-hero" id="ktPremiumHero">
                             <div class="kt-premium-eyebrow"><span>✦</span> PREMIUM MEMBERSHIP</div>
                             <h3>Make more room for your goals.</h3>
                             <p>Enjoy more flexibility with unlimited Wallet and Savings accounts, all connected to your KryntTrack profile.</p>
                             <div class="kt-premium-price"><strong>₱15</strong><span>₱49</span><small>Limited introductory offer</small></div>
-                            <ul class="kt-premium-benefits"><li><span>✓</span> Unlimited Wallet accounts</li><li><span>✓</span> Unlimited Savings accounts</li><li><span>✓</span> Access on all your devices</li></ul>
+                            <ul class="kt-premium-benefits"><li><span>✓</span> Unlimited Wallet accounts</li><li><span>✓</span> Unlimited Savings accounts</li><li><span>✓</span> Pink Theme permanently unlocked</li><li><span>✓</span> Access on all your devices</li></ul>
                             <div id="ktPremiumBuyPanel"><button type="button" class="primary-button kt-premium-buy" id="ktBuyPremiumButton">Buy Premium Now <span>→</span></button></div>
                         </div>
                         <form id="ktPremiumPaymentForm" class="kt-premium-payment" hidden>
                             <div class="kt-premium-form-heading"><div><span class="kt-premium-step">PAYMENT</span><h3>Complete your purchase</h3><p>Pay ₱15 using GCash, then enter the details shown on your receipt.</p></div><span class="kt-premium-secure">GCash</span></div>
                             <div class="kt-premium-gcash">
-                                <div class="kt-premium-gcash-icon">G</div>
+                                <div class="kt-premium-gcash-icon" aria-label="GCash logo"><svg viewBox="0 0 100 34" role="img" aria-hidden="true"><rect width="100" height="34" rx="8" fill="#fff"/><text x="10" y="23" font-size="18" font-weight="800" font-family="Arial,sans-serif" fill="#007dfe">GCash</text></svg></div>
                                 <div class="kt-premium-gcash-details"><small>GCash account number</small><strong id="ktPremiumGcashNumber">09939891747</strong><small>Account name: Rodel T.</small></div>
                                 <button type="button" class="secondary-button" id="ktCopyGcashNumber">Copy number</button>
                             </div>
@@ -719,7 +720,7 @@
           const files = [
             "currency-settings.js?v=20261231-cloud-settings-1",
             "dashboard.js?v=20261231-premium-settings-3",
-            "pink-theme.js?v=20261231-premium-pink-1",
+            "pink-theme.js?v=20261231-redeemable-pink-trial-1",
             "krynt-chat.js?v=sidebar-music-stability-20261230-6",
             "background-music.js?v=20261231-cloud-music-1",
             "accounts.js?v=20261231-premium-slots-1",
@@ -733,8 +734,8 @@
             "notifications.js?v=notifications-social-live-20261231-3",
             "affinity.js?v=20261231-affinity-logos-1",
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
-            "premium-admin.js?v=20261231-premium-admin-4",
-            "premium-purchase.js?v=20261231-premium-reference-only-1"
+            "premium-admin.js?v=20261231-premium-admin-5",
+            "premium-purchase.js?v=20261231-premium-checkout-stage-2"
           ];
           const failedScripts = [];
           // Start every download immediately, while async=false preserves dependency order.
