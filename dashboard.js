@@ -73,7 +73,6 @@ const pageNames = {
     support: "Support the Creator",
     referral: "Referral",
     reviews: "Rate KryntTrack",
-    faq: "Frequently Asked Questions",
     settings: "Profile",
     suggestions: "Suggestions",
     calculator: "Calculator"
