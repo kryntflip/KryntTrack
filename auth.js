@@ -431,7 +431,7 @@
     style.textContent = `
       body[data-kt-mode="account"] [data-guest-only] { display:none !important; }
       body[data-kt-mode="guest"] [data-account-only] { display:none !important; }
-      .kt-auth-mount{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0;flex-shrink:0}
+      .kt-auth-mount{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0;flex-shrink:0;position:relative;z-index:6}
       .kt-auth-user{display:flex;align-items:center;gap:8px;min-width:0}
       .kt-auth-username{display:block;font-size:12px;color:#f4eaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}
       .kt-auth-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.25px}
@@ -545,7 +545,7 @@
       mount = document.createElement("div");
       mount.id = "ktAuthMount";
       mount.className = "kt-auth-mount";
-      (topbar.querySelector(".topbar-left") || topbar).appendChild(mount);
+      topbar.appendChild(mount);
     }
     mount.replaceChildren();
     const info = document.createElement("div");
