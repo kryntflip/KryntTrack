@@ -65,7 +65,7 @@ function setSidebarOpen(open) {
 
 const pageNames = {
     overview: "Home",
-
+    newsfeed: "Newsfeed",
     accounts: "Accounts",
     history: "Transaction History",
     goals: "Savings Goals",
