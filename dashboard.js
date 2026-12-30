@@ -70,6 +70,7 @@ const pageNames = {
     goals: "Savings Goals",
     debts: "Debt Tracker",
     support: "Premium",
+    "premium-members": "Premium Members",
     admin: "Admin Panel",
     referral: "Referral",
     reviews: "Rate KryntTrack",
@@ -78,7 +79,7 @@ const pageNames = {
     calculator: "Calculator"
 };
 
-const DASHBOARD_BUILD = "20261231-premium-account-settings-v1";
+const DASHBOARD_BUILD = "20261231-public-premium-members-v2";
 const DASHBOARD_PAGE_KEY = "kryntTrackCurrentPage";
 const DASHBOARD_BUILD_KEY = "kryntTrackDashboardBuild";
 const dashboardHasUpdate = sessionStorage.getItem(DASHBOARD_BUILD_KEY) !== DASHBOARD_BUILD;
