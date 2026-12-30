@@ -64,7 +64,7 @@ function setSidebarOpen(open) {
 }
 
 const pageNames = {
-    overview: "Overview",
+    overview: "Home",
 
     accounts: "Accounts",
     history: "Transaction History",
@@ -74,12 +74,12 @@ const pageNames = {
     referral: "Referral",
     reviews: "Rate KryntTrack",
     faq: "Frequently Asked Questions",
-    settings: "Settings",
+    settings: "Profile",
     suggestions: "Suggestions",
     calculator: "Calculator"
 };
 
-const DASHBOARD_BUILD = "20261230-debt-validation-overview-v1";
+const DASHBOARD_BUILD = "20261230-social-nav-pink-polish-v2";
 const DASHBOARD_PAGE_KEY = "kryntTrackCurrentPage";
 const DASHBOARD_BUILD_KEY = "kryntTrackDashboardBuild";
 const dashboardHasUpdate = sessionStorage.getItem(DASHBOARD_BUILD_KEY) !== DASHBOARD_BUILD;
@@ -95,6 +95,7 @@ function showPage(page) {
         section.classList.toggle("active", section.id === page);
     });
 
+    document.querySelectorAll(".nav-item").forEach(button => button.classList.remove("active"));
     document.querySelectorAll(".nav-item[data-page]").forEach(button => {
         button.classList.toggle("active", button.dataset.page === page);
     });
