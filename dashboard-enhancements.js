@@ -73,10 +73,18 @@
         const card=document.createElement('button');card.type='button';card.className='kt-all-card';card.style.textAlign='left';card.style.color='inherit';
         const name=a.nickname||String(a.type||'Account').replace(/\b\w/g,c=>c.toUpperCase());
         const original=Array.from(document.querySelectorAll('.kt-account-card')).find(x=>x.dataset.accountId===String(a.id));
-        const logo=original?.querySelector('img')?.cloneNode(true);
+        const existingLogo=original?.querySelector('img');
+        const logo=document.createElement('img');
+        logo.className='kt-all-card-logo';logo.alt=name+' logo';logo.loading='eager';
+        const domainByType={cash:'',shopeepay:'shopee.ph',lazada:'lazada.com.ph',tiktok:'tiktok.com',gcash:'gcash.com',gotyme:'gotyme.com.ph',maya:'maya.ph',palawan:'palawanpay.com',paypal:'paypal.com',maribank:'maribank.ph',autosweep:'autosweeprfid.com',beep:'beep.com.ph',grabpay:'grab.com',hellomoney:'aub.com.ph',hellopagibig:'pagibigfund.gov.ph',joyridepay:'joyride.com.ph',marcopay:'marcopay.com',mcash:'mlhuillier.com',pandapay:'foodpanda.ph',payoneer:'payoneer.com',peddlr:'peddlr.io',raketph:'raket.ph',shopback:'shopback.ph',starbucks:'starbucks.com.ph',tripko:'tripko.com.ph',vybe:'bpi.com.ph',afsplai:'afpslai.com',atome:'atome.ph',aub:'aub.com.ph',bankcom:'bankcom.com.ph',banko:'banko.com.ph',bdo:'bdo.com.ph',bankofmakati:'bankofmakati.com.ph',bpi:'bpi.com.ph',cbs:'cbs.com.ph',cebuana:'cebuanalhuillier.com',chinabank:'chinabank.ph',cimb:'cimbbank.com.ph',citysavings:'citysavings.com.ph',cooperativebank:'coopbank.com.ph',ctbc:'ctbcbank.com.ph',dbp:'dbp.ph',diskartech:'diskartech.ph',eastwest:'eastwestbanker.com',farmbank:'farmbank.com.ph',hsbc:'hsbc.com.ph',komo:'komo.ph',landbank:'landbank.com',maybank:'maybank.com.ph',metrobank:'metrobank.com.ph',netbank:'netbank.ph',ofbank:'ofbank.com.ph',ownbank:'ownbank.com.ph',pagibig:'pagibigfund.gov.ph',pbb:'pbb.com.ph',pbcom:'pbcom.com.ph',pnb:'pnb.com.ph',psbank:'psbank.com.ph',rcbc:'rcbc.com',ruralbank:'bsp.gov.ph',salmon:'salmon.ph',securitybank:'securitybank.com',singlife:'singlife.com',tonik:'tonikbank.com',unionbank:'unionbankph.com',uniondigital:'uniondigitalbank.io',unobank:'unobank.asia',wise:'wise.com'};
+        const type=String(a.type||'').toLowerCase();
+        if(existingLogo?.src)logo.src=existingLogo.src;
+        else if(type==='cash')logo.src='assets/logos/cash.svg';
+        else if(domainByType[type])logo.src='https://www.google.com/s2/favicons?domain='+domainByType[type]+'&sz=128';
+        else logo.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#7e22ce"/><text x="24" y="31" text-anchor="middle" font-size="22" font-family="sans-serif" fill="white">'+String(name).charAt(0).toUpperCase()+'</text></svg>');
+        logo.onerror=()=>{logo.onerror=null;logo.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#7e22ce"/><text x="24" y="31" text-anchor="middle" font-size="22" font-family="sans-serif" fill="white">'+String(name).charAt(0).toUpperCase()+'</text></svg>');};
         card.innerHTML='<div class="kt-all-card-main"><div class="kt-all-card-copy"><span class="kt-type-pill">'+safe(kind(a))+'</span><strong>'+safe(name)+'</strong><small class="kt-feature-muted">Open account</small></div></div><div class="kt-all-card-balance">'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(a.balance||0))+'</div>';
-        const main=card.querySelector('.kt-all-card-main');
-        if(logo){logo.className='kt-all-card-logo';logo.removeAttribute('style');main.insertBefore(logo,main.firstChild);}
+        const main=card.querySelector('.kt-all-card-main');main.insertBefore(logo,main.firstChild);
         card.addEventListener('click',()=>{
           document.querySelector('[data-page="accounts"]')?.click();
           const target=Array.from(document.querySelectorAll('.kt-account-card')).find(x=>x.dataset.accountId===String(a.id));
