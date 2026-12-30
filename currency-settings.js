@@ -50,9 +50,13 @@ const format=(amount,code=get())=>{
 window.ktGetCurrency=get;
 window.ktFormatMoney=format;
 window.ktCurrencyList=currencies;
-const select=document.getElementById('ktCurrencySelect');
-if(select){
+function initializeCurrencySettings(){
+ const select=document.getElementById('ktCurrencySelect');
+ if(!select||select.dataset.currencyInitialized==='true')return;
+ select.dataset.currencyInitialized='true';
  const preview=document.getElementById('ktCurrencyPreview');
+ const status=document.getElementById('ktCurrencyStatus');
+ const button=document.getElementById('ktSaveCurrency');
  const updatePreview=()=>{
   const item=currencies.find(([code])=>code===select.value)||currencies.find(([code])=>code==='PHP');
   if(preview)preview.textContent=item[2]+'  '+item[0]+' · '+item[1];
@@ -61,12 +65,17 @@ if(select){
  select.value=get();
  updatePreview();
  select.addEventListener('change',updatePreview);
- document.getElementById('ktSaveCurrency')?.addEventListener('click',()=>{
-  const code=select.value;if(!currencies.some(x=>x[0]===code))return;
-  localStorage.setItem(KEY,code);
-  document.getElementById('ktCurrencyStatus').textContent='Currency updated to '+code+'. Refreshing your dashboard…';
+ button?.addEventListener('click',()=>{
+  const code=String(select.value||'PHP').toUpperCase();
+  if(!supportedCodes.has(code)){if(status)status.textContent='Please choose a supported currency.';return;}
+  try{localStorage.setItem(KEY,code);}catch(error){if(status)status.textContent='Could not save currency on this device.';return;}
+  if(get()!==code){if(status)status.textContent='Currency could not be saved. Check your browser storage settings.';return;}
+  if(status)status.textContent='Currency updated to '+code+'.';
   window.dispatchEvent(new CustomEvent('kt-currency-changed',{detail:{currency:code}}));
-  window.location.reload();
+  window.dispatchEvent(new CustomEvent('krynttrack:currency-changed',{detail:{currency:code}}));
+  if(typeof window.renderDashboard==='function')window.renderDashboard();
  });
 }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initializeCurrencySettings,{once:true});
+else initializeCurrencySettings();
 })();
