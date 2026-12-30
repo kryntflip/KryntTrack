@@ -187,8 +187,9 @@
   const txSave = list => localStorage.setItem(txKey, JSON.stringify(list));
   const save = () => localStorage.setItem(accountKey, JSON.stringify(accounts));
 
+  const currencyCode = () => window.ktGetCurrency ? window.ktGetCurrency() : 'PHP';
   const money = value =>
-    window.ktFormatMoney ? window.ktFormatMoney(value) : '₱' + Number(value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    window.ktFormatMoney ? window.ktFormatMoney(value) : currencyCode() + ' ' + Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const account = id =>
     accounts.find(item => String(item.id) === String(id));
@@ -427,7 +428,7 @@
           <input id="ktAccountNickname"
             maxlength="30" placeholder="e.g. Personal GCash">
 
-          <label>Current balance (₱)</label>
+          <label>Current balance (${currencyCode()})</label>
           <input id="ktAccountBalance"
             type="number" min="0" step="0.01" required>
 
@@ -1234,7 +1235,7 @@
           <label>${isTransfer ? 'Note (optional)' : 'Description (optional)'}</label>
           <input name="text" maxlength="80"
             value="${safe(isTransfer ? note : item.description)}">
-          <label>Amount (₱)</label>
+          <label>Amount (${currencyCode()})</label>
           <input name="amount" type="number" min="0.01" step="0.01"
             required value="${Number(item.amount)}">
           ${isTransfer ? `
