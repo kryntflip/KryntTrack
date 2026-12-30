@@ -633,7 +633,7 @@
 
     const token = sessionData.session.access_token;
     accountUserId = sessionData.session.user.id;
-    accountName = sessionStorage.getItem("kryntTrackUsername") || "User";
+    accountName = sessionStorage.getItem("kryntTrackUsername") || sessionData.session.user.user_metadata?.username || "User";
     accountRole = sessionData.session.user.app_metadata?.role === "admin" ? "Admin" : "User";
     localStorage.setItem(MODE_KEY, "account");
 
@@ -652,28 +652,34 @@
     installCloudStorageSync();
     mountSessionControl();
 
-    // Start identity verification and the latest cloud-data fetch together.
-    const statusPromise = callEdge("account-status", {}, token);
-    const cloudPromise = client.from("kt_user_data").select("data").eq("user_id", accountUserId).maybeSingle();
-    const [statusData, cloudResult] = await Promise.all([statusPromise, cloudPromise]);
-    if (statusData.banned) {
-      await forceBannedLogout(statusData);
-      return false;
-    }
-    if (cloudResult.error) throw cloudResult.error;
+    // Finish the visible dashboard startup from the account-scoped local cache.
+    // Network verification and cloud refresh continue in the background.
+    window.KryntAuthUserId = accountUserId;
+    const statusPromise = callEdge("account-status", {}, token).then(async statusData => {
+      if (statusData.banned) {
+        await forceBannedLogout(statusData);
+        return;
+      }
+      startBanMonitor();
+      accountName = statusData.username || accountName || "User";
+      sessionStorage.setItem("kryntTrackUsername", accountName);
+      mountSessionControl();
+      if (!localStorage.getItem("kryntTrackProfileUsername")) localStorage.setItem("kryntTrackProfileUsername", accountName);
+      await renderAccountSettings(statusData);
+    }).catch(error => console.error("KryntTrack account verification:", error));
 
-    startBanMonitor();
-    accountName = statusData.username || accountName || "User";
-    sessionStorage.setItem("kryntTrackUsername", accountName);
-    const saved = cloudResult.data?.data && typeof cloudResult.data.data === "object" ? cloudResult.data.data : {};
-    Object.entries(saved).forEach(([key, value]) => {
-      if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
-    });
-    try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(saved)); } catch (cacheError) { console.warn("KryntTrack local cache save skipped:", cacheError); }
+    const cloudPromise = client.from("kt_user_data").select("data").eq("user_id", accountUserId).maybeSingle().then(cloudResult => {
+      if (cloudResult.error) throw cloudResult.error;
+      const saved = cloudResult.data?.data && typeof cloudResult.data.data === "object" ? cloudResult.data.data : {};
+      Object.entries(saved).forEach(([key, value]) => {
+        if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
+      });
+      try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(saved)); } catch (cacheError) { console.warn("KryntTrack local cache save skipped:", cacheError); }
+      window.dispatchEvent(new CustomEvent("krynttrack:cloud-data-loaded"));
+    }).catch(error => console.error("KryntTrack cloud refresh:", error));
 
-    mountSessionControl();
-    if (!localStorage.getItem("kryntTrackProfileUsername")) localStorage.setItem("kryntTrackProfileUsername", accountName);
-    await renderAccountSettings(statusData);
+    // Keep references for diagnostics without blocking the initial page render.
+    window.KryntTrackStartupTasks = Promise.allSettled([statusPromise, cloudPromise]);
     return true;
   }
 
