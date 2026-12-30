@@ -2480,3 +2480,8 @@ body[data-theme="pink"] .support-copy-button.is-copied{color:#16834b!important;b
 .super-krynt-avatar .super-krynt-female-svg { display:none !important; }
 body[data-theme="pink"] .super-krynt-avatar .super-krynt-male-svg { display:none !important; }
 body[data-theme="pink"] .super-krynt-avatar .super-krynt-female-svg { display:block !important; }
+
+
+/* Pink Mode brand wordmark: keep the original Krynt (white) + Track (pink) styling. */
+body[data-theme="pink"] .sidebar-brand h2 { color:#ffffff !important; }
+body[data-theme="pink"] .sidebar-brand h2 span { color:#f9a8d4 !important; }
