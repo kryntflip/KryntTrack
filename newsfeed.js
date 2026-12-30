@@ -72,7 +72,7 @@ function makePicker(target,x,y,table,keyCol,keyId,onDone){
 removePicker();
 const picker=document.createElement('div');picker.className='kt-nf-picker';picker.setAttribute('role','group');picker.setAttribute('aria-label','Choose a reaction');
 kinds.forEach(([key,emoji,label])=>{const b=document.createElement('button');b.type='button';b.dataset.reaction=key;b.textContent=emoji;b.title=label;b.setAttribute('aria-label',label);picker.append(b);});
-picker.style.left=Math.max(8,Math.min(x-25,innerWidth-270))+'px';
+picker.style.left=Math.max(8,Math.min(x-135,innerWidth-270))+'px';
 picker.style.top=Math.max(8,Math.min(y-65,innerHeight-62))+'px';
 document.body.append(picker);activePicker=picker;
 let choice=null;
