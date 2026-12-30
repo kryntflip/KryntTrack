@@ -2943,3 +2943,11 @@ body[data-theme="pink"] .kt-chat-action-menu button{background:#f9e6ef!important
 body[data-theme="pink"] .kt-chat-action-menu button.active{background:#d65b91!important;color:#fff!important}
 body[data-theme="pink"] .kt-chat-reaction-chip{background:#f9e6ef!important;color:#873c5c!important;border-color:#e5b5ca!important}
 body[data-theme="pink"] .kt-chat-reaction-chip.selected{background:#f0cbd9!important;color:#8f2456!important;border-color:#d65b91!important}
+
+/* Chat screen spacing and notification feedback */
+.kt-fc-recent-heading{margin-top:12px;color:var(--text);font-size:11px;font-weight:800;letter-spacing:.35px}
+#ktNotificationsStatus{min-height:14px;margin:0 0 8px}
+.kt-notification-card:active{transform:scale(.995)}
+.kt-fc-chat-head strong{font-size:15px}
+.kt-fc-chat-head .kt-role-badge{margin-left:7px}
+@media(max-width:720px){.kt-fc-panel{padding:13px}.kt-fc-wrap{gap:12px}.kt-fc-recent-heading{margin-top:9px}}
