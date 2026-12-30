@@ -363,7 +363,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
 });
 
 /* =====================================
-   POINT OF SALE — INVENTORY LINKED CHECKOUT
+   POINT OF SALE — INVENTORY LINKED CHECKOUT + RECEIPTS
 ===================================== */
 (function initializeKryntPos(){
  const form=document.getElementById("ktPosAddForm");if(!form)return;
@@ -373,18 +373,76 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const read=key=>{try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[];}catch(_){return[];}};
  const write=(key,v)=>localStorage.setItem(key,JSON.stringify(v));
+ const status=(message,error=false)=>{const el=$("ktPosStatus");if(el){el.textContent=message;el.style.color=error?"#fb7185":"var(--muted)";}};
+ function receiptMarkup(sale){
+  const date=new Date(sale.createdAt);
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt '+safe(sale.receiptNo)+'</title><style>'+
+  'body{font:13px Arial,sans-serif;color:#111;margin:0;padding:24px}.receipt{max-width:360px;margin:auto}.center{text-align:center}.muted{color:#555}.line{border-top:1px dashed #777;margin:12px 0}.row{display:flex;justify-content:space-between;gap:12px;margin:7px 0}.item{margin:10px 0}.item small{display:block;color:#555;margin-top:3px}h2{margin:0 0 5px}h3{margin:14px 0 8px}.total{font-size:18px;font-weight:bold}.foot{margin-top:22px;text-align:center;font-size:12px;color:#555}@media print{body{padding:0}.receipt{max-width:none;width:72mm;margin:0 auto}}'+
+  '</style></head><body><main class="receipt"><header class="center"><h2>KryntTrack POS</h2><div class="muted">OFFICIAL SALES RECEIPT</div></header><div class="line"></div>'+
+  '<div class="row"><span>Receipt No.</span><strong>'+safe(sale.receiptNo||sale.id)+'</strong></div>'+
+  '<div class="row"><span>Date</span><span>'+safe(date.toLocaleString("en-PH"))+'</span></div>'+
+  '<div class="row"><span>Cashier</span><span>'+safe(sale.cashier||username)+'</span></div>'+
+  '<div class="row"><span>Customer</span><span>'+safe(sale.customer||"Walk-in Customer")+'</span></div><div class="line"></div>'+
+  '<h3>Items</h3>'+sale.items.map(x=>'<div class="item"><div class="row"><strong>'+safe(x.name)+'</strong><strong>'+cash(x.price*x.quantity)+'</strong></div><small>'+Number(x.quantity)+' × '+cash(x.price)+'</small></div>').join("")+
+  '<div class="line"></div><div class="row total"><span>TOTAL</span><span>'+cash(sale.total)+'</span></div>'+
+  '<div class="row"><span>Payment</span><span>'+safe(sale.paymentMethod||"Cash")+'</span></div>'+
+  (sale.paymentReference?'<div class="row"><span>Reference</span><span>'+safe(sale.paymentReference)+'</span></div>':"")+
+  '<div class="row"><span>Amount received</span><span>'+cash(sale.amountReceived??sale.total)+'</span></div>'+
+  '<div class="row"><span>Change</span><span>'+cash(sale.change??0)+'</span></div>'+
+  '<div class="line"></div><div class="foot">Thank you for your purchase!<br>Powered by KryntTrack</div></main><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>';
+ }
+ function printReceipt(sale){
+  const win=window.open("","_blank","width=480,height=720");
+  if(!win){status("Allow pop-ups to print the receipt.",true);return;}
+  win.document.open();win.document.write(receiptMarkup(sale));win.document.close();
+ }
  function render(){
   const select=$("ktPosProduct"),items=read(inventoryKey);if(!select)return;
-  const prev=select.value;select.innerHTML=items.filter(p=>Number(p.quantity)>0).map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+' · '+cash(p.price)+' · Stock '+Number(p.quantity)+'</option>').join("")||'<option value="">No products in stock</option>';
+  const prev=select.value;
+  select.innerHTML=items.filter(p=>Number(p.quantity)>0).map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+' · '+cash(p.price)+' · Stock '+Number(p.quantity)+'</option>').join("")||'<option value="">No products in stock</option>';
   if(items.some(p=>String(p.id)===prev&&Number(p.quantity)>0))select.value=prev;
-  const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);$("ktPosTotal").textContent=cash(total);$("ktPosCheckout").disabled=!cart.length;
-  $("ktPosCart").innerHTML=cart.length?cart.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="flex:1;min-width:0"><strong>'+safe(x.name)+'</strong><small style="display:block;color:var(--muted)">'+x.quantity+' × '+cash(x.price)+'</small></div><strong>'+cash(x.price*x.quantity)+'</strong><button type="button" class="danger-button" data-pos-remove="'+safe(x.id)+'">×</button></div>').join(""):'<p style="color:var(--muted)">Your cart is empty.</p>';
-  const sales=read(salesKey),today=new Date().toLocaleDateString("en-CA");$("ktPosToday").textContent=cash(sales.filter(s=>new Date(s.createdAt).toLocaleDateString("en-CA")===today).reduce((sum,s)=>sum+Number(s.total||0),0));$("ktPosCount").textContent=String(sales.length);
-  $("ktPosHistory").innerHTML=sales.length?sales.slice(0,25).map(s=>'<article style="border:1px solid var(--border);border-radius:10px;padding:11px"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Sale #'+safe(String(s.id).slice(0,8))+'</strong><strong>'+cash(s.total)+'</strong></div><small style="display:block;color:var(--muted);margin-top:5px">'+new Date(s.createdAt).toLocaleString()+' · '+s.items.reduce((n,x)=>n+x.quantity,0)+' item(s)</small><small style="display:block;color:var(--muted)">'+s.items.map(x=>safe(x.name)+' × '+x.quantity).join(", ")+'</small></article>').join(""):'<p style="color:var(--muted)">No sales recorded yet.</p>';
+  const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+  $("ktPosTotal").textContent=cash(total);$("ktPosCheckout").disabled=!cart.length;
+  $("ktPosCart").innerHTML=cart.length?cart.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="flex:1;min-width:0"><strong>'+safe(x.name)+'</strong><small style="display:block;color:var(--muted)">'+x.quantity+' × '+cash(x.price)+'</small></div><strong>'+cash(x.price*x.quantity)+'</strong><button type="button" class="danger-button" data-pos-remove="'+safe(x.id)+'">Remove</button></div>').join(""):'<p style="color:var(--muted)">Your cart is empty.</p>';
+  const sales=read(salesKey),today=new Date().toLocaleDateString("en-CA");
+  $("ktPosToday").textContent=cash(sales.filter(s=>new Date(s.createdAt).toLocaleDateString("en-CA")===today).reduce((sum,s)=>sum+Number(s.total||0),0));
+  $("ktPosCount").textContent=String(sales.length);
+  $("ktPosHistory").innerHTML=sales.length?sales.slice(0,40).map(s=>'<article style="border:1px solid var(--border);border-radius:10px;padding:11px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+safe(s.receiptNo||("Sale #"+String(s.id).slice(0,8)))+'</strong><strong>'+cash(s.total)+'</strong></div><small style="display:block;color:var(--muted);margin-top:5px">'+new Date(s.createdAt).toLocaleString("en-PH")+' · '+(s.items||[]).reduce((n,x)=>n+Number(x.quantity||0),0)+' item(s) · '+safe(s.paymentMethod||"Cash")+'</small><small style="display:block;color:var(--muted);margin:5px 0">'+(s.items||[]).map(x=>safe(x.name)+' × '+x.quantity).join(", ")+'</small><button type="button" class="primary-button" data-pos-print="'+safe(s.id)+'">Print receipt</button></article>').join(""):'<p style="color:var(--muted)">No sales recorded yet.</p>';
+  const method=$("ktPosPaymentMethod")?.value||"Cash";
+  const cashGroup=$("ktPosCashGroup");if(cashGroup)cashGroup.hidden=method!=="Cash";
  }
- form.addEventListener("submit",e=>{e.preventDefault();const id=$("ktPosProduct").value,qty=Number($("ktPosQuantity").value),p=read(inventoryKey).find(x=>String(x.id)===id);if(!p||!Number.isInteger(qty)||qty<1){$("ktPosStatus").textContent="Choose a valid product and quantity.";return;}const line=cart.find(x=>String(x.id)===id),wanted=(line?.quantity||0)+qty;if(wanted>Number(p.quantity)){$("ktPosStatus").textContent="Not enough stock available.";return;}if(line)line.quantity=wanted;else cart.push({id:p.id,name:p.name,price:Number(p.price),quantity:qty});$("ktPosQuantity").value="1";$("ktPosStatus").textContent="Added to cart.";render();});
+ form.addEventListener("submit",e=>{
+  e.preventDefault();const id=$("ktPosProduct").value,qty=Number($("ktPosQuantity").value),p=read(inventoryKey).find(x=>String(x.id)===id);
+  if(!p||!Number.isInteger(qty)||qty<1){status("Choose a valid product and quantity.",true);return;}
+  const line=cart.find(x=>String(x.id)===id),wanted=(line?.quantity||0)+qty;
+  if(wanted>Number(p.quantity)){status("Not enough stock available.",true);return;}
+  if(line)line.quantity=wanted;else cart.push({id:p.id,name:p.name,price:Number(p.price),quantity:qty});
+  $("ktPosQuantity").value="1";status("Added to cart.");render();
+ });
  $("ktPosCart").addEventListener("click",e=>{const b=e.target.closest("[data-pos-remove]");if(!b)return;cart=cart.filter(x=>String(x.id)!==b.dataset.posRemove);render();});
- $("ktPosCheckout").addEventListener("click",()=>{if(!cart.length)return;const inventory=read(inventoryKey);for(const line of cart){const p=inventory.find(x=>String(x.id)===String(line.id));if(!p||Number(p.quantity)<line.quantity){$("ktPosStatus").textContent="Stock changed. Please check the inventory and try again.";return;}}for(const line of cart){const p=inventory.find(x=>String(x.id)===String(line.id));p.quantity=Number(p.quantity)-line.quantity;}const total=cart.reduce((sum,x)=>sum+x.price*x.quantity,0),sales=read(salesKey);sales.unshift({id:crypto.randomUUID(),createdAt:new Date().toISOString(),items:cart.map(x=>({...x})),total});write(inventoryKey,inventory);write(salesKey,sales);cart=[];$("ktPosStatus").textContent="Sale completed. Inventory stock was updated.";render();});
+ $("ktPosPaymentMethod")?.addEventListener("change",render);
+ $("ktPosCheckout").addEventListener("click",()=>{
+  if(!cart.length)return;
+  const inventory=read(inventoryKey);
+  for(const line of cart){const p=inventory.find(x=>String(x.id)===String(line.id));if(!p||Number(p.quantity)<line.quantity){status("Stock changed. Please check the inventory and try again.",true);return;}}
+  const subtotal=cart.reduce((sum,x)=>sum+x.price*x.quantity,0);
+  const paymentMethod=$("ktPosPaymentMethod")?.value||"Cash";
+  const receivedInput=Number($("ktPosAmountReceived")?.value||0);
+  const amountReceived=paymentMethod==="Cash"?receivedInput:subtotal;
+  if(paymentMethod==="Cash"&&(!Number.isFinite(amountReceived)||amountReceived<subtotal)){status("Amount received must be equal to or greater than the total.",true);return;}
+  const customer=$("ktPosCustomer")?.value.trim()||"Walk-in Customer";
+  const paymentReference=$("ktPosPaymentReference")?.value.trim()||"";
+  for(const line of cart){const p=inventory.find(x=>String(x.id)===String(line.id));p.quantity=Number(p.quantity)-line.quantity;}
+  const sales=read(salesKey),now=new Date(),id=crypto.randomUUID();
+  const day=now.toISOString().slice(0,10).replace(/-/g,"");
+  const todayCount=sales.filter(s=>String(s.receiptNo||"").startsWith("KT-"+day)).length+1;
+  const sale={id,receiptNo:"KT-"+day+"-"+String(todayCount).padStart(4,"0"),createdAt:now.toISOString(),cashier:username,customer,paymentMethod,paymentReference,items:cart.map(x=>({...x})),subtotal,total:subtotal,amountReceived,change:Math.max(0,amountReceived-subtotal)};
+  try{write(inventoryKey,inventory);sales.unshift(sale);write(salesKey,sales);}catch(error){status("Could not save this sale on this device. Check available storage and try again.",true);return;}
+  cart=[];$("ktPosQuantity").value="1";if($("ktPosAmountReceived"))$("ktPosAmountReceived").value="";if($("ktPosCustomer"))$("ktPosCustomer").value="";if($("ktPosPaymentReference"))$("ktPosPaymentReference").value="";
+  status("Sale completed. Stock updated and receipt "+sale.receiptNo+" saved.");
+  render();printReceipt(sale);
+ });
+ $("ktPosHistory").addEventListener("click",e=>{const b=e.target.closest("[data-pos-print]");if(!b)return;const sale=read(salesKey).find(s=>String(s.id)===b.dataset.posPrint);if(sale)printReceipt(sale);});
  window.addEventListener("storage",e=>{if(e.key===inventoryKey||e.key===salesKey)render();});
  window.addEventListener("kt-currency-changed",render);
  render();
