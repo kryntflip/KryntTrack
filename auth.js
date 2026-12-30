@@ -619,16 +619,7 @@
       const { data: sessionData } = await client.auth.getSession();
       if (sessionData.session) await client.auth.signOut();
       restoreGuestSnapshot();
-      let guestUsername = localStorage.getItem("kryntTrackProfileUsername") || "";
-      if (!/^Guest[0-9]+$/.test(guestUsername)) {
-        const { data: allocatedUsername, error: allocationError } =
-          await client.rpc("kt_allocate_guest_username");
-        if (allocationError || !allocatedUsername) {
-          throw new Error("A guest username could not be assigned. Please refresh and try again.");
-        }
-        guestUsername = allocatedUsername;
-        localStorage.setItem("kryntTrackProfileUsername", guestUsername);
-      }
+      const guestUsername = localStorage.getItem("kryntTrackProfileUsername") || "Guest";
       accountName = guestUsername;
       sessionStorage.setItem("kryntTrackUsername", guestUsername);
       document.body.dataset.ktMode = "guest";
