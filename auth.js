@@ -366,15 +366,18 @@
   let accountName = "User";
   let accountRole = "User";
   let accountIsPremium = false;
+  let accountPremiumNumber = null;
   let entitlementMonitor = null;
 
   async function refreshEntitlement() {
     if (!accountUserId || localStorage.getItem(MODE_KEY) !== "account") return false;
-    const { data, error } = await client.from("kt_account_entitlements").select("is_premium").eq("user_id", accountUserId).maybeSingle();
+    const { data, error } = await client.from("kt_account_entitlements").select("is_premium,premium_number").eq("user_id", accountUserId).maybeSingle();
     if (error) throw error;
     const nextPremium = data?.is_premium === true;
-    const changed = nextPremium !== accountIsPremium;
+    const nextPremiumNumber = data?.premium_number || null;
+    const changed = nextPremium !== accountIsPremium || nextPremiumNumber !== accountPremiumNumber;
     accountIsPremium = nextPremium;
+    accountPremiumNumber = nextPremiumNumber;
     const sessionResult = await client.auth.getSession();
     const isAdmin = sessionResult.data?.session?.user?.app_metadata?.role === "admin";
     accountRole = isAdmin ? "Admin" : (accountIsPremium ? "Premium" : "User");
@@ -382,7 +385,7 @@
     if (changed) {
       mountSessionControl();
       window.dispatchEvent(new CustomEvent("krynttrack:account-slots-updated"));
-      window.dispatchEvent(new CustomEvent("krynttrack:entitlement-updated", { detail: { isPremium: accountIsPremium, role: accountRole } }));
+      window.dispatchEvent(new CustomEvent("krynttrack:entitlement-updated", { detail: { isPremium: accountIsPremium, role: accountRole, premiumNumber: accountPremiumNumber } }));
     }
     return accountIsPremium;
   }
@@ -513,6 +516,7 @@
         <h3>Account &amp; Recovery</h3>
         <p class="settings-description">Your records are synced to your KryntTrack account. Bind and verify an email address so you can recover your password if you forget it.</p>
         <div class="settings-row"><span>Username</span><strong id="ktAccountUsername"></strong></div>
+        <div class="settings-row"><span>Premium membership</span><strong id="ktPremiumMembershipNumber">Not a Premium member</strong></div>
         <div class="settings-row"><span>Bound email</span><strong id="ktRecoveryCurrent"></strong></div>
         <div class="kt-recovery-row">
           <input id="ktRecoveryEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter an email address to bind">
@@ -522,6 +526,8 @@
         <p class="kt-account-status" id="ktCloudStatus" role="status" aria-live="polite">Your account data is securely synced to the cloud.</p>
         <div class="backup-actions"><button class="danger-button" type="button" id="ktAccountSignOut">Log Out</button></div>`;
       section.querySelector("#ktAccountUsername").textContent = statusData.username || accountName;
+      const premiumMembership = section.querySelector("#ktPremiumMembershipNumber");
+      premiumMembership.textContent = accountIsPremium && accountPremiumNumber ? "Premium User " + String(accountPremiumNumber).padStart(3, "0") : "Not a Premium member";
       const currentEmail = section.querySelector("#ktRecoveryCurrent");
       if (statusData.emailExact) {
         currentEmail.innerHTML = "";
@@ -844,6 +850,13 @@
 
     setMessage(message, "The link type is not recognized. Return to KryntTrack and request a new email.", true);
   }
+
+  window.addEventListener("krynttrack:entitlement-updated", event => {
+    const node = document.getElementById("ktPremiumMembershipNumber");
+    if (node) node.textContent = event.detail?.isPremium && event.detail?.premiumNumber
+      ? "Premium User " + String(event.detail.premiumNumber).padStart(3, "0")
+      : "Not a Premium member";
+  });
 
   window.KryntAuth = {
     client,
