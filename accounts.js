@@ -1494,6 +1494,12 @@
     }
   }
 
+  window.addEventListener('krynttrack:cloud-data-loaded', () => {
+    accounts = read(accountKey).filter(item => services[item.type]);
+    renderAccounts();
+    if (typeof window.renderDashboard === 'function') window.renderDashboard();
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
