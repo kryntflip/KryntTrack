@@ -129,6 +129,7 @@ document.addEventListener("keydown", event => {
     const summary = $("websiteRatingSummary");
     const submit = $("websiteRatingSubmit");
     const client = window.KryntAuth?.client;
+    const guestMode = localStorage.getItem("kryntTrackAccessMode") === "guest";
     let selectedStars = 0;
     let loaded = false;
     let hasExistingReview = false;
@@ -149,15 +150,15 @@ document.addEventListener("keydown", event => {
 
     starWrap.addEventListener("click", event => {
         const button = event.target.closest("[data-rating]");
-        if (!button) return;
+        if (!button || hasExistingReview) return;
         selectedStars = Number(button.dataset.rating);
         paintStars();
     });
 
     async function loadReviews() {
         if (!client) {
-            summary.textContent = "Public reviews are unavailable in Guest Mode. Sign in to submit a rating.";
-            list.innerHTML = '<p style="color:var(--muted);">Please sign in to access community reviews.</p>';
+            summary.textContent = "Public reviews are temporarily unavailable.";
+            list.innerHTML = '<p style="color:var(--muted);">Please refresh and try again.</p>';
             return;
         }
         summary.textContent = "Loading public reviews…";
@@ -184,22 +185,54 @@ document.addEventListener("keydown", event => {
                         '<small style="color:var(--muted);">' + escapeHTML(date) + '</small></article>';
                 }).join("");
             }
-            const { data: sessionData } = await client.auth.getSession();
-            const currentUserId = sessionData.session?.user?.id;
-            if (currentUserId) {
-                const { data: ownReview, error: ownReviewError } = await client
-                    .from("kt_website_ratings")
-                    .select("stars,comment")
-                    .eq("user_id", currentUserId)
-                    .maybeSingle();
-                if (ownReviewError) throw ownReviewError;
-                if (ownReview) {
-                    hasExistingReview = true;
-                    selectedStars = Number(ownReview.stars);
-                    commentInput.value = ownReview.comment || "";
-                    submit.textContent = "Update Rating";
-                    paintStars();
+
+            hasExistingReview = false;
+            if (guestMode) {
+                const guestUsername = sessionStorage.getItem("kryntTrackUsername") || "";
+                if (/^Guest[0-9]+$/.test(guestUsername)) {
+                    const { data: ownReview, error: ownReviewError } = await client
+                        .from("kt_website_ratings")
+                        .select("stars,comment")
+                        .eq("username", guestUsername)
+                        .is("user_id", null)
+                        .maybeSingle();
+                    if (ownReviewError) throw ownReviewError;
+                    if (ownReview) {
+                        hasExistingReview = true;
+                        selectedStars = Number(ownReview.stars);
+                        commentInput.value = ownReview.comment || "";
+                        submit.textContent = "Already Rated";
+                        submit.disabled = true;
+                        status.textContent = "This guest account has already submitted its rating.";
+                        paintStars();
+                    } else {
+                        submit.disabled = false;
+                        submit.textContent = "Submit Rating";
+                        status.textContent = "You are rating as " + guestUsername + ".";
+                    }
+                } else {
+                    submit.disabled = true;
+                    status.textContent = "Your guest username is still loading. Refresh and try again.";
                 }
+            } else {
+                const { data: sessionData } = await client.auth.getSession();
+                const currentUserId = sessionData.session?.user?.id;
+                if (currentUserId) {
+                    const { data: ownReview, error: ownReviewError } = await client
+                        .from("kt_website_ratings")
+                        .select("stars,comment")
+                        .eq("user_id", currentUserId)
+                        .maybeSingle();
+                    if (ownReviewError) throw ownReviewError;
+                    if (ownReview) {
+                        hasExistingReview = true;
+                        selectedStars = Number(ownReview.stars);
+                        commentInput.value = ownReview.comment || "";
+                        submit.textContent = "Update Rating";
+                        paintStars();
+                    }
+                }
+                submit.disabled = false;
             }
             loaded = true;
         } catch (error) {
@@ -211,7 +244,7 @@ document.addEventListener("keydown", event => {
     form.addEventListener("submit", async event => {
         event.preventDefault();
         if (!client) {
-            status.textContent = "Please sign in to submit a rating.";
+            status.textContent = "Ratings are temporarily unavailable. Please try again later.";
             return;
         }
         const stars = selectedStars;
@@ -228,22 +261,37 @@ document.addEventListener("keydown", event => {
         submit.textContent = "Submitting…";
         status.textContent = "Saving your public review…";
         try {
-            const { data: sessionData, error: sessionError } = await client.auth.getSession();
-            if (sessionError) throw sessionError;
-            const userId = sessionData.session?.user?.id;
-            if (!userId) throw new Error("Your session expired. Please sign in again.");
-            const { error } = await client.from("kt_website_ratings").upsert({
-                user_id: userId, stars, comment
-            }, { onConflict: "user_id" });
-            if (error) throw error;
-            hasExistingReview = true;
-            status.textContent = "Your rating has been published. You can update it anytime.";
-            await loadReviews();
+            if (guestMode) {
+                const guestUsername = sessionStorage.getItem("kryntTrackUsername") || "";
+                if (!/^Guest[0-9]+$/.test(guestUsername)) {
+                    throw new Error("Your guest username is not ready. Refresh and try again.");
+                }
+                const { error } = await client.rpc("kt_submit_guest_website_rating", {
+                    p_username: guestUsername,
+                    p_stars: stars,
+                    p_comment: comment
+                });
+                if (error) throw error;
+                hasExistingReview = true;
+                status.textContent = "Your rating has been published publicly as " + guestUsername + ".";
+                await loadReviews();
+            } else {
+                const { data: sessionData, error: sessionError } = await client.auth.getSession();
+                if (sessionError) throw sessionError;
+                const userId = sessionData.session?.user?.id;
+                if (!userId) throw new Error("Your session expired. Please sign in again.");
+                const { error } = await client.from("kt_website_ratings").upsert({
+                    user_id: userId, stars, comment
+                }, { onConflict: "user_id" });
+                if (error) throw error;
+                hasExistingReview = true;
+                status.textContent = "Your rating has been published. You can update it anytime.";
+                await loadReviews();
+            }
         } catch (error) {
             status.textContent = error.message || "Unable to submit your rating. Please try again.";
-        } finally {
             submit.disabled = false;
-            submit.textContent = hasExistingReview ? "Update Rating" : "Submit Rating";
+            submit.textContent = hasExistingReview ? (guestMode ? "Already Rated" : "Update Rating") : "Submit Rating";
         }
     });
 
