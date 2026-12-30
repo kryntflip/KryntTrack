@@ -83,7 +83,7 @@
         else if(domainByType[type])logo.src='https://www.google.com/s2/favicons?domain='+domainByType[type]+'&sz=128';
         else logo.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#7e22ce"/><text x="24" y="31" text-anchor="middle" font-size="22" font-family="sans-serif" fill="white">'+String(name).charAt(0).toUpperCase()+'</text></svg>');
         logo.onerror=()=>{logo.onerror=null;logo.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#7e22ce"/><text x="24" y="31" text-anchor="middle" font-size="22" font-family="sans-serif" fill="white">'+String(name).charAt(0).toUpperCase()+'</text></svg>');};
-        card.innerHTML='<div class="kt-all-card-main"><div class="kt-all-card-copy"><span class="kt-type-pill">'+safe(kind(a))+'</span><strong>'+safe(name)+'</strong><small class="kt-feature-muted">Open account</small></div></div><div class="kt-all-card-balance">'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(a.balance||0))+'</div>';
+        card.innerHTML='<div class="kt-all-card-main"><div class="kt-all-card-copy"><span class="kt-type-pill">'+safe(kind(a))+'</span><strong>'+safe(name)+'</strong><small class="kt-feature-muted">Open account</small></div></div><div class="kt-all-card-balance">'+(window.ktFormatMoney?window.ktFormatMoney(a.balance):Number(a.balance||0).toFixed(2))+'</div>';
         const main=card.querySelector('.kt-all-card-main');main.insertBefore(logo,main.firstChild);
         card.addEventListener('click',()=>{
           document.querySelector('[data-page="accounts"]')?.click();
@@ -94,6 +94,7 @@
     }
     renderAll();
     document.addEventListener('krynttrack:accounts-updated',renderAll);
+    window.addEventListener('kt-currency-changed',renderAll);
   }
 
   // Suggestions: public reading, authenticated ownership, or private guest edit token.
