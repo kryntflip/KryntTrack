@@ -79,7 +79,6 @@
     }
     renderAll();
     document.addEventListener('krynttrack:accounts-updated',renderAll);
-    const observer=new MutationObserver(renderAll);observer.observe(document.body,{childList:true,subtree:true});
   }
 
   // Suggestions: public reading, authenticated ownership, or private guest edit token.
@@ -134,7 +133,7 @@
         $('ktSuggestionText').value='';status.textContent='Your suggestion has been submitted.';loadSuggestions();
       }catch(err){status.textContent=err.message||'Could not submit suggestion.';}
     });
-    b.addEventListener('click',loadSuggestions);loadSuggestions();
+    b.addEventListener('click',()=>{document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x.id==='suggestions'));document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.toggle('active',x===b));if($('pageTitle'))$('pageTitle').textContent='Suggestions';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');loadSuggestions();});loadSuggestions();
   }
 
 
@@ -143,6 +142,7 @@
   calcNav.type='button';calcNav.id='ktCalculatorNav';calcNav.className='nav-item';calcNav.dataset.page='calculator';
   calcNav.innerHTML='<span class="nav-icon">⌗</span><span>Calculator</span>';
   navBottom?.querySelector('[data-page="suggestions"]')?.insertAdjacentElement('afterend',calcNav);
+  calcNav.addEventListener('click',()=>{document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x.id==='calculator'));document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.toggle('active',x===calcNav));if($('pageTitle'))$('pageTitle').textContent='Calculator';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');});
   const calcSection=document.createElement('section');calcSection.className='page-section';calcSection.id='calculator';
   calcSection.innerHTML='<div class="section-heading"><h2>Calculator</h2></div><div class="kt-feature-panel" style="max-width:420px"><input id="ktCalcDisplay" aria-label="Calculator display" inputmode="decimal" placeholder="0" style="font-size:25px;text-align:right;margin-bottom:12px"><div id="ktCalcKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><p id="ktCalcStatus" class="kt-feature-muted" role="status"></p></div>';
   $('faq')?.insertAdjacentElement('beforebegin',calcSection);
@@ -168,17 +168,25 @@
   }
   display?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();keys.querySelector('button:nth-child(16)')?.click();}});
 
-  // Day 1 login reward: one-time server-side claim; Days 2–7 remain unassigned.
+  // Automatically grant the one-time Day 1 account slot on first authenticated dashboard login.
   if(client && localStorage.getItem('kryntTrackAccessMode')!=='guest'){
     client.auth.getSession().then(async ({data})=>{
       if(!data?.session?.user)return;
-      const {data:ent}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').maybeSingle();
+      const {data:ent,error:readError}=await client.from('kt_account_entitlements').select('base_slots,bonus_slots,day1_claimed_at').maybeSingle();
+      if(readError)return;
       if(ent?.day1_claimed_at)return;
-      const host=$('overview');if(!host||$('ktDay1Reward'))return;
-      const panel=document.createElement('section');panel.id='ktDay1Reward';panel.className='kt-feature-panel';
-      panel.innerHTML='<h3>Daily Login Reward</h3><p class="kt-feature-muted">Day 1: +1 account slot. Days 2–7 are not assigned yet.</p><button class="kt-feature-button primary" id="ktClaimDay1">Claim Day 1 Reward</button><span id="ktRewardStatus" class="kt-feature-muted"></span>';
-      host.insertBefore(panel,host.querySelector('.stats-grid'));
-      $('ktClaimDay1').onclick=async()=>{const btn=$('ktClaimDay1');btn.disabled=true;const {data:claimed,error}=await client.rpc('kt_claim_day1_account_slot');if(error){$('ktRewardStatus').textContent=error.message;btn.disabled=false;return;}const row=Array.isArray(claimed)?claimed[0]:claimed;if(row?.claimed){$('ktRewardStatus').textContent='Reward claimed! You received +1 account slot.';btn.textContent='Day 1 Reward Claimed';window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));}else{$('ktRewardStatus').textContent='Day 1 reward was already claimed.';btn.textContent='Day 1 Reward Claimed';}};
+      const {data:claimed,error}=await client.rpc('kt_claim_day1_account_slot');
+      if(error){console.error('Day 1 reward could not be granted:',error);return;}
+      const row=Array.isArray(claimed)?claimed[0]:claimed;
+      if(row?.claimed){
+        window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));
+        const host=$('overview');
+        if(host&&!$('ktDay1Reward')){
+          const panel=document.createElement('section');panel.id='ktDay1Reward';panel.className='kt-feature-panel';
+          panel.innerHTML='<h3>Daily Login Reward</h3><p class="kt-feature-muted">Day 1 reward received: +1 account slot. Days 2–7 are not assigned yet.</p>';
+          host.insertBefore(panel,host.querySelector('.stats-grid'));
+        }
+      }
     }).catch(()=>{});
   }
 
