@@ -31,6 +31,8 @@
     }
   });
 
+  function parseStoredJson(value) { try { return JSON.parse(value); } catch (_) { return null; } }
+
   const dataKey = key =>
     key.startsWith("kryntTrack") &&
     key !== MODE_KEY &&
