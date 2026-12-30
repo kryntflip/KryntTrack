@@ -5,7 +5,8 @@ const client=window.KryntAuth?.client,host=document.getElementById('ktAffinityAp
 if(!client||!host)return;
 const $=s=>host.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cash=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cash=v=>window.ktFormatMoney?window.ktFormatMoney(v):'PHP '+Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const currencyCode=()=>window.ktGetCurrency?window.ktGetCurrency():'PHP';
 const labels={soulbound:'💞 Soulbound',day_ones:'🤝 Day Ones',besties:'⭐ Besties',confidants:'🫶 Confidants'};
 let me=null,myName='You';
 function say(msg,bad=false){const e=$('#ktAffinityStatus');if(e){e.textContent=msg;e.classList.toggle('error',bad);}}
@@ -18,7 +19,7 @@ function shell(){
     <div class="kt-affinity-field full"><label for="kaName">Goal name</label><input id="kaName" maxlength="80" placeholder="e.g. Summer trip" required></div>
     <div class="kt-affinity-field"><label for="kaRelation">Relationship</label><select id="kaRelation"><option value="soulbound">💞 Soulbound</option><option value="day_ones">🤝 Day Ones</option><option value="besties">⭐ Besties</option><option value="confidants">🫶 Confidants</option></select></div>
     <div class="kt-affinity-field"><label for="kaMode">Savings mode</label><select id="kaMode"><option value="shared">Shared Account — save together</option><option value="separate">Separate Accounts — competition</option></select></div>
-    <div class="kt-affinity-field"><label for="kaTarget">Target amount (₱)</label><input id="kaTarget" type="number" min="1" step=".01" placeholder="10000" required></div>
+    <div class="kt-affinity-field"><label for="kaTarget">Target amount (${currencyCode()})</label><input id="kaTarget" type="number" min="1" step=".01" placeholder="10000" required></div>
     <div class="kt-affinity-field"><label for="kaDate">Target date (optional)</label><input id="kaDate" type="date"></div>
     <div class="kt-affinity-field full"><label for="kaPartner">Invite by exact username</label><input id="kaPartner" maxlength="32" placeholder="Their KryntTrack username" required></div>
     <div class="kt-affinity-field full"><p id="kaHelp" class="kt-affinity-muted">Shared: both members can add savings and withdrawals to one balance.</p></div>
@@ -85,8 +86,8 @@ async function showGoals(goals){
   const due=g.target_date?' · Due '+new Date(g.target_date+'T00:00:00').toLocaleDateString('en-PH'):'';
   return `<article class="kt-affinity-goal"><div class="kt-affinity-goal-head"><div><h3>${esc(g.goal_name)}</h3><p class="kt-affinity-muted">${labels[g.relationship_type]||g.relationship_type} · ${g.mode==='shared'?'Shared Account':'Separate Accounts'}${due}</p></div><span class="kt-affinity-pill">${g.status.toUpperCase()}</span></div><div class="kt-affinity-member-row">${cards||'<span class="kt-affinity-muted">Waiting for invited member to accept.</span>'}</div><div class="kt-affinity-progress"><span style="width:${pct}%"></span></div><p class="kt-affinity-muted">${g.mode==='shared'?'Combined savings: '+cash(combined):'Separate savings balances · target per member: '+cash(target)}</p>${controls}</article>`;
  }).join('');
- box.querySelectorAll('[data-ka-add]').forEach(b=>b.addEventListener('click',()=>{const a=prompt('How much would you like to add? (₱)');if(a!==null)contribution(b.dataset.kaAdd,a,b);}));
- box.querySelectorAll('[data-ka-withdraw]').forEach(b=>b.addEventListener('click',()=>{const a=prompt('How much would you like to withdraw? (₱)');if(a!==null)withdrawal(b.dataset.kaWithdraw,a,b);}));
+ box.querySelectorAll('[data-ka-add]').forEach(b=>b.addEventListener('click',()=>{const a=prompt('How much would you like to add? ('+currencyCode()+')');if(a!==null)contribution(b.dataset.kaAdd,a,b);}));
+ box.querySelectorAll('[data-ka-withdraw]').forEach(b=>b.addEventListener('click',()=>{const a=prompt('How much would you like to withdraw? ('+currencyCode()+')');if(a!==null)withdrawal(b.dataset.kaWithdraw,a,b);}));
 }
 async function init(){
  shell();if(localStorage.getItem('kryntTrackAccessMode')==='guest')return;
