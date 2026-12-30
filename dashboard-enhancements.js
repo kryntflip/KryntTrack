@@ -137,6 +137,37 @@
     b.addEventListener('click',loadSuggestions);loadSuggestions();
   }
 
+
+  // Built-in calculator (safe parser; no eval or dynamic code execution).
+  const calcNav=document.createElement('button');
+  calcNav.type='button';calcNav.id='ktCalculatorNav';calcNav.className='nav-item';calcNav.dataset.page='calculator';
+  calcNav.innerHTML='<span class="nav-icon">⌗</span><span>Calculator</span>';
+  navBottom?.querySelector('[data-page="suggestions"]')?.insertAdjacentElement('afterend',calcNav);
+  const calcSection=document.createElement('section');calcSection.className='page-section';calcSection.id='calculator';
+  calcSection.innerHTML='<div class="section-heading"><h2>Calculator</h2></div><div class="kt-feature-panel" style="max-width:420px"><input id="ktCalcDisplay" aria-label="Calculator display" inputmode="decimal" placeholder="0" style="font-size:25px;text-align:right;margin-bottom:12px"><div id="ktCalcKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><p id="ktCalcStatus" class="kt-feature-muted" role="status"></p></div>';
+  $('faq')?.insertAdjacentElement('beforebegin',calcSection);
+  const display=$('ktCalcDisplay'),keys=$('ktCalcKeys');
+  [['C','clear'],['⌫','back'],['÷','/'],['×','*'],['7','7'],['8','8'],['9','9'],['−','-'],['4','4'],['5','5'],['6','6'],['+','+'],['1','1'],['2','2'],['3','3'],['=','equals'],['0','0'],['.','.'],['(', '('],[')',' )']].forEach(([label,value])=>{
+    const key=document.createElement('button');key.type='button';key.className='kt-feature-button';key.textContent=label;
+    key.addEventListener('click',()=>{
+      if(value==='clear'){display.value='';$('ktCalcStatus').textContent='';return;}
+      if(value==='back'){display.value=display.value.slice(0,-1);return;}
+      if(value==='equals'){try{display.value=String(parseCalc(display.value));$('ktCalcStatus').textContent='';}catch(err){$('ktCalcStatus').textContent=err.message;}return;}
+      display.value+=value.trim();
+    });keys.appendChild(key);
+  });
+  function parseCalc(source){
+    const input=String(source).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+    if(!input.trim()||!/^[0-9+*/().\\s-]+$/.test(input))throw new Error('Enter a valid arithmetic expression.');
+    let i=0;
+    function space(){while(/\\s/.test(input[i]||''))i++;}
+    function factor(){space();if(input[i]==='+'){i++;return factor();}if(input[i]==='-'){i++;return -factor();}if(input[i]==='('){i++;const v=expr();space();if(input[i++]!==')')throw new Error('Missing closing parenthesis.');return v;}const m=input.slice(i).match(/^(?:\\d+\\.?\\d*|\\.\\d+)/);if(!m)throw new Error('Check the expression.');i+=m[0].length;return Number(m[0]);}
+    function term(){let v=factor();while(true){space();const op=input[i];if(op!=='*'&&op!=='/')break;i++;const n=factor();if(op==='/'&&n===0)throw new Error('Cannot divide by zero.');v=op==='*'?v*n:v/n;}return v;}
+    function expr(){let v=term();while(true){space();const op=input[i];if(op!=='+'&&op!=='-')break;i++;const n=term();v=op==='+'?v+n:v-n;}return v;}
+    const result=expr();space();if(i!==input.length||!Number.isFinite(result))throw new Error('Invalid calculation.');return Number(result.toFixed(10));
+  }
+  display?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();keys.querySelector('button:nth-child(16)')?.click();}});
+
   // Day 1 login reward: one-time server-side claim; Days 2–7 remain unassigned.
   if(client && localStorage.getItem('kryntTrackAccessMode')!=='guest'){
     client.auth.getSession().then(async ({data})=>{
