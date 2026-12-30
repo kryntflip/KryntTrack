@@ -94,11 +94,13 @@
     b.innerHTML='<span class="nav-icon">✎</span><span>Suggestions</span>';
     const faq=navBottom.querySelector('[data-page="faq"]');faq?.insertAdjacentElement('beforebegin',b);
     const section=document.createElement('section');section.className='page-section';section.id='suggestions';
-    section.innerHTML='<div class="section-heading"><h2>Suggestions</h2></div><div class="kt-feature-panel"><h3>Share an idea</h3><p class="kt-feature-muted">Guests and registered users can suggest improvements. Please do not include private information.</p><form id="ktSuggestionForm" style="display:grid;gap:10px"><input id="ktSuggestionName" maxlength="40" placeholder="Name (optional)"><textarea id="ktSuggestionText" minlength="5" maxlength="2000" required placeholder="Write your suggestion..."></textarea><button class="kt-feature-button primary" type="submit">Submit Suggestion</button><p id="ktSuggestionStatus" class="kt-feature-muted" role="status"></p></form></div><div class="kt-feature-panel"><h3>Community Suggestions</h3><div id="ktSuggestionList" style="display:grid;gap:10px">Loading suggestions…</div></div>';
+    section.innerHTML='<div class="section-heading"><h2>Suggestions</h2></div><div class="kt-feature-panel"><h3>Share an idea</h3><p class="kt-feature-muted">Guests and registered users can suggest improvements. Please do not include private information.</p><p class="kt-feature-muted" id="ktSuggestionPostingAs"></p><form id="ktSuggestionForm" style="display:grid;gap:10px"><textarea id="ktSuggestionText" minlength="5" maxlength="2000" required placeholder="Write your suggestion..."></textarea><button class="kt-feature-button primary" type="submit">Submit Suggestion</button><p id="ktSuggestionStatus" class="kt-feature-muted" role="status"></p></form></div><div class="kt-feature-panel"><h3>Community Suggestions</h3><div id="ktSuggestionList" style="display:grid;gap:10px">Loading suggestions…</div></div>';
     $('faq')?.insertAdjacentElement('beforebegin',section);
     const guestTokenKey='ktGuestEditToken';
     function guestToken(){let t=localStorage.getItem(guestTokenKey);if(!t){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);t=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(guestTokenKey,t);}return t;}
     const isGuest=localStorage.getItem('kryntTrackAccessMode')==='guest';
+    const suggestionUsername=()=>{const stored=(sessionStorage.getItem('kryntTrackUsername')||'').trim();return stored||'Guest';};
+    $('ktSuggestionPostingAs').textContent='Posting as: '+suggestionUsername();
     async function loadSuggestions(){
       const list=$('ktSuggestionList');if(!client){list.textContent='Suggestions are temporarily unavailable.';return;}
       const {data,error}=await client.from('kt_suggestions').select('id,user_id,username,content,created_at,updated_at').order('created_at',{ascending:false}).limit(100);
@@ -127,7 +129,7 @@
       });
     }
     $('ktSuggestionForm').addEventListener('submit',async e=>{
-      e.preventDefault();const status=$('ktSuggestionStatus');const text=$('ktSuggestionText').value.trim();const name=$('ktSuggestionName').value.trim()||sessionStorage.getItem('kryntTrackUsername')||'Guest';
+      e.preventDefault();const status=$('ktSuggestionStatus');const text=$('ktSuggestionText').value.trim();const name=suggestionUsername();
       if(text.length<5||text.length>2000){status.textContent='Suggestion must be 5 to 2,000 characters.';return;}
       status.textContent='Submitting…';
       try{
