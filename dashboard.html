@@ -486,7 +486,7 @@
                             <p id="ktPremiumPaymentStatus" class="kt-premium-status" role="status" aria-live="polite"></p>
                             <div class="kt-premium-form-actions"><button type="button" class="secondary-button" id="ktCancelPremiumPayment">Cancel</button><button type="submit" class="primary-button" id="ktSendPremiumPayment">Submit for verification</button></div>
                         </form>
-                        <div id="ktPremiumRequestStatus" class="kt-premium-request" hidden><div class="kt-premium-request-icon">✓</div><div class="kt-premium-request-copy"><strong id="ktPremiumRequestTitle">Payment submitted</strong><p id="ktPremiumRequestBody"></p><button type="button" class="secondary-button" id="ktOpenAdminPremiumChat">Open Admin Chat</button></div></div>
+                        <div id="ktPremiumRequestStatus" class="kt-premium-request" hidden><div class="kt-premium-request-icon">✓</div><div class="kt-premium-request-copy"><strong id="ktPremiumRequestTitle">Payment submitted</strong><p id="ktPremiumRequestBody"></p><button type="button" class="secondary-button" id="ktOpenAdminPremiumChat" hidden>Open Admin Chat</button></div></div>
                     </div>
                 </section>
                 <section class="page-section" id="premium-members">
@@ -721,8 +721,8 @@
           if (!ready) return;
           const files = [
             "currency-settings.js?v=20261231-cloud-settings-1",
-            "dashboard.js?v=20261231-premium-directory-fix-4",
-            "pink-theme.js?v=20261231-settings-only-trial-2",
+            "dashboard.js?v=20261231-theme-access-fix-5",
+            "pink-theme.js?v=20261231-theme-access-fix-5",
             "krynt-chat.js?v=sidebar-music-stability-20261230-6",
             "background-music.js?v=20261231-cloud-music-1",
             "accounts.js?v=20261231-premium-slots-1",
@@ -733,11 +733,11 @@
             "global-chat.js?v=social-notifications-roles-20261231-6",
             "social-reactions.js?v=pink-social-reactions-20261231-1",
             "newsfeed.js?v=newsfeed-social-badges-20261231-4",
-            "notifications.js?v=notifications-social-live-20261231-3",
+            "notifications.js?v=20261231-message-alerts-in-chats-4",
             "affinity.js?v=20261231-affinity-logos-1",
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
             "premium-admin.js?v=20261231-admin-members-access-6",
-            "premium-purchase.js?v=20261231-premium-checkout-fix-3",
+            "premium-purchase.js?v=20261231-notification-only-checkout-4",
             "premium-members.js?v=20261231-public-members-2"
           ];
           const failedScripts = [];
