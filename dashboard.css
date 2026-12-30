@@ -2485,3 +2485,28 @@ body[data-theme="pink"] .super-krynt-avatar .super-krynt-female-svg { display:bl
 /* Pink Mode brand wordmark: keep the original Krynt (white) + Track (pink) styling. */
 body[data-theme="pink"] .sidebar-brand h2 { color:#ffffff !important; }
 body[data-theme="pink"] .sidebar-brand h2 span { color:#f9a8d4 !important; }
+
+
+/* Professional Overview dashboard refinement */
+#overview { max-width:1240px; margin:0 auto; }
+#overview .welcome-heading { margin-bottom:28px !important; }
+#overview .welcome-copy h2 { font-size:clamp(25px,3vw,32px); letter-spacing:-.8px; font-weight:800; }
+#overview .date-display { margin-top:4px; font-size:12px; letter-spacing:.15px; }
+.overview-section-kicker { margin:0 0 12px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:1.7px; }
+.overview-goals-kicker { margin-top:8px; }
+#overview .stats-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:26px; }
+#overview .stat-card { position:relative; min-height:126px; padding:19px 20px; border-radius:15px; background:linear-gradient(145deg,rgba(27,19,39,.98),rgba(16,11,24,.98)); box-shadow:0 8px 24px rgba(0,0,0,.10); }
+#overview .stat-heading { font-size:12px; font-weight:650; }
+#overview .stat-card h3 { margin:15px 0 0; font-size:clamp(20px,2.1vw,27px); letter-spacing:-.5px; font-weight:800; }
+#overview .stat-icon { width:32px; height:32px; border-radius:10px; }
+#overview .content-grid { grid-template-columns:minmax(0,1fr); }
+#overview .overview-goals-panel { padding:22px; border-radius:15px; }
+#overview .overview-goals-panel .panel-heading { margin-bottom:16px; }
+#overview .overview-goals-panel .panel-heading h3 { font-size:15px; font-weight:750; }
+body[data-theme="pink"] #overview .stat-card { background:linear-gradient(145deg,#fffafd,#fdf3f7) !important; box-shadow:0 8px 22px rgba(104,40,70,.055); }
+body[data-theme="pink"] .overview-section-kicker { color:#956b7e; }
+.debt-card-invalid { border-color:rgba(239,68,68,.55)!important; }
+.debt-invalid-warning { margin-top:12px; padding:10px 12px; border-radius:9px; color:#fecaca; background:rgba(239,68,68,.10); border:1px solid rgba(239,68,68,.22); font-size:12px; line-height:1.55; }
+body[data-theme="pink"] .debt-invalid-warning { color:#a3264d; background:#fff0f3; border-color:#f0bdca; }
+@media(max-width:760px) { #overview .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } #overview .stat-card { min-height:112px; padding:15px 13px; } }
+@media(max-width:360px) { #overview .stats-grid { grid-template-columns:1fr; } }
