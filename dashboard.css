@@ -3010,3 +3010,44 @@ body[data-theme="pink"] .kt-premium-reminder{background:#fff5e8;color:#876779}
 .kt-skins-feature{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px;margin:16px 0 25px;border:1px solid #8b5cf6;border-radius:16px;background:linear-gradient(120deg,#211336,#100d19)}.kt-skins-feature small{color:#c4b5fd;letter-spacing:2px;font-weight:800}.kt-skins-feature h3{font-size:24px;margin:8px 0}.kt-skins-feature p{color:var(--muted);font-size:13px}.kt-skins-feature strong{color:#d8b4fe;font-size:12px}.kt-skins-feature svg{width:100px;height:125px}.kt-skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:14px 0 25px}.kt-skin-card{padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--panel,rgba(255,255,255,.04));min-width:0}.kt-skin-card.selected{border-color:#a855f7;box-shadow:0 0 0 1px #a855f7}.kt-skin-art{height:130px;display:grid;place-items:center;background:rgba(0,0,0,.18);border-radius:10px;overflow:hidden}.kt-skin-art svg{height:120px;width:100px}.kt-skin-card h4{font-size:14px;margin:11px 0 5px}.kt-skin-card p{font-size:11px;color:var(--muted);min-height:28px}.kt-skin-card button{width:100%;padding:9px;border:0;border-radius:8px;background:#7c3aed;color:white;font-weight:800}.kt-skin-card.locked{filter:grayscale(1);background:#0b0b10;border-color:#30303a}.kt-skin-card.locked .kt-skin-art svg{filter:brightness(0);opacity:.45}.kt-skin-card button:disabled{background:#34343d;color:#aaa}.kt-locked-title{margin-top:25px}@media(max-width:500px){.kt-skins-feature{padding:14px}.kt-skins-feature svg{width:75px;height:100px}.kt-skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .super-krynt-avatar[data-krynt-skin="male"] .super-krynt-female-svg,.super-krynt-avatar[data-krynt-skin="male"] .iron-krynt-live,.super-krynt-avatar[data-krynt-skin="female"] .super-krynt-male-svg,.super-krynt-avatar[data-krynt-skin="female"] .iron-krynt-live,.super-krynt-avatar[data-krynt-skin="iron"] .super-krynt-male-svg,.super-krynt-avatar[data-krynt-skin="iron"] .super-krynt-female-svg{display:none!important}.super-krynt-avatar .iron-krynt-live{position:absolute;inset:0;display:grid;place-items:center}.super-krynt-avatar .iron-krynt-live svg{width:100%;height:100%}
+
+
+/* Iron Krynt: keep the complete SVG armor visible on every dashboard page.
+   The live assistant uses a normal-flow wrapper so page-specific positioning
+   rules cannot crop or hide its red armor layers. */
+#kryntChatLaunch[data-krynt-skin="iron"] {
+  position:relative !important;
+  display:grid !important;
+  place-items:center !important;
+  overflow:visible !important;
+}
+#kryntChatLaunch[data-krynt-skin="iron"] .iron-krynt-live-wrap {
+  position:relative !important;
+  display:grid !important;
+  place-items:center !important;
+  width:82px !important;
+  height:92px !important;
+  overflow:visible !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+#kryntChatLaunch[data-krynt-skin="iron"] .iron-krynt-live {
+  position:relative !important;
+  inset:auto !important;
+  display:block !important;
+  width:82px !important;
+  height:92px !important;
+  min-width:82px !important;
+  min-height:92px !important;
+  max-width:none !important;
+  max-height:none !important;
+  overflow:visible !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+#kryntChatLaunch[data-krynt-skin="iron"] .iron-krynt-live path,
+#kryntChatLaunch[data-krynt-skin="iron"] .iron-krynt-live circle,
+#kryntChatLaunch[data-krynt-skin="iron"] .iron-krynt-live polygon {
+  opacity:1 !important;
+  visibility:visible !important;
+}
