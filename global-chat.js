@@ -44,13 +44,13 @@ function quoteText(id){return cache.get(id)?.body||'Earlier message';}
 function bubble(m,receipt){
  const isBot=Boolean(m.is_bot),mine=!isBot&&m.sender_id===me,el=document.createElement('article');
  el.className='kt-global-bubble'+(mine?' mine':'');el.dataset.messageId=m.id;
- const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=isBot?(m.bot_name||'Krynt Tambay Bot'):(mine?username():(names.get(m.sender_id)||'KryntTrack User'));
+ const head=document.createElement('div');head.className='kt-global-bubble-head';head.textContent=isBot?(m.bot_name||'KryntTrack User'):(mine?username():(names.get(m.sender_id)||'KryntTrack User'));
  el.appendChild(head);
- if(isBot){const tag=document.createElement('span');tag.className='kt-fc-read-state';tag.textContent='BOT';tag.style.marginLeft='7px';head.appendChild(tag);}
+ 
  if(m.reply_to_id){const q=document.createElement('div');q.className='kt-fc-reply-quote';q.textContent='↪ '+quoteText(m.reply_to_id);el.appendChild(q);}
  const body=document.createElement('div');body.textContent=m.body;el.appendChild(body);
  const time=document.createElement('span');time.className='kt-fc-time';time.textContent=new Date(m.created_at).toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});el.appendChild(time);
- if(isBot){const time=document.createElement('span');time.className='kt-fc-time';time.textContent=new Date(m.created_at).toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});el.appendChild(time);return el;}
+ if(isBot)return el;
  const actions=document.createElement('div');actions.className='kt-global-actions';
  const rb=document.createElement('button');rb.type='button';rb.textContent='Reply';rb.addEventListener('click',()=>{reply={id:m.id,body:m.body};const p=$('ktGlobalReplyPreview');p.hidden=false;p.textContent='Replying to: '+m.body.slice(0,100)+'  ·  Cancel';p.onclick=()=>{reply=null;p.hidden=true;};$('ktGlobalInput').focus();});
  const db=document.createElement('button');db.type='button';db.textContent='Delete from my inbox';db.addEventListener('click',async()=>{
