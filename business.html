@@ -150,8 +150,11 @@
     try {
       const ready = await window.KryntAuth.bootApp();
       if (!ready) return;
+      const currencyScript = document.createElement("script");
+      currencyScript.src = "currency-settings.js?v=currency-settings-20261230-1";
+      document.body.appendChild(currencyScript);
       const script = document.createElement("script");
-      script.src = "business.js?v=business-pos-20261230-2";
+      script.src = "business.js?v=business-pos-20261230-3";
       script.onload = () => {
         const name = sessionStorage.getItem("kryntTrackUsername") || "Guest";
         const display = document.getElementById("displayUsername");
