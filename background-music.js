@@ -49,6 +49,8 @@
 
   async function play() {
     localStorage.setItem(PREF_KEY, "on");
+    const overviewCard = document.getElementById("overviewMusicCard");
+    if (overviewCard) overviewCard.style.display = "";
     userPaused = false;
     const player = getAudio();
     try {
@@ -104,10 +106,16 @@
     const offButton = document.getElementById("musicOffButton");
     if (playButton) playButton.addEventListener("click", play);
     if (pauseButton) pauseButton.addEventListener("click", pause);
-    if (offButton) offButton.addEventListener("click", off);
+    if (offButton) offButton.addEventListener("click", () => {
+      off();
+      const card = document.getElementById("overviewMusicCard");
+      if (card) card.style.display = "none";
+    });
     bindOverviewControls();
 
     if (localStorage.getItem(PREF_KEY) === "off") {
+      const card = document.getElementById("overviewMusicCard");
+      if (card) card.style.display = "none";
       status("Music is off.");
       return;
     }
