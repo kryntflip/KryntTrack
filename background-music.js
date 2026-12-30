@@ -13,6 +13,7 @@
   let initialized = false;
   let autoplayWasBlocked = false;
   let userPaused = false;
+  let gestureListenersInstalled = false;
 
   function status(message) {
     const node = document.getElementById("musicStatus");
@@ -60,7 +61,7 @@
       return true;
     } catch (error) {
       autoplayWasBlocked = true;
-      status("Autoplay was blocked by your browser. Tap anywhere once to start the music.");
+      status("Waiting for your first tap to start music (your browser blocks sound autoplay).");
       return false;
     }
   }
@@ -120,19 +121,27 @@
       return;
     }
 
-    // Attempt autoplay. Browsers may require a first user gesture before allowing sound.
-    play();
+    // Attempt audible autoplay after every refresh unless music was explicitly turned off.
     const resumeAfterGesture = () => {
       if (!autoplayWasBlocked || userPaused || localStorage.getItem(PREF_KEY) === "off") return;
       play();
     };
-    // Mobile browsers restrict sound autoplay. Retry on the first real interaction.
-    ["pointerdown", "keydown"].forEach(type =>
-      document.addEventListener(type, resumeAfterGesture, { passive: true })
-    );
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && autoplayWasBlocked && !userPaused && localStorage.getItem(PREF_KEY) !== "off") resumeAfterGesture();
-    });
+    if (!gestureListenersInstalled) {
+      gestureListenersInstalled = true;
+      ["pointerdown", "touchstart", "keydown", "click"].forEach(type =>
+        document.addEventListener(type, resumeAfterGesture, { passive: true, capture: true })
+      );
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && autoplayWasBlocked && !userPaused && localStorage.getItem(PREF_KEY) !== "off") resumeAfterGesture();
+      });
+      window.addEventListener("pageshow", () => {
+        if (autoplayWasBlocked && !userPaused && localStorage.getItem(PREF_KEY) !== "off") resumeAfterGesture();
+      });
+    }
+    play();
+    window.setTimeout(() => {
+      if (autoplayWasBlocked && !userPaused && localStorage.getItem(PREF_KEY) !== "off") resumeAfterGesture();
+    }, 700);
   }
 
   window.KryntBackgroundMusic = { play, pause, off };
