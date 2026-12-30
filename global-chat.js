@@ -8,7 +8,7 @@ if(!nav||!friendsNav||!container||$('ktGlobalChatPage'))return;
 const guest=localStorage.getItem('kryntTrackAccessMode')==='guest';
 const globalNav=document.createElement('button');
 globalNav.id='ktGlobalNav';globalNav.type='button';globalNav.className='kt-bottom-nav-item';
-globalNav.innerHTML='<span class="kt-bottom-nav-icon">◎</span><span>Global Chat</span><span id="ktGlobalUnreadBadge" class="kt-fc-nav-badge" hidden>0</span>';
+globalNav.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.8 12h18.4M12 2.5c2.4 2.6 3.6 5.8 3.6 9.5s-1.2 6.9-3.6 9.5c-2.4-2.6-3.6-5.8-3.6-9.5S9.6 5.1 12 2.5Z"/><path d="M5.2 6.5h13.6M5.2 17.5h13.6"/></svg></span><span>Global Chat</span><span id="ktGlobalUnreadBadge" class="kt-fc-nav-badge" hidden>0</span>';
 nav.insertBefore(globalNav,friendsNav);
 friendsNav.innerHTML='<span class="kt-bottom-nav-icon">♧</span><span>Friends &amp; Chat</span>';
 const page=document.createElement('section');
