@@ -16,8 +16,12 @@
     if (error) throw error;
     isAdmin = data.session?.user?.app_metadata?.role === "admin";
     nav.hidden = !isAdmin;
+    nav.style.setProperty("display", isAdmin ? "" : "none", "important");
     const section = document.getElementById("admin");
-    if (section) section.hidden = !isAdmin;
+    if (section) {
+      section.hidden = !isAdmin;
+      section.style.setProperty("display", isAdmin ? "" : "none", "important");
+    }
     if (isAdmin) say("Admin access verified. Search by username to manage Premium.");
   }
 
@@ -104,5 +108,12 @@
     }
   }
   form.addEventListener("submit", event => { event.preventDefault(); searchAccounts().catch(error => say(error.message || "Search failed.", true)); });
-  checkAdmin().catch(error => { nav.hidden = true; say(error.message || "Admin verification failed.", true); });
+  checkAdmin().catch(error => {
+    isAdmin = false;
+    nav.hidden = true;
+    nav.style.setProperty("display", "none", "important");
+    const section = document.getElementById("admin");
+    if (section) { section.hidden = true; section.style.setProperty("display", "none", "important"); }
+    say(error.message || "Admin verification failed.", true);
+  });
 })();
