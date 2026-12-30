@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=sidebar-swipe-music-polish-pink-logo-20261230-1">
+    <link rel="stylesheet" href="dashboard.css?v=pink-theme-system-welcome-menu-badge-20261230-1">
     <style>
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
         .business-mode-link { text-decoration:none; }
@@ -118,10 +118,11 @@
 
             <header class="topbar">
                 <div class="topbar-left">
-                    <button class="menu-button" id="menuButton" aria-label="Toggle menu">
+                    <button class="menu-button" id="menuButton" aria-label="Toggle menu" aria-expanded="false">
                         <span></span>
                         <span></span>
                         <span></span>
+                        <span id="ktMenuNotificationBadge" class="kt-menu-notification-badge" hidden>0</span>
                     </button>
 
                     <div>
@@ -700,7 +701,7 @@
             "background-music.js?v=20261230-credit-1",
             "accounts.js?v=account-slots-fix-20261230-1",
             "dashboard-enhancements.js?v=account-slots-overview-delete-20261230-1",
-            "friends-chat.js?v=sidebar-notification-refresh-20261230-2"
+            "friends-chat.js?v=system-welcome-menu-badge-pink-fix-20261230-1"
           ];
           for (const src of files) {
             await new Promise((resolve, reject) => {
