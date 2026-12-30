@@ -361,3 +361,31 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
     alert("Business Mode data has been reset. Personal Mode data was not changed.");
     window.location.reload();
 });
+
+/* =====================================
+   POINT OF SALE — INVENTORY LINKED CHECKOUT
+===================================== */
+(function initializeKryntPos(){
+ const form=document.getElementById("ktPosAddForm");if(!form)return;
+ const inventoryKey="kryntTrackBusinessInventory",salesKey="kryntTrackBusinessSales";let cart=[];
+ const $=id=>document.getElementById(id);
+ const cash=n=>window.ktFormatMoney?window.ktFormatMoney(n):"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const read=key=>{try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[];}catch(_){return[];}};
+ const write=(key,v)=>localStorage.setItem(key,JSON.stringify(v));
+ function render(){
+  const select=$("ktPosProduct"),items=read(inventoryKey);if(!select)return;
+  const prev=select.value;select.innerHTML=items.filter(p=>Number(p.quantity)>0).map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+' · '+cash(p.price)+' · Stock '+Number(p.quantity)+'</option>').join("")||'<option value="">No products in stock</option>';
+  if(items.some(p=>String(p.id)===prev&&Number(p.quantity)>0))select.value=prev;
+  const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);$("ktPosTotal").textContent=cash(total);$("ktPosCheckout").disabled=!cart.length;
+  $("ktPosCart").innerHTML=cart.length?cart.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="flex:1;min-width:0"><strong>'+safe(x.name)+'</strong><small style="display:block;color:var(--muted)">'+x.quantity+' × '+cash(x.price)+'</small></div><strong>'+cash(x.price*x.quantity)+'</strong><button type="button" class="danger-button" data-pos-remove="'+safe(x.id)+'">×</button></div>').join(""):'<p style="color:var(--muted)">Your cart is empty.</p>';
+  const sales=read(salesKey),today=new Date().toLocaleDateString("en-CA");$("ktPosToday").textContent=cash(sales.filter(s=>new Date(s.createdAt).toLocaleDateString("en-CA")===today).reduce((sum,s)=>sum+Number(s.total||0),0));$("ktPosCount").textContent=String(sales.length);
+  $("ktPosHistory").innerHTML=sales.length?sales.slice(0,25).map(s=>'<article style="border:1px solid var(--border);border-radius:10px;padding:11px"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Sale #'+safe(String(s.id).slice(0,8))+'</strong><strong>'+cash(s.total)+'</strong></div><small style="display:block;color:var(--muted);margin-top:5px">'+new Date(s.createdAt).toLocaleString()+' · '+s.items.reduce((n,x)=>n+x.quantity,0)+' item(s)</small><small style="display:block;color:var(--muted)">'+s.items.map(x=>safe(x.name)+' × '+x.quantity).join(", ")+'</small></article>').join(""):'<p style="color:var(--muted)">No sales recorded yet.</p>';
+ }
+ form.addEventListener("submit",e=>{e.preventDefault();const id=$("ktPosProduct").value,qty=Number($("ktPosQuantity").value),p=read(inventoryKey).find(x=>String(x.id)===id);if(!p||!Number.isInteger(qty)||qty<1){$("ktPosStatus").textContent="Choose a valid product and quantity.";return;}const line=cart.find(x=>String(x.id)===id),wanted=(line?.quantity||0)+qty;if(wanted>Number(p.quantity)){$("ktPosStatus").textContent="Not enough stock available.";return;}if(line)line.quantity=wanted;else cart.push({id:p.id,name:p.name,price:Number(p.price),quantity:qty});$("ktPosQuantity").value="1";$("ktPosStatus").textContent="Added to cart.";render();});
+ $("ktPosCart").addEventListener("click",e=>{const b=e.target.closest("[data-pos-remove]");if(!b)return;cart=cart.filter(x=>String(x.id)!==b.dataset.posRemove);render();});
+ $("ktPosCheckout").addEventListener("click",()=>{if(!cart.length)return;const inventory=read(inventoryKey);for(const line of cart){const p=inventory.find(x=>String(x.id)===String(line.id));if(!p||Number(p.quantity)<line.quantity){$("ktPosStatus").textContent="Stock changed. Please check the inventory and try again.";return;}}for(const line of cart){const p=inventory.find(x=>String(x.id)===String(line.id));p.quantity=Number(p.quantity)-line.quantity;}const total=cart.reduce((sum,x)=>sum+x.price*x.quantity,0),sales=read(salesKey);sales.unshift({id:crypto.randomUUID(),createdAt:new Date().toISOString(),items:cart.map(x=>({...x})),total});write(inventoryKey,inventory);write(salesKey,sales);cart=[];$("ktPosStatus").textContent="Sale completed. Inventory stock was updated.";render();});
+ window.addEventListener("storage",e=>{if(e.key===inventoryKey||e.key===salesKey)render();});
+ window.addEventListener("kt-currency-changed",render);
+ render();
+})();
