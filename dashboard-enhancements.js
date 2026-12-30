@@ -173,14 +173,20 @@
   }
   display?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();keys.querySelector('button:nth-child(16)')?.click();}});
 
-  // Keep the seven-day login reward visible on Overview; only Day 1 is assigned.
+  // Daily reward is collapsed by default; users open it from a compact Overview button.
   const overviewHost=$('overview');
   if(overviewHost&&!$('ktDailyRewards')){
+    const rewardToggle=document.createElement('button');
+    rewardToggle.id='ktDailyRewardToggle';rewardToggle.type='button';rewardToggle.className='kt-feature-button primary';
+    rewardToggle.setAttribute('aria-expanded','false');rewardToggle.setAttribute('aria-controls','ktDailyRewards');
+    rewardToggle.textContent='🎁 Daily Reward · 7 Days';
+    rewardToggle.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:11px 15px;cursor:pointer';
     const panel=document.createElement('section');
-    panel.id='ktDailyRewards';panel.className='kt-feature-panel';
-    panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h3>7-Day Login Rewards</h3><p class="kt-feature-muted">Log in daily to check your reward progress.</p></div><strong id="ktRewardStatus" class="kt-feature-muted">Checking reward…</strong></div><div id="ktRewardDays" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:14px"></div><p id="ktRewardMessage" class="kt-feature-muted" style="margin:12px 0 0">Day 1: +1 account slot. Days 2–7: Not assigned.</p>';
+    panel.id='ktDailyRewards';panel.className='kt-feature-panel';panel.hidden=true;
+    panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h3>7-Day Login Rewards</h3><p class="kt-feature-muted">Your login reward details.</p></div><strong id="ktRewardStatus" class="kt-feature-muted">Checking reward…</strong></div><div id="ktRewardDays" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:14px"></div><p id="ktRewardMessage" class="kt-feature-muted" style="margin:12px 0 0">Day 1: +1 account slot. Days 2–7: Not assigned.</p>';
+    rewardToggle.addEventListener('click',()=>{const open=panel.hidden;panel.hidden=!open;rewardToggle.setAttribute('aria-expanded',String(open));rewardToggle.textContent=open?'🎁 Hide Daily Reward':'🎁 Daily Reward · 7 Days';});
     const stats=overviewHost.querySelector('.stats-grid');
-    if(stats)stats.insertAdjacentElement('beforebegin',panel);else overviewHost.prepend(panel);
+    if(stats){stats.insertAdjacentElement('beforebegin',rewardToggle);rewardToggle.insertAdjacentElement('afterend',panel);}else{overviewHost.prepend(panel);overviewHost.prepend(rewardToggle);}
     const days=$('ktRewardDays');
     for(let day=1;day<=7;day++){
       const item=document.createElement('div');
