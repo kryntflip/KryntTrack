@@ -365,6 +365,31 @@
   let accountUserId = null;
   let accountName = "User";
   let accountRole = "User";
+  let accountIsPremium = false;
+  let entitlementMonitor = null;
+
+  async function refreshEntitlement() {
+    if (!accountUserId || localStorage.getItem(MODE_KEY) !== "account") return false;
+    const { data, error } = await client.from("kt_account_entitlements").select("is_premium").eq("user_id", accountUserId).maybeSingle();
+    if (error) throw error;
+    const nextPremium = data?.is_premium === true;
+    const changed = nextPremium !== accountIsPremium;
+    accountIsPremium = nextPremium;
+    const sessionResult = await client.auth.getSession();
+    const isAdmin = sessionResult.data?.session?.user?.app_metadata?.role === "admin";
+    accountRole = isAdmin ? "Admin" : (accountIsPremium ? "Premium" : "User");
+    if (changed) {
+      mountSessionControl();
+      window.dispatchEvent(new CustomEvent("krynttrack:account-slots-updated"));
+      window.dispatchEvent(new CustomEvent("krynttrack:entitlement-updated", { detail: { isPremium: accountIsPremium } }));
+    }
+    return accountIsPremium;
+  }
+
+  function startEntitlementMonitor() {
+    if (entitlementMonitor) clearInterval(entitlementMonitor);
+    entitlementMonitor = window.setInterval(() => refreshEntitlement().catch(error => console.warn("KryntTrack entitlement refresh:", error)), 12000);
+  }
 
   function queueCloudSave() {
     if (localStorage.getItem(MODE_KEY) !== "account" || !accountUserId) return;
@@ -437,7 +462,7 @@
       .kt-auth-username{display:block;font-size:12px;color:#f4eaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}
       .kt-auth-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.25px}
       .kt-auth-role-badge.user{color:#e9d5ff;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.35)}
-      .kt-auth-role-badge.guest{color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.32)}\n      .kt-auth-role-badge.admin{color:#86efac;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3)}\n      body[data-theme="pink"] .kt-auth-username{color:#4a1936}\n      body[data-theme="pink"] .kt-auth-role-badge.user{color:#9d315f;background:#f9e5ee;border-color:#e8bfd1}\n      body[data-theme="pink"] .kt-auth-role-badge.admin{color:#16845b;background:#ddf3e8;border-color:#b6e4cd}\n      body[data-theme="pink"] .kt-auth-action{color:#9d315f;background:#fff3f8;border-color:#e8bfd1}
+      .kt-auth-role-badge.guest{color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.32)}\n      .kt-auth-role-badge.admin{color:#86efac;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3)}\n      .kt-auth-role-badge.premium{color:#f5d0fe;background:rgba(217,70,239,.14);border:1px solid rgba(217,70,239,.38)}\n      body[data-theme="pink"] .kt-auth-username{color:#4a1936}\n      body[data-theme="pink"] .kt-auth-role-badge.user{color:#9d315f;background:#f9e5ee;border-color:#e8bfd1}\n      body[data-theme="pink"] .kt-auth-role-badge.admin{color:#16845b;background:#ddf3e8;border-color:#b6e4cd}\n      body[data-theme="pink"] .kt-auth-role-badge.premium{color:#a21caf;background:#fce7f3;border-color:#f5c2df}\n      body[data-theme="pink"] .kt-auth-action{color:#9d315f;background:#fff3f8;border-color:#e8bfd1}
       .kt-auth-action{border:1px solid rgba(168,85,247,.3);background:rgba(168,85,247,.08);color:#e9d5ff;border-radius:9px;padding:9px 12px;font:600 11px Inter,sans-serif;cursor:pointer}
       .kt-auth-action:hover{border-color:#a855f7;background:rgba(168,85,247,.16)}
       .kt-account-panel{margin-top:16px}
@@ -636,6 +661,8 @@
     accountName = sessionStorage.getItem("kryntTrackUsername") || sessionData.session.user.user_metadata?.username || "User";
     accountRole = sessionData.session.user.app_metadata?.role === "admin" ? "Admin" : "User";
     localStorage.setItem(MODE_KEY, "account");
+    try { await refreshEntitlement(); } catch (error) { console.warn("KryntTrack Premium status could not be loaded:", error); }
+    startEntitlementMonitor();
 
     // Restore this account's last successful cloud snapshot immediately. The cache
     // is namespaced by authenticated user ID, so another account's records never appear.
@@ -807,6 +834,7 @@
   window.KryntAuth = {
     client,
     recoveryClient,
+    refreshEntitlement,
     bootApp,
     bootResetPage,
     callEdge,
