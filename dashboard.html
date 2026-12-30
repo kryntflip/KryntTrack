@@ -23,15 +23,16 @@
     <link rel="stylesheet" href="responsive.css?v=20261229-1">
     <style>
         .music-settings-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-        .overview-music-card{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:16px 18px;border:1px solid rgba(168,85,247,.24);background:linear-gradient(110deg,rgba(55,28,78,.72),rgba(18,13,27,.96))}
-        .overview-music-art{width:54px;height:54px;flex:0 0 54px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#6d28d9,#a855f7)}
-        .overview-music-info{flex:1;min-width:0}.overview-music-eyebrow{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#c4b5fd}
-        .overview-music-info h3{margin:5px 0;font-size:15px}.overview-music-status{margin:0;color:var(--muted);font-size:11px}
-        .overview-music-controls{display:flex;gap:7px;flex-wrap:wrap}.overview-music-controls button{padding:8px;font-size:11px}.overview-music-controls .music-icon-button{width:40px;height:40px;display:grid;place-items:center;border-radius:12px}.music-icon-button svg{width:19px;height:19px;display:block}
+        .overview-music-card{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:9px 12px;border:1px solid rgba(168,85,247,.22);background:linear-gradient(110deg,rgba(55,28,78,.58),rgba(18,13,27,.92));max-width:470px;min-height:0}
+        .overview-music-art{width:34px;height:34px;flex:0 0 34px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#6d28d9,#a855f7)}
+        .overview-music-info{flex:1;min-width:0}.overview-music-eyebrow{font-size:8px;letter-spacing:1px;font-weight:800;color:#c4b5fd}
+        .overview-music-info h3{margin:2px 0;font-size:12px}.overview-music-status{margin:0;color:var(--muted);font-size:9px}
+        .overview-music-note{margin-top:3px;color:var(--muted);font-size:9px;line-height:1.3}
+        .overview-music-controls{display:flex;gap:5px;flex-wrap:nowrap}.overview-music-controls button{padding:6px;font-size:10px}.overview-music-controls .music-icon-button{width:30px;height:30px;display:grid;place-items:center;border-radius:9px}.music-icon-button svg{width:15px;height:15px;display:block}
         .kt-music-visualizer{height:25px;display:flex;align-items:center;gap:3px}.kt-music-visualizer i{display:block;width:3px;height:7px;border-radius:4px;background:#fff;opacity:.85}
         .kt-music-visualizer.is-playing i{animation:ktMusicBars .7s ease-in-out infinite alternate}.kt-music-visualizer.is-playing i:nth-child(2){animation-delay:.15s}.kt-music-visualizer.is-playing i:nth-child(3){animation-delay:.3s}.kt-music-visualizer.is-playing i:nth-child(4){animation-delay:.1s}.kt-music-visualizer.is-playing i:nth-child(5){animation-delay:.25s}
         @keyframes ktMusicBars{from{height:5px}to{height:24px}}
-        @media(max-width:600px){.overview-music-card{align-items:flex-start;flex-wrap:wrap}.overview-music-controls{width:100%}}
+        @media(max-width:600px){.overview-music-card{align-items:center;flex-wrap:nowrap;max-width:100%;gap:8px}.overview-music-controls{width:auto;margin-left:auto}}
     </style>
 
 </head>
@@ -143,6 +144,7 @@
                             <div class="overview-music-eyebrow">KRYNTTRACK BACKGROUND MUSIC</div>
                             <h3>AJR – The Good Part</h3>
                             <p id="overviewMusicStatus" class="overview-music-status">Checking music status…</p>
+                            <p class="overview-music-note">Not your kind of music? Turn it off. If you like the vibe, enjoy!</p>
                         </div>
                         <div class="overview-music-controls">
                             <button type="button" class="secondary-button music-icon-button" id="overviewMusicToggle" aria-label="Pause music" title="Pause music"><svg id="overviewMusicToggleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
@@ -694,7 +696,7 @@
           const files = [
             "dashboard.js?v=overview-debt-validation-page-state-20261230-1",
             "krynt-chat.js?v=pink-bot-logo-public-ratings-20261230-1",
-            "background-music.js?v=20261230-3",
+            "background-music.js?v=20261230-4",
             "accounts.js?v=account-slots-fix-20261230-1",
             "dashboard-enhancements.js?v=account-slots-overview-delete-20261230-1",
             "friends-chat.js?v=20261230-3"
