@@ -190,30 +190,13 @@
                     <div class="content-grid">
                         <article class="panel">
                             <div class="panel-heading">
-                                <div>
-                                    <h3>Recent Transactions</h3>
-                                    
-                                </div>
-                                <button class="text-button" data-page="history">View all</button>
-                            </div>
-                            <div id="recentTransactions" class="empty-state">
-                                No transactions recorded yet.
-                            </div>
-                        </article>
-
-                        <article class="panel">
-                            <div class="panel-heading">
-                                <div>
-                                    <h3>Savings Goals</h3>
-                                    
-                                </div>
+                                <div><h3>Savings Goals</h3></div>
                                 <button class="text-button" data-page="goals">View all</button>
                             </div>
-                            <div id="overviewGoals" class="empty-state">
-                                No savings goals yet.
-                            </div>
+                            <div id="overviewGoals" class="empty-state">No savings goals yet.</div>
                         </article>
                     </div>
+
 
 
                     
@@ -671,9 +654,9 @@
           const ready = await window.KryntAuth.bootApp();
           if (!ready) return;
           const files = [
-            "dashboard.js?v=features-20261230-2",
+            "dashboard.js?v=clean-goals-debt-validation-20261230-1",
             "krynt-chat.js?v=pink-bot-logo-public-ratings-20261230-1",
-            "accounts.js?v=wallet-add-fix-20261230-1",
+            "accounts.js?v=chronological-transactions-20261230-1",
             "dashboard-enhancements.js?v=daily-reward-toggle-20261230-1"
           ];
           for (const src of files) {
