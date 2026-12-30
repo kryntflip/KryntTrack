@@ -123,6 +123,34 @@ if (sidebarBackdrop) {
     sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
 }
 
+ // Touch gestures for the slide-in navigation drawer.
+let ktTouchStartX = 0, ktTouchStartY = 0, ktTouchStartedAtEdge = false;
+document.addEventListener("touchstart", event => {
+    const touch = event.touches && event.touches[0];
+    if (!touch) return;
+    ktTouchStartX = touch.clientX;
+    ktTouchStartY = touch.clientY;
+    ktTouchStartedAtEdge = touch.clientX <= 28;
+}, { passive: true });
+document.addEventListener("touchend", event => {
+    const touch = event.changedTouches && event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - ktTouchStartX;
+    const dy = touch.clientY - ktTouchStartY;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    if (dx > 0 && ktTouchStartedAtEdge) setSidebarOpen(true);
+    else if (dx < 0 && sidebar?.classList.contains("open")) setSidebarOpen(false);
+}, { passive: true });
+
+let ktLastContentTap = 0;
+const ktMainContent = document.querySelector(".main-content");
+ktMainContent?.addEventListener("click", event => {
+    if (!sidebar?.classList.contains("open") || event.target.closest(".menu-button")) return;
+    const now = Date.now();
+    if (now - ktLastContentTap < 360) setSidebarOpen(false);
+    ktLastContentTap = now;
+});
+
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") setSidebarOpen(false);
 });
