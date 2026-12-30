@@ -143,7 +143,7 @@
   MAX_ACCOUNT_SLOTS = Math.max(3, accounts.length);
 
   function transactionTimestamp(tx) {
-    const value = tx?.date || tx?.createdAt;
+    const value = tx?.createdAt || tx?.date;
     if (!value) return 0;
     const parsed = new Date(value).getTime();
     return Number.isFinite(parsed) ? parsed : 0;
@@ -153,8 +153,10 @@
     return list.slice().sort((a, b) => {
       const difference = transactionTimestamp(b) - transactionTimestamp(a);
       if (difference) return difference;
-      // If two entries share the same minute, the one added later stays first.
-      return Number(b.id || 0) - Number(a.id || 0);
+      // Stable tie-breaker for legacy records without creation timestamps.
+      const aId = Number(a.id), bId = Number(b.id);
+      if (Number.isFinite(aId) && Number.isFinite(bId) && aId !== bId) return bId - aId;
+      return 0;
     });
   }
 
@@ -948,7 +950,7 @@
 
     const list = txRead();
     list.unshift({
-      id: Date.now(), type, description, amount,
+      id: Date.now(), createdAt: new Date().toISOString(), type, description, amount,
       accountId: selected.id,
       accountName: label(selected),
       date: transactionDateValue()
@@ -988,7 +990,7 @@
 
     const list = txRead();
     list.unshift({
-      id: Date.now(), type: 'transfer', amount, note,
+      id: Date.now(), createdAt: new Date().toISOString(), type: 'transfer', amount, note,
       description: transferText(from, to, note),
       fromAccountId: from.id,
       toAccountId: to.id,
