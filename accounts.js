@@ -470,7 +470,7 @@
       if (accounts.length >= MAX_ACCOUNT_SLOTS) {
         element.classList.remove('open');
         renderAccounts();
-        return alert('Your maximum account slots are full. Remove an account or unlock an extra slot to add another.');
+        return alert('Your maximum number of accounts is full.');
       }
 
       if (accounts.some(item => item.type === type)) {
@@ -519,7 +519,7 @@
     accountModalCategory = category;
     if (accounts.length >= MAX_ACCOUNT_SLOTS) {
       renderAccounts();
-      alert('Your maximum account slots are full. Remove an account or unlock an extra slot to add another.');
+      alert('Your maximum number of accounts is full.');
       return;
     }
     const select = document.getElementById('ktAccountType');
