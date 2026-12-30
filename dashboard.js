@@ -1136,13 +1136,13 @@ function recordDebtPayment(id) {
     if (amountText === null) return;
     const amount = Number(amountText);
     if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) {
-        alert("Enter an amount greater than ₱0 and no more than the remaining balance.");
+        alert("Enter an amount greater than 0 (" + currencyCode() + ") and no more than the remaining balance.");
         return;
     }
     const lateFeeText = prompt("Late payment fee for this payment (" + currencyCode() + "). Enter 0 if none:", "0");
     if (lateFeeText === null) return;
     const lateFee = Number(lateFeeText);
-    if (!Number.isFinite(lateFee) || lateFee < 0) { alert("Late payment fee must be ₱0 or a positive amount."); return; }
+    if (!Number.isFinite(lateFee) || lateFee < 0) { alert("Late payment fee must be 0 (" + currencyCode() + ") or a positive amount."); return; }
     const note = prompt("Payment note (optional):", "") || "";
     if (!Array.isArray(debt.payments)) debt.payments = [];
     debt.payments.unshift({
