@@ -619,9 +619,11 @@
       const { data: sessionData } = await client.auth.getSession();
       if (sessionData.session) await client.auth.signOut();
       restoreGuestSnapshot();
-      const guestUsername = localStorage.getItem("kryntTrackProfileUsername") || "Guest";
-      accountName = guestUsername;
-      sessionStorage.setItem("kryntTrackUsername", guestUsername);
+      accountName = "Guest";
+      if (!localStorage.getItem("kryntTrackProfileUsername")) {
+        localStorage.setItem("kryntTrackProfileUsername", "Guest");
+      }
+      sessionStorage.setItem("kryntTrackUsername", "Guest");
       document.body.dataset.ktMode = "guest";
       mountSessionControl();
       await renderAccountSettings({});
