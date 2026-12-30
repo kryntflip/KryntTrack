@@ -161,7 +161,7 @@ document.addEventListener("keydown", event => {
         summary.textContent = "Loading public reviews…";
         try {
             const { data, error } = await client.from("kt_website_ratings")
-                .select("id,username,stars,comment,created_at")
+                .select("id,user_id,username,stars,comment,created_at")
                 .order("created_at", { ascending: false }).limit(100);
             if (error) throw error;
             const rows = data || [];
@@ -173,11 +173,11 @@ document.addEventListener("keydown", event => {
                 summary.textContent = average.toFixed(1) + " out of 5 stars · " + rows.length + (rows.length === 100 ? "+":"") + " recent review" + (rows.length === 1 ? "" : "s");
                 list.innerHTML = rows.map(row => {
                     const date = new Date(row.created_at).toLocaleDateString("en-PH", {year:"numeric",month:"short",day:"numeric"});
-                    return '<article style="border:1px solid var(--border);border-radius:12px;padding:14px;">' +
+                    return '<article data-review-id="' + escapeHTML(row.id) + '" data-review-owner="' + (row.user_id ? escapeHTML(row.user_id) : 'guest') + '" style="border:1px solid var(--border);border-radius:12px;padding:14px;">' +
                         '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
                         '<strong>' + escapeHTML(row.username || "KryntTrack User") + '</strong>' +
                         '<span style="color:#f5b301;letter-spacing:2px;" aria-label="' + Number(row.stars) + ' out of 5 stars">' + "★".repeat(Number(row.stars)) + "☆".repeat(5-Number(row.stars)) + '</span></div>' +
-                        '<p style="white-space:pre-wrap;line-height:1.6;margin:10px 0;">' + escapeHTML(row.comment) + '</p>' +
+                        '<p data-review-comment style="white-space:pre-wrap;line-height:1.6;margin:10px 0;">' + escapeHTML(row.comment) + '</p>' +
                         '<small style="color:var(--muted);">' + escapeHTML(date) + '</small></article>';
                 }).join("");
             }
@@ -214,7 +214,7 @@ document.addEventListener("keydown", event => {
                     reviewUsername = "Guest (Review#" + ((count || 0) + 1) + ")";
                 }
                 const { error } = await client.rpc("kt_submit_guest_website_rating", {
-                    p_username: reviewUsername, p_stars: stars, p_comment: comment
+                    p_username: reviewUsername, p_stars: stars, p_comment: comment, p_edit_token: (() => { let token = localStorage.getItem("ktGuestEditToken"); if (!token) { const bytes = new Uint8Array(32); crypto.getRandomValues(bytes); token = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join(""); localStorage.setItem("ktGuestEditToken", token); } return token; })()
                 });
                 if (error) throw error;
                 status.textContent = "Your rating has been published publicly as " + reviewUsername + ".";
