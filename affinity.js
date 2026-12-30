@@ -36,7 +36,7 @@ async function create(e){
  try{
   const partnerName=$('#kaPartner').value.trim(),target=Number($('#kaTarget').value);
   if(!Number.isFinite(target)||target<=0)throw Error('Enter a valid target amount.');
-  const {data:matches,error:findErr}=await client.from('kt_accounts').select('user_id,username').ilike('username',partnerName).limit(3);
+  const {data:matches,error:findErr}=await client.from('kt_accounts').select('user_id,username').eq('username',partnerName).limit(3);
   if(findErr)throw findErr;
   const partner=(matches||[]).find(x=>x.user_id!==me);
   if(!partner)throw Error('No other account found with that exact username.');
