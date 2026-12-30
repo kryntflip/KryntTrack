@@ -141,6 +141,12 @@
   const walletAccounts = () => accounts.filter(item => !isSavingsAccount(item));
   const savingsAccounts = () => accounts.filter(isSavingsAccount);
   MAX_ACCOUNT_SLOTS = 3;
+  let accountIsPremium = false;
+  function applyAccountEntitlement(entitlement) {
+    accountIsPremium = entitlement?.is_premium === true;
+    MAX_ACCOUNT_SLOTS = accountIsPremium ? Infinity : 3 + (entitlement?.day1_claimed_at ? 1 : 0);
+    renderAccounts();
+  }
 
   function transactionTimestamp(tx) {
     const value = tx?.createdAt || tx?.date;
@@ -358,9 +364,9 @@
 
     const limitNote = document.getElementById('ktAccountLimit');
     if (limitNote) {
-      limitNote.textContent = atLimit
-        ? 'You have used all ' + MAX_ACCOUNT_SLOTS + ' account slots.'
-        : accounts.length + ' of ' + MAX_ACCOUNT_SLOTS + ' account slots used.';
+      limitNote.textContent = accountIsPremium
+        ? 'Unlimited account slots · Premium'
+        : (atLimit ? 'You have used all ' + MAX_ACCOUNT_SLOTS + ' account slots.' : accounts.length + ' of ' + MAX_ACCOUNT_SLOTS + ' account slots used.');
     }
 
     refreshAccountPickers();
@@ -1476,22 +1482,27 @@
       const userId = sessionResult?.data?.session?.user?.id;
       if (userId) {
         const {data: entitlement} = await window.KryntAuth.client
-          .from('kt_account_entitlements').select('day1_claimed_at').eq('user_id', userId).maybeSingle();
-        MAX_ACCOUNT_SLOTS = 3 + (entitlement?.day1_claimed_at ? 1 : 0);
-      }
-      renderAccounts();
+          .from('kt_account_entitlements').select('day1_claimed_at,is_premium').eq('user_id', userId).maybeSingle();
+        applyAccountEntitlement(entitlement);
+      } else renderAccounts();
     });
     if (window.KryntAuth?.client) {
       window.KryntAuth.client.auth.getSession().then(async ({data}) => {
         const userId = data?.session?.user?.id;
         if (!userId) return;
         const {data: entitlement} = await window.KryntAuth.client
-          .from('kt_account_entitlements').select('day1_claimed_at').eq('user_id', userId).maybeSingle();
-        MAX_ACCOUNT_SLOTS = 3 + (entitlement?.day1_claimed_at ? 1 : 0);
-        renderAccounts();
+          .from('kt_account_entitlements').select('day1_claimed_at,is_premium').eq('user_id', userId).maybeSingle();
+        applyAccountEntitlement(entitlement);
       }).catch(() => {});
     }
   }
+
+  window.addEventListener('krynttrack:entitlement-updated', event => {
+    accountIsPremium = event.detail?.isPremium === true;
+    if (accountIsPremium) MAX_ACCOUNT_SLOTS = Infinity;
+    else window.dispatchEvent(new CustomEvent('krynttrack:account-slots-updated'));
+    renderAccounts();
+  });
 
   window.addEventListener('krynttrack:cloud-data-loaded', () => {
     accounts = read(accountKey).filter(item => services[item.type]);
