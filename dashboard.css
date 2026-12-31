@@ -3178,3 +3178,66 @@ body[data-theme="pink"] .kt-affinity-soulbound>span{background:#fce0ec!important
 body[data-theme="pink"] .kt-affinity-day_ones>span{background:#e2edff!important;color:#2563eb!important}
 body[data-theme="pink"] .kt-affinity-besties>span{background:#fff0d1!important;color:#b7791f!important}
 body[data-theme="pink"] .kt-affinity-confidants>span{background:#eee5ff!important;color:#7c3aed!important}
+
+
+/* FINAL SIDEBAR LAYOUT: keep navigation scrollable and logout permanently visible. */
+.sidebar {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  padding: 18px 12px 12px;
+  overflow: hidden;
+}
+.sidebar-brand { flex: 0 0 auto; margin-bottom: 17px; padding: 0 8px; }
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 3px 10px 0;
+  scrollbar-width: thin;
+}
+.sidebar-label { flex: 0 0 auto; margin: 10px 0 5px; padding: 0 9px; }
+.sidebar-nav .nav-item { flex: 0 0 auto; min-height: 42px; padding: 0 10px; gap: 10px; }
+.sidebar-bottom {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding: 9px 2px max(2px, env(safe-area-inset-bottom, 0px));
+}
+.sidebar-bottom .nav-item { min-height: 44px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(168,85,247,.35); border-radius: 8px; }
+
+body[data-theme="pink"] .sidebar {
+  background: #42172f !important;
+  border-right-color: #783653 !important;
+}
+body[data-theme="pink"] .sidebar-nav {
+  scrollbar-color: #c45b89 transparent;
+}
+body[data-theme="pink"] .sidebar-nav::-webkit-scrollbar-thumb {
+  background: #c45b89;
+}
+body[data-theme="pink"] .sidebar-label { color: #e5afc5 !important; }
+body[data-theme="pink"] .nav-item { color: #f6dce8 !important; }
+body[data-theme="pink"] .nav-item:hover {
+  color: #fff !important;
+  background: #682a49 !important;
+  border-color: #87405f !important;
+}
+body[data-theme="pink"] .nav-item.active {
+  color: #fff !important;
+  background: #873956 !important;
+  border-color: #ad5b7b !important;
+}
+body[data-theme="pink"] .nav-icon { color: #ffc0d9 !important; }
+body[data-theme="pink"] .sidebar-bottom {
+  border-top-color: rgba(255,220,235,.22) !important;
+}
+body[data-theme="pink"] .sidebar-bottom .nav-item:hover {
+  background: #71304f !important;
+  color: #fff !important;
+}
