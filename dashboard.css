@@ -3293,3 +3293,74 @@ body[data-theme="pink"] .kt-history-filter{color:#70445a;border-color:#e7bfd0;}
 body[data-theme="pink"] .kt-history-filter.active{background:#edc2d3;color:#922653;border-color:#dfa5bd;}
 @media(max-height:700px){.sidebar{padding-top:12px;padding-bottom:10px}.sidebar-brand{margin-bottom:14px}.sidebar-label{margin:7px 0}.sidebar-nav{padding-bottom:8px}.sidebar-nav>.nav-item{min-height:39px;}}
 @media(max-width:900px){.sidebar{height:100dvh;max-height:100dvh;}.sidebar-nav{overscroll-behavior:contain;}}
+
+
+/* Final navigation consistency and mobile scrolling fixes. */
+.sidebar {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.sidebar-nav {
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+.sidebar-nav > .nav-item,
+.sidebar-nav > a.nav-item,
+.sidebar-bottom > .nav-item {
+  box-sizing: border-box;
+  font-family: Inter, sans-serif !important;
+  font-size: 13.8px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  letter-spacing: normal !important;
+  text-decoration: none !important;
+}
+.sidebar-nav > a.business-mode-link {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 0 10px !important;
+  gap: 10px !important;
+  color: #a99eb3 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+}
+.sidebar-nav > a.business-mode-link:hover {
+  color: white !important;
+  background: rgba(168,85,247,.08) !important;
+}
+body[data-theme="pink"] .sidebar-nav > a.business-mode-link {
+  color: #70445a !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+body[data-theme="pink"] .sidebar-nav > a.business-mode-link:hover {
+  color: #8f2456 !important;
+  background: #f0cbd9 !important;
+  border-color: #e7b6ca !important;
+}
+.sidebar-nav > a.business-mode-link .nav-icon {
+  flex: 0 0 19px;
+}
+.kt-history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.kt-history-filter {
+  min-height: 36px;
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
