@@ -1209,7 +1209,8 @@ function renderDebts() {
         const title = document.createElement("strong");
         title.textContent = debt.person;
         const meta = document.createElement("small");
-        meta.textContent = (debt.direction === "owe" ? "You owe" : "Owed to you") +
+        const debtCategoryLabel = ({ credit: "Credit", loan: "Loan", payable: "Payable" })[debt.category] || "Credit";
+        meta.textContent = debtCategoryLabel + " • " + (debt.direction === "owe" ? "You owe" : "Owed to you") +
             (debt.dueDate ? " • Due " + new Date(debt.dueDate + "T00:00:00").toLocaleDateString("en-PH") : "") +
             (debt.paymentType === "installment" ? " • Installment plan" : " • One-time payment");
         info.append(title, meta);
