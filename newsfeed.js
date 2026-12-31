@@ -151,7 +151,7 @@ async function openProfile(userId){
    client.from('kt_user_follows').select('id').eq('follower_id',userId).eq('following_id',me).maybeSingle(),
    namesFor([userId])
   ]);
-  for(const result of [posts,profileCounts,friendships,ownFollow])if(result.error)throw result.error;
+  for(const result of [posts,profileCounts,friendships,ownFollow,reverseFollow])if(result.error)throw result.error;
   const name=nameMap.get(userId)||'KryntTrack User';
   const isFollowing=!!ownFollow.data&&userId!==me;
   const isFollowedByThem=!!reverseFollow.data;
