@@ -3,12 +3,12 @@
 'use strict';
 const client=window.KryntAuth?.client;
 const $=id=>document.getElementById(id);
-const nav=$('ktBottomNav'),profile=$('ktProfileNav'),container=document.querySelector('.page-container');
-if(!nav||!profile||!container||$('ktNotificationsPage'))return;
+const nav=$('ktBottomNav'),container=document.querySelector('.page-container');
+if(!nav||!container||$('ktNotificationsPage'))return;
 const item=document.createElement('button');
 item.type='button';item.id='ktNotificationsNav';item.className='kt-bottom-nav-item';
 item.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span>Notifications</span><span id="ktNotificationsBadge" class="kt-fc-nav-badge" hidden>0</span>';
-nav.insertBefore(item,profile);
+nav.appendChild(item);
 const page=document.createElement('section');page.id='ktNotificationsPage';page.className='page-section';
 page.innerHTML='<div class="section-heading"><div><h2>Notifications</h2><p>Friend requests, Premium updates, and Newsfeed activity.</p></div><button id="ktNotificationsMarkAll" type="button" class="primary-button">Mark all as read</button></div><p id="ktNotificationsStatus" class="kt-fc-muted" role="status"></p><div id="ktNotificationsList" class="kt-notifications-list"><p class="kt-fc-muted">Loading notifications…</p></div>';
 container.appendChild(page);
@@ -17,7 +17,7 @@ const time=v=>new Date(v).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'
 function showPage(){document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s===page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.kt-bottom-nav-item').forEach(b=>b.classList.remove('active'));item.classList.add('active');const title=$('pageTitle');if(title)title.textContent='Notifications';$('sidebar')?.classList.remove('open');$('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});load();}
 item.addEventListener('click',showPage);
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>item.classList.remove('active')));
-$('ktNotificationsMarkAll').addEventListener('click',async()=>{if(!me)return;const {error}=await client.from('kt_notifications').update({read_at:new Date().toISOString()}).eq('user_id',me).not('notification_type','in','("private_message","global_message")').is('read_at',null);if(error){say(error.message,true);return;}say('All notifications marked as read.');await load();});
+$('ktNotificationsMarkAll').addEventListener('click',async()=>{if(!me)return;const {error}=await client.from('kt_notifications').update({read_at:new Date().toISOString()}).eq('user_id',me).is('read_at',null);if(error){say(error.message,true);return;}say('All notifications marked as read.');await load();});
 function say(message,bad=false){const el=$('ktNotificationsStatus');if(el){el.textContent=message||'';el.style.color=bad?'#dc456f':'';}}
 function updateBadge(){const badge=$('ktNotificationsBadge');if(!badge)return;const count=rows.filter(x=>!x.read_at).length;badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;}
 function render(){const box=$('ktNotificationsList');if(!box)return;box.replaceChildren();updateBadge();if(!rows.length){const empty=document.createElement('div');empty.className='kt-notification-empty';empty.textContent='You are all caught up. New activity will appear here.';box.append(empty);return;}rows.forEach(row=>{const card=document.createElement('button');card.type='button';card.className='kt-notification-card'+(row.read_at?'':' unread');const copy=document.createElement('span');copy.className='kt-notification-copy';const title=document.createElement('strong');title.textContent=row.title;const body=document.createElement('span');body.textContent=row.body;const date=document.createElement('small');date.textContent=time(row.created_at);copy.append(title,body,date);card.append(copy);if(!row.read_at){const dot=document.createElement('i');dot.className='kt-notification-dot';card.append(dot);}card.addEventListener('click',()=>openNotification(row));box.append(card);});}
