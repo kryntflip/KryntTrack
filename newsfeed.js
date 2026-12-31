@@ -122,6 +122,20 @@ writeReaction(table,keyCol,keyId,'like',btn);
 });
 }
 function initials(name){const parts=String(name||'K').trim().split(/\s+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:parts[0]?.slice(0,2)||'K').toUpperCase();}
+async function syncMutualFriendship(otherId){
+ const {data:reverse,error:reverseError}=await client.from('kt_user_follows').select('id').eq('follower_id',otherId).eq('following_id',me).maybeSingle();
+ if(reverseError)throw reverseError;
+ const {data:existing,error:friendError}=await client.from('kt_friendships').select('id,status,requester_id,addressee_id').or('requester_id.eq.'+me+',addressee_id.eq.'+me);
+ if(friendError)throw friendError;
+ const pair=(existing||[]).find(x=>(x.requester_id===me&&x.addressee_id===otherId)||(x.requester_id===otherId&&x.addressee_id===me));
+ if(reverse){
+  if(pair){if(pair.status!=='accepted'){const {error}=await client.from('kt_friendships').update({status:'accepted',accepted_at:new Date().toISOString()}).eq('id',pair.id);if(error)throw error;}}
+  else{const first=me<otherId?me:otherId,second=me<otherId?otherId:me;const {error}=await client.from('kt_friendships').insert({requester_id:first,addressee_id:second,status:'accepted',accepted_at:new Date().toISOString()});if(error)throw error;}
+ }else if(pair?.status==='accepted'){
+  const {error}=await client.from('kt_friendships').delete().eq('id',pair.id);if(error)throw error;
+ }
+ return !!reverse;
+}
 async function openProfile(userId){
  if(!userId)return;
  const old=document.querySelector('.kt-nf-profile-overlay');old?.remove();
@@ -129,16 +143,18 @@ async function openProfile(userId){
  const card=document.createElement('section');card.className='kt-nf-profile-card';card.innerHTML='<div class="kt-nf-muted">Loading profile…</div>';overlay.append(card);document.body.append(overlay);
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
  try{
-  const [posts,profileCounts,friendships,ownFollow,nameMap]=await Promise.all([
+  const [posts,profileCounts,friendships,ownFollow,reverseFollow,nameMap]=await Promise.all([
    client.from('kt_newsfeed_posts').select('id,body,created_at').eq('author_id',userId).order('created_at',{ascending:false}).limit(10),
    client.rpc('kt_social_profile_counts',{p_user_id:userId}),
    client.from('kt_friendships').select('id,status,requester_id,addressee_id').or('requester_id.eq.'+userId+',addressee_id.eq.'+userId),
    client.from('kt_user_follows').select('id').eq('follower_id',me).eq('following_id',userId).maybeSingle(),
+   client.from('kt_user_follows').select('id').eq('follower_id',userId).eq('following_id',me).maybeSingle(),
    namesFor([userId])
   ]);
   for(const result of [posts,profileCounts,friendships,ownFollow])if(result.error)throw result.error;
   const name=nameMap.get(userId)||'KryntTrack User';
   const isFollowing=!!ownFollow.data&&userId!==me;
+  const isMutualFollow=!!reverseFollow.data;
   const socialStats=profileCounts.data?.[0]||{};
   const friendCount=Number(socialStats.friends_count||0);
   const head=document.createElement('div');head.className='kt-nf-profile-head';
@@ -149,10 +165,10 @@ async function openProfile(userId){
   [['Posts',Number(socialStats.post_count||0)],['Followers',Number(socialStats.followers_count||0)],['Following',Number(socialStats.following_count||0)],['Friends',friendCount]].forEach(([label,value])=>{const el=document.createElement('div');el.className='kt-nf-profile-stat';const n=document.createElement('strong');n.textContent=String(value);const l=document.createElement('span');l.textContent=label;el.append(n,l);stats.append(el);});
   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px';
   if(userId!==me){
-   const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':'Follow';
-   follow.addEventListener('click',async()=>{follow.disabled=true;const result=isFollowing?await client.from('kt_user_follows').delete().eq('follower_id',me).eq('following_id',userId):await client.from('kt_user_follows').insert({follower_id:me,following_id:userId});if(result.error){status(result.error.message,true);follow.disabled=false;return;}await openProfile(userId);});actions.append(follow);
+   const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':isMutualFollow?'Follow back':'Follow';
+   follow.addEventListener('click',async()=>{follow.disabled=true;try{const result=isFollowing?await client.from('kt_user_follows').delete().eq('follower_id',me).eq('following_id',userId):await client.from('kt_user_follows').insert({follower_id:me,following_id:userId});if(result.error)throw result.error;await syncMutualFriendship(userId);await openProfile(userId);}catch(error){status(error.message||'Could not update follow status.',true);follow.disabled=false;}});actions.append(follow);
    const friendship=(friendships.data||[]).find(x=>x.requester_id===me||x.addressee_id===me);
-   const isFriend=friendship?.status==='accepted';
+   const isFriend=isMutualFollow||friendship?.status==='accepted';
    const incoming=friendship?.status==='pending'&&friendship.addressee_id===me;
    const outgoing=friendship?.status==='pending'&&friendship.requester_id===me;
    const friend=document.createElement('button');friend.type='button';friend.className='kt-nf-btn';
