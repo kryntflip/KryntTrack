@@ -244,7 +244,7 @@ document.addEventListener("click", event => {
         const data = {};
         for (let index = 0; index < localStorage.length; index++) {
             const key = localStorage.key(index);
-            if (key && (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_"))) {
+            if (key && (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_") || key === "kryntTrackBusinessInventory" || key === "kryntTrackBusinessSales")) {
                 data[key] = localStorage.getItem(key);
             }
         }
@@ -305,7 +305,7 @@ document.addEventListener("click", event => {
                         backup.version === 1 &&
                         data && typeof data === "object" && !Array.isArray(data) &&
                         Object.entries(data).every(([key, value]) =>
-                            (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_")) &&
+                            (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_") || key === "kryntTrackBusinessInventory" || key === "kryntTrackBusinessSales") &&
                             typeof value === "string"
                         );
                     if (!valid) throw new Error("The selected file is not a valid KryntTrack Business Mode backup.");
@@ -324,7 +324,7 @@ document.addEventListener("click", event => {
                     const existingKeys = [];
                     for (let index = 0; index < localStorage.length; index++) {
                         const key = localStorage.key(index);
-                        if (key && (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_"))) {
+                        if (key && (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_") || key === "kryntTrackBusinessInventory" || key === "kryntTrackBusinessSales")) {
                             existingKeys.push(key);
                         }
                     }
@@ -364,7 +364,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
     const businessKeys = [];
     for (let index = 0; index < localStorage.length; index++) {
         const key = localStorage.key(index);
-        if (key && (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_"))) {
+        if (key && (key === "kryntTrackBusiness" || key.startsWith("kryntTrackBusiness_") || key === "kryntTrackBusinessInventory" || key === "kryntTrackBusinessSales")) {
             businessKeys.push(key);
         }
     }
