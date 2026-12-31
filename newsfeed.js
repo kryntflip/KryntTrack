@@ -129,24 +129,24 @@ async function openProfile(userId){
  const card=document.createElement('section');card.className='kt-nf-profile-card';card.innerHTML='<div class="kt-nf-muted">Loading profile…</div>';overlay.append(card);document.body.append(overlay);
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
  try{
-  const [account,posts,followers,following,friendships,ownFollow]=await Promise.all([
+  const [account,posts,profileCounts,friendships,ownFollow]=await Promise.all([
    client.from('kt_accounts').select('username').eq('user_id',userId).maybeSingle(),
    client.from('kt_newsfeed_posts').select('id,body,created_at').eq('author_id',userId).order('created_at',{ascending:false}).limit(10),
-   client.from('kt_user_follows').select('id',{count:'exact',head:true}).eq('following_id',userId),
-   client.from('kt_user_follows').select('id',{count:'exact',head:true}).eq('follower_id',userId),
+   client.rpc('kt_social_profile_counts',{p_user_id:userId}),
    client.from('kt_friendships').select('id,status,requester_id,addressee_id').eq('status','accepted').or('requester_id.eq.'+userId+',addressee_id.eq.'+userId),
    client.from('kt_user_follows').select('id').eq('follower_id',me).eq('following_id',userId).maybeSingle()
   ]);
-  for(const result of [account,posts,followers,following,friendships,ownFollow])if(result.error)throw result.error;
+  for(const result of [account,posts,profileCounts,friendships,ownFollow])if(result.error)throw result.error;
   const name=account.data?.username||usernameCache.get(userId)||'KryntTrack User';
   const isFollowing=!!ownFollow.data&&userId!==me;
-  const friendCount=(friendships.data||[]).length;
+  const socialStats=profileCounts.data?.[0]||{};
+  const friendCount=Number(socialStats.friends_count||0);
   const head=document.createElement('div');head.className='kt-nf-profile-head';
   const avatar=document.createElement('div');avatar.className='kt-nf-avatar';avatar.style.width='54px';avatar.style.height='54px';avatar.style.flexBasis='54px';avatar.textContent=initials(name);
   const copy=document.createElement('div');copy.style.flex='1';copy.innerHTML='<strong style="font-size:17px"></strong><div class="kt-nf-muted">KryntTrack member</div>';copy.querySelector('strong').textContent=name;
   const close=document.createElement('button');close.type='button';close.className='kt-nf-btn';close.textContent='Close';close.addEventListener('click',()=>overlay.remove());head.append(avatar,copy,close);
   const stats=document.createElement('div');stats.className='kt-nf-profile-stats';
-  [['Posts',(posts.data||[]).length],['Followers',followers.count||0],['Following',following.count||0],['Friends',friendCount]].forEach(([label,value])=>{const el=document.createElement('div');el.className='kt-nf-profile-stat';const n=document.createElement('strong');n.textContent=String(value);const l=document.createElement('span');l.textContent=label;el.append(n,l);stats.append(el);});
+  [['Posts',Number(socialStats.post_count||0)],['Followers',Number(socialStats.followers_count||0)],['Following',Number(socialStats.following_count||0)],['Friends',friendCount]].forEach(([label,value])=>{const el=document.createElement('div');el.className='kt-nf-profile-stat';const n=document.createElement('strong');n.textContent=String(value);const l=document.createElement('span');l.textContent=label;el.append(n,l);stats.append(el);});
   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px';
   if(userId!==me){
    const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':'Follow';
