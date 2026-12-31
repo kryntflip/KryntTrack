@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=20261231-sidebar-light-pink-8">
+    <link rel="stylesheet" href="dashboard.css?v=20261231-sidebar-filters-categories-1">
     <style>
         body.kt-theme-pending { visibility:hidden; }
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
@@ -304,6 +304,12 @@
                                 <p id="historyPeriodLabel">All recorded transactions</p>
                             </div>
                         </div>
+                        <div class="kt-history-filters" role="group" aria-label="Filter transactions">
+                            <button type="button" class="kt-history-filter active" data-history-filter="all" aria-pressed="true">All</button>
+                            <button type="button" class="kt-history-filter" data-history-filter="income" aria-pressed="false">Inflows</button>
+                            <button type="button" class="kt-history-filter" data-history-filter="expense" aria-pressed="false">Outflows</button>
+                            <button type="button" class="kt-history-filter" data-history-filter="transfer" aria-pressed="false">Transfers</button>
+                        </div>
                         <div id="transactionHistory" class="empty-state">
                             No transactions recorded yet.
                         </div>
@@ -393,6 +399,14 @@
                     <div class="panel goal-form-panel" id="debtFormPanel" hidden>
                         <div class="panel-heading"><h3>New Debt Record</h3></div>
                         <form id="debtForm" class="data-form">
+                            <div class="form-group">
+                                <label for="debtCategory">Category</label>
+                                <select id="debtCategory" required>
+                                    <option value="credit">Credit</option>
+                                    <option value="loan">Loans</option>
+                                    <option value="payable">Payables</option>
+                                </select>
+                            </div>
                             <div class="form-group">
                                 <label for="debtDirection">Debt Type</label>
                                 <select id="debtDirection" required>
@@ -746,7 +760,7 @@
             "krynt-chat.js?v=sidebar-music-stability-20261230-6",
             "super-krynt-customizer.js?v=20261231-pink-chest-logo-contained-4",
             "background-music.js?v=20261231-cloud-music-1",
-            "accounts.js?v=20261231-multiple-same-provider-1",
+            "accounts.js?v=20261231-sidebar-filters-categories-1",
             "dashboard-enhancements.js?v=20261231-overview-uid-wallet-2",
             "dashboard-icons.js?v=20261230-circular-gear-3",
             "referral.js?v=20261230-1",
@@ -755,7 +769,7 @@
             "social-reactions.js?v=pink-social-reactions-20261231-1",
             "newsfeed.js?v=20261231-newsfeed-syntax-repair-2",
             "notifications.js?v=20261231-admin-payment-notification-1",
-            "affinity.js?v=20261231-distinct-affinity-logos-3",
+            "affinity.js?v=20261231-distinct-affinity-logos-4",
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
             "premium-admin.js?v=20261231-admin-members-access-6",
             "premium-purchase.js?v=20261231-notification-only-checkout-4",
