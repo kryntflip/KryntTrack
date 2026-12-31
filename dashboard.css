@@ -3159,3 +3159,5 @@ body:not([data-theme="pink"]) .kt-skin-preview-avatar .super-krynt-female-svg{di
 body:not([data-theme="pink"]) .kt-skin-preview-avatar .super-krynt-male-svg{display:block!important}
 .kt-skin-preview-avatar{transition:none!important}
 .kt-skin-preview-avatar .krynt-bot-svg{animation:none!important;transition:none!important}
+
+#ktPinkTrialPanel{grid-column:1/-1}
