@@ -741,14 +741,23 @@
 
       // Migrate legacy wallet storage before dashboard modules are loaded.
       // The username is only used to locate old data; the permanent key is the UID.
-      const savedUsername = saved.kryntTrackProfileUsername ||
-        sessionStorage.getItem("kryntTrackUsername") ||
-        sessionData.session.user.user_metadata?.username || "User";
       const uidWalletKey = "kryntTrackAccounts_UID_" + accountUserId;
-      const legacyWalletKey = "kryntTrackAccounts_" + savedUsername;
       if (!localStorage.getItem(uidWalletKey)) {
-        const legacyWallets = localStorage.getItem(legacyWalletKey);
-        if (legacyWallets !== null) localStorage.setItem(uidWalletKey, legacyWallets);
+        // Username may have changed more than once. Recover every legacy wallet
+        // list found inside this UID's own cloud snapshot and merge by record ID.
+        const legacyWalletKeys = Object.keys(saved).filter(key =>
+          key.startsWith("kryntTrackAccounts_") && !key.startsWith("kryntTrackAccounts_UID_")
+        );
+        const merged = new Map();
+        legacyWalletKeys.forEach(key => {
+          try {
+            const rows = JSON.parse(localStorage.getItem(key) || saved[key] || "[]");
+            if (Array.isArray(rows)) rows.forEach(row => {
+              if (row && row.id !== undefined) merged.set(String(row.id), row);
+            });
+          } catch (_) {}
+        });
+        if (merged.size) localStorage.setItem(uidWalletKey, JSON.stringify([...merged.values()]));
       }
 
       try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(collectAppData())); } catch (cacheError) { console.warn("KryntTrack local cache save skipped:", cacheError); }
