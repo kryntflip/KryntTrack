@@ -28,7 +28,7 @@
   const purchases=read(purchasesKey),total=qty*cost;
   purchases.unshift({id:crypto.randomUUID(),productId:item.id,productName:item.name,quantity:qty,unitCost:cost,total,supplier:$("ktPurchaseSupplier").value.trim(),date:$("ktPurchaseDate").value,note:$("ktPurchaseNote").value.trim(),createdAt:new Date().toISOString()});
   try{write(inventoryKey,items);write(purchasesKey,purchases);}catch(err){if(status)status.textContent="Unable to save purchase. Check available device storage.";return;}
-  form.reset();$("ktPurchaseQuantity").value="1";$("ktPurchaseDate").value=new Date().toISOString().slice(0,10);if(status)status.textContent="Purchase saved and inventory updated.";render();
+  form.reset();$("ktPurchaseQuantity").value="1";$("ktPurchaseDate").value=new Date().toISOString().slice(0,10);if(status)status.textContent="Purchase saved and inventory updated.";window.dispatchEvent(new CustomEvent("kt-business-data-updated"));render();
  });
  $("ktPurchaseDate")?.setAttribute("value",new Date().toISOString().slice(0,10));
  window.addEventListener("storage",render);window.addEventListener("kt-business-data-updated",render);window.addEventListener("kt-currency-changed",render);
