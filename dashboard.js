@@ -1318,7 +1318,17 @@ function renderDashboard() {
         .filter(item => item.type === "expense")
         .reduce((sum, item) => sum + Number(item.amount), 0);
 
-    const balance = income - expenses;
+    // Wallet balances are the source of truth for Total Balance. Transaction
+    // totals are displayed separately and must not be added again (double-count).
+    let walletAccounts = [];
+    try {
+        const stored = JSON.parse(localStorage.getItem(accountStorageKey) || "[]");
+        walletAccounts = Array.isArray(stored) ? stored : [];
+    } catch (_) { walletAccounts = []; }
+    const balance = walletAccounts.reduce((sum, account) => {
+        const amount = Number(account.balance);
+        return sum + (Number.isFinite(amount) ? amount : 0);
+    }, 0);
 
     if ($("totalBalance")) $("totalBalance").textContent = money(balance);
     if ($("totalIncome")) $("totalIncome").textContent = money(income);
