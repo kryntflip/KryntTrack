@@ -2115,14 +2115,14 @@ body[data-theme="pink"] .super-krynt-avatar .hero-cheek{stroke:#e96d9c}
 .super-krynt-avatar .hero-bow{fill:#ff8fbd;stroke:#ffe7f1;stroke-width:1.4}
 .super-krynt-avatar .hero-lash{fill:none;stroke:#68213f;stroke-width:1.7;stroke-linecap:round}
 .super-krynt-avatar .hero-cheek{fill:none;stroke:#f28caf;stroke-width:2.2;stroke-linecap:round}
-.super-krynt-avatar .hero-chest-plate{display:none!important;}
+ .super-krynt-avatar .hero-chest-plate{display:block!important;fill:#f8b5d0;stroke:#fff0f6;stroke-width:1.6;stroke-linejoin:round;}
 .super-krynt-avatar .hero-waist{fill:#b83d76;stroke:#ffd8e8;stroke-width:1}
 .super-krynt-avatar .hero-skirt{fill:url(#girlArmor);stroke:#ffe0ec;stroke-width:1.5;stroke-linejoin:round}
 .super-krynt-avatar .hero-boot{fill:url(#girlBoots);stroke:#ffe0ec;stroke-width:1.3;stroke-linejoin:round}
 body[data-theme="pink"] .super-krynt-avatar .hero-head{fill:#ffd8e8;stroke:#fff3f8;stroke-width:2}
 body[data-theme="pink"] .super-krynt-avatar .hero-hair{fill:#873052;stroke:#ffc0d9}
 body[data-theme="pink"] .super-krynt-avatar .hero-bow{fill:#ff83b5;stroke:#fff0f6}
-body[data-theme="pink"] .super-krynt-avatar .hero-chest-plate{display:none!important;}
+body[data-theme="pink"] .super-krynt-avatar .hero-chest-plate{display:block!important;fill:#f7a9c9;stroke:#fff3f8;stroke-width:1.8;}
 body[data-theme="pink"] .super-krynt-avatar .hero-waist{fill:#a92f68;stroke:#ffd8e8}
 body[data-theme="pink"] .super-krynt-avatar .hero-skirt{fill:#d84f91;stroke:#ffe0ec}
 body[data-theme="pink"] .super-krynt-avatar .hero-boot{fill:#b93773;stroke:#ffe0ec}
@@ -3161,3 +3161,20 @@ body:not([data-theme="pink"]) .kt-skin-preview-avatar .super-krynt-male-svg{disp
 .kt-skin-preview-avatar .krynt-bot-svg{animation:none!important;transition:none!important}
 
 #ktPinkTrialPanel{grid-column:1/-1}
+
+/* Pink Super Krynt: integrate the KryntTrack mark into the chest armor. */
+body[data-theme="pink"] .super-krynt-avatar .hero-logo{display:block!important;opacity:1!important;visibility:visible!important;object-fit:contain!important;pointer-events:none;}
+body[data-theme="pink"] .super-krynt-avatar .hero-chest-plate{display:block!important;}
+body[data-theme="pink"] .super-krynt-avatar .hero-torso{stroke:#fff0f6;stroke-width:2.2;}
+/* Give each savings affinity a clear, distinct emblem. */
+.kt-affinity-brand{display:inline-flex!important;align-items:center!important;gap:8px!important;font-weight:800!important;line-height:1.25}
+.kt-affinity-brand>span{width:34px!important;height:34px!important;min-width:34px!important;border-radius:11px!important;display:inline-grid!important;place-items:center!important;box-shadow:inset 0 0 0 1px currentColor!important}
+.kt-affinity-brand svg{width:21px!important;height:21px!important;display:block!important;stroke-width:2.2!important;overflow:visible!important}
+.kt-affinity-soulbound>span{background:rgba(236,72,153,.16)!important;color:#ec4899!important}
+.kt-affinity-day_ones>span{background:rgba(59,130,246,.16)!important;color:#3b82f6!important}
+.kt-affinity-besties>span{background:rgba(245,158,11,.17)!important;color:#d97706!important}
+.kt-affinity-confidants>span{background:rgba(139,92,246,.16)!important;color:#8b5cf6!important}
+body[data-theme="pink"] .kt-affinity-soulbound>span{background:#fce0ec!important;color:#d63384!important}
+body[data-theme="pink"] .kt-affinity-day_ones>span{background:#e2edff!important;color:#2563eb!important}
+body[data-theme="pink"] .kt-affinity-besties>span{background:#fff0d1!important;color:#b7791f!important}
+body[data-theme="pink"] .kt-affinity-confidants>span{background:#eee5ff!important;color:#7c3aed!important}
