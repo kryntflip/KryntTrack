@@ -61,7 +61,9 @@
     types.forEach(type=>{const b=document.createElement('button');b.type='button';b.textContent=type;b.className=type==='All'?'active':'';b.addEventListener('click',()=>{filter=type;filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderAll();});filters.appendChild(b);});
     function readAccounts(){
       const user=sessionStorage.getItem('kryntTrackUsername')||'Guest';
-      try{const a=JSON.parse(localStorage.getItem('kryntTrackAccounts_'+user)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}
+      const uid=window.KryntAuthUserId||'';
+      const key=uid?'kryntTrackAccounts_UID_'+uid:'kryntTrackAccounts_'+user;
+      try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}
     }
     function kind(a){return a.category||a.accountCategory||(savings.has(String(a.type||'').toLowerCase())?'Savings':'Wallet');}
     function renderAll(){
