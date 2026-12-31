@@ -3135,3 +3135,18 @@ body[data-theme="pink"] .kt-premium-reminder{background:#fff5e8;color:#876779}
 .kt-settings-grid .settings-description{line-height:1.55}
 @media(max-width:720px){.kt-settings-grid{grid-template-columns:1fr}.kt-settings-grid>.settings-panel{grid-column:1!important}}
 body[data-theme="pink"] .kt-settings-grid>.settings-panel{background:#fffafd!important;border-color:#e8bfd1!important}
+
+
+/* Pink Theme keeps Super Krynt customization inside the pink palette */
+body[data-theme="pink"] .kt-skins-feature{border-color:#d98eaf!important;background:linear-gradient(120deg,#f8e3ed,#fff8fb)!important}
+body[data-theme="pink"] .kt-skins-feature small{color:#a34e75!important}
+body[data-theme="pink"] .kt-skins-feature h3{color:#55253f!important}
+body[data-theme="pink"] .kt-skins-feature p{color:#876779!important}
+body[data-theme="pink"] .kt-skins-feature strong{color:#a52b63!important}
+body[data-theme="pink"] .kt-skin-card{background:#fffafd!important;border-color:#e8bfd1!important;color:#442238!important}
+body[data-theme="pink"] .kt-skin-card.selected{border-color:#c02670!important;box-shadow:0 0 0 1px #c02670!important}
+body[data-theme="pink"] .kt-skin-art{background:#f8e8ef!important}
+body[data-theme="pink"] .kt-skin-card button{background:#b52d6b!important;color:#fff!important}
+body[data-theme="pink"] .kt-skin-card.locked{background:#f1e8ed!important;border-color:#d7c4ce!important}
+body[data-theme="pink"] .kt-skin-card.locked button:disabled{background:#d8c5cf!important;color:#725968!important}
+body[data-theme="pink"] .kt-locked-title{color:#70465c!important}
