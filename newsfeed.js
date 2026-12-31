@@ -10,6 +10,8 @@ nav.type='button';nav.className='nav-item';nav.dataset.page='newsfeed';
 nav.innerHTML='<span class="nav-icon">▤</span><span>Newsfeed</span>';
 const accountsNav=sidebar.querySelector('[data-page="accounts"]');
 if(accountsNav)accountsNav.insertAdjacentElement('afterend',nav);else sidebar.append(nav);
+const bottomNav=document.getElementById('ktBottomNav');
+if(bottomNav&&!document.getElementById('ktNewsfeedNav')){const b=document.createElement('button');b.id='ktNewsfeedNav';b.type='button';b.className='kt-bottom-nav-item';b.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true">▤</span><span>Newsfeed</span>';const home=document.getElementById('ktHomeNav');if(home?.nextSibling)bottomNav.insertBefore(b,home.nextSibling);else bottomNav.appendChild(b);b.addEventListener('click',()=>nav.click());}
 const page=document.createElement('section');
 page.id='newsfeed';page.className='page-section';
 page.innerHTML=`<style>
