@@ -3276,3 +3276,20 @@ body[data-theme="pink"] .sidebar-nav {
     scrollbar-color: #e7a9c2 transparent !important;
 }
 body[data-theme="pink"] .sidebar-nav::-webkit-scrollbar-thumb { background: #e7a9c2 !important; }
+
+
+/* Keep the full navigation usable on short screens and small mobile viewports. */
+.sidebar { min-height: 0; }
+.sidebar-brand { flex: 0 0 auto; margin-bottom: 18px; }
+.sidebar-nav { flex: 1 1 0; min-height: 0; overflow-y: auto !important; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; padding-bottom: 18px; }
+.sidebar-bottom { flex: 0 0 auto; padding-top: 10px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+.kt-history-filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+.kt-history-filters button { border:1px solid var(--border); border-radius:999px; padding:8px 14px; color:var(--muted); background:var(--panel); font-size:12px; font-weight:700; }
+.kt-history-filters button.active { color:var(--text); background:rgba(168,85,247,.18); border-color:var(--purple); }
+.kt-currency-overview-card { margin:0 0 20px; }
+@media (max-height: 700px) {
+  .sidebar { padding-top:14px; padding-bottom:10px; }
+  .sidebar-brand { margin-bottom:10px; }
+  .sidebar-label { margin:8px 0; }
+  .nav-item { min-height:40px; }
+}
