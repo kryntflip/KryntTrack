@@ -556,7 +556,7 @@
     box.innerHTML = `
       <div class="kt-modal-box">
         <h3>${safe(label(item))} History</h3>
-        <p>Every income, expense, and transfer recorded for this account.</p>
+        <p>Every inflow, outflow, and transfer recorded for this account.</p>
         <div class="kt-account-history-list"></div>
         <div class="kt-modal-actions kt-history-actions">
           <button type="button" class="cancel">Close</button>
@@ -833,7 +833,7 @@
     }
   }
 
-  // Adds "Transfer" to the Transaction Type list, after Expense
+  // Adds "Transfer" to the Transaction Type list, after Outflow
   function addTransferOption() {
     const type = document.getElementById('transactionType');
     const accountField = document.getElementById('ktTransactionAccountField');
@@ -854,7 +854,7 @@
       const transactionForm = document.getElementById('transactionForm');
       if (transactionForm) transactionForm.insertBefore(tabs, transactionForm.firstChild);
       type.parentElement.style.display = 'none';
-      [['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']].forEach(([value, title]) => {
+      [['income', 'Inflow'], ['expense', 'Outflow'], ['transfer', 'Transfer']].forEach(([value, title]) => {
         const tab = document.createElement('button');
         tab.type = 'button';
         tab.className = 'kt-transaction-type-tab';
