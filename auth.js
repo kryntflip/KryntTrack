@@ -542,7 +542,9 @@
         <div class="backup-actions"><button class="danger-button" type="button" id="ktAccountSignOut">Log Out</button></div>`;
       section.querySelector("#ktAccountUsername").textContent = statusData.username || accountName;
       const premiumMembership = section.querySelector("#ktPremiumMembershipNumber");
-      premiumMembership.textContent = accountIsPremium && accountPremiumNumber ? "Premium User " + String(accountPremiumNumber).padStart(3, "0") : "Not a Premium member";
+      premiumMembership.textContent = accountIsPremium
+        ? (Number(accountPremiumNumber) > 0 ? "Premium User " + String(accountPremiumNumber).padStart(3, "0") : "Premium Member")
+        : "Not a Premium member";
       const currentEmail = section.querySelector("#ktRecoveryCurrent");
       if (statusData.emailExact) {
         currentEmail.innerHTML = "";
@@ -868,8 +870,8 @@
 
   window.addEventListener("krynttrack:entitlement-updated", event => {
     const node = document.getElementById("ktPremiumMembershipNumber");
-    if (node) node.textContent = event.detail?.isPremium && event.detail?.premiumNumber
-      ? "Premium User " + String(event.detail.premiumNumber).padStart(3, "0")
+    if (node) node.textContent = event.detail?.isPremium
+      ? (Number(event.detail.premiumNumber) > 0 ? "Premium User " + String(event.detail.premiumNumber).padStart(3, "0") : "Premium Member")
       : "Not a Premium member";
   });
 
