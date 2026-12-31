@@ -16,7 +16,7 @@ let selected=["iron","spider"].includes(localStorage.getItem(key))?localStorage.
 const themeSkin=()=>document.body.dataset.theme==="pink"?"female":"male";
 const defaultSvg=()=>defaultTemplates[themeSkin()]?.cloneNode(true);
 let svgInstance=0;
-const wrapper=(svg)=>{if(!svg)return "";svg.classList.add("krynt-bot-svg");const prefix="ik"+(++svgInstance)+"-";svg.querySelectorAll("[id]").forEach(node=>{const oldId=node.id;node.id=prefix+oldId;svg.querySelectorAll("*").forEach(child=>{for(const attr of ["fill","stroke","filter","clip-path"]){const value=child.getAttribute(attr);if(value&&value.includes("url(#"+oldId+")"))child.setAttribute(attr,value.replaceAll("url(#"+oldId+")","url(#"+prefix+oldId+")"));}});});return '<span class="super-krynt-avatar kt-skin-preview-avatar">'+svg.outerHTML+'</span>'};
+const wrapper=(svg)=>{if(!svg)return "";svg.classList.add("krynt-bot-svg");svg.setAttribute("data-theme-preview",themeSkin());const prefix="ik"+(++svgInstance)+"-";svg.querySelectorAll("[id]").forEach(node=>{const oldId=node.id;node.id=prefix+oldId;svg.querySelectorAll("*").forEach(child=>{for(const attr of ["fill","stroke","filter","clip-path"]){const value=child.getAttribute(attr);if(value&&value.includes("url(#"+oldId+")"))child.setAttribute(attr,value.replaceAll("url(#"+oldId+")","url(#"+prefix+oldId+")"));}});});return '<span class="super-krynt-avatar kt-skin-preview-avatar">'+svg.outerHTML+'</span>'};
 const currentSkin=()=>selected==="iron"||selected==="spider"?selected:themeSkin();
 function render(){
  const isFemale=themeSkin()==="female";
