@@ -902,6 +902,44 @@
       : "Not a Premium member";
   });
 
+  async function resetPersonalModeCloudData() {
+    if (!accountUserId) throw new Error("Please sign in again before resetting Personal Mode.");
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData.session) throw new Error("Your session expired. Please sign in again.");
+
+    const { data: row, error: readError } = await client.from("kt_user_data")
+      .select("data").eq("user_id", accountUserId).maybeSingle();
+    if (readError) throw readError;
+
+    const saved = row?.data && typeof row.data === "object" ? row.data : {};
+    const businessKey = key => key === "kryntTrackBusiness" ||
+      key.startsWith("kryntTrackBusiness_") ||
+      key === "kryntTrackBusinessInventory" || key === "kryntTrackBusinessSales";
+    const retained = {};
+    Object.entries(saved).forEach(([key, value]) => {
+      if (businessKey(key)) retained[key] = value;
+    });
+
+    const { error: writeError } = await client.from("kt_user_data").upsert({
+      user_id: accountUserId,
+      data: retained,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (writeError) throw writeError;
+
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && dataKey(key) && !businessKey(key)) keys.push(key);
+    }
+    keys.forEach(key => localStorage.removeItem(key));
+    Object.entries(retained).forEach(([key, value]) => {
+      if (typeof value === "string") localStorage.setItem(key, value);
+    });
+    localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(retained));
+    return true;
+  }
+
   window.KryntAuth = {
     client,
     recoveryClient,
@@ -910,6 +948,7 @@
     bootResetPage,
     callEdge,
     syncNow,
+    resetPersonalModeCloudData,
     initAuthPage
   };
 
