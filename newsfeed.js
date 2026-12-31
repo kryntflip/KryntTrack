@@ -154,7 +154,8 @@ async function openProfile(userId){
   for(const result of [posts,profileCounts,friendships,ownFollow])if(result.error)throw result.error;
   const name=nameMap.get(userId)||'KryntTrack User';
   const isFollowing=!!ownFollow.data&&userId!==me;
-  const isMutualFollow=!!reverseFollow.data;
+  const isFollowedByThem=!!reverseFollow.data;
+  const isMutualFollow=isFollowing&&isFollowedByThem;
   const socialStats=profileCounts.data?.[0]||{};
   const friendCount=Number(socialStats.friends_count||0);
   const head=document.createElement('div');head.className='kt-nf-profile-head';
@@ -165,7 +166,7 @@ async function openProfile(userId){
   [['Posts',Number(socialStats.post_count||0)],['Followers',Number(socialStats.followers_count||0)],['Following',Number(socialStats.following_count||0)],['Friends',friendCount]].forEach(([label,value])=>{const el=document.createElement('div');el.className='kt-nf-profile-stat';const n=document.createElement('strong');n.textContent=String(value);const l=document.createElement('span');l.textContent=label;el.append(n,l);stats.append(el);});
   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px';
   if(userId!==me){
-   const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':isMutualFollow?'Follow back':'Follow';
+   const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':isFollowedByThem?'Follow back':'Follow';
    follow.addEventListener('click',async()=>{follow.disabled=true;try{const result=isFollowing?await client.from('kt_user_follows').delete().eq('follower_id',me).eq('following_id',userId):await client.from('kt_user_follows').insert({follower_id:me,following_id:userId});if(result.error)throw result.error;await syncMutualFriendship(userId);await openProfile(userId);}catch(error){status(error.message||'Could not update follow status.',true);follow.disabled=false;}});actions.append(follow);
    const friendship=(friendships.data||[]).find(x=>(x.requester_id===me&&x.addressee_id===userId)||(x.requester_id===userId&&x.addressee_id===me));
    const isFriend=isMutualFollow||friendship?.status==='accepted';
