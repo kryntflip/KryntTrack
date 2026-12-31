@@ -3,8 +3,11 @@
    KRYNT TRACK - DASHBOARD
 ===================================== */
 
-// Use the authenticated account name or Guest Mode namespace.
+// Usernames are display labels only. Authenticated finance data is keyed by UID.
 const username = sessionStorage.getItem("kryntTrackUsername") || "Guest";
+const accountStorageKey = window.KryntAuthUserId
+    ? "kryntTrackAccounts_UID_" + window.KryntAuthUserId
+    : "kryntTrackAccounts_" + username;
 
 const $ = (id) => document.getElementById(id);
 
@@ -1339,7 +1342,7 @@ function renderDashboard() {
    PERSONAL MODE BACKUP & RESTORE
 ===================================== */
 (function initializeBackupRestore() {
-    const accountKey = "kryntTrackAccounts_" + username;
+    const accountKey = accountStorageKey;
     const keys = {
         accounts: accountKey,
         transactions: "kryntTrackTransactions",
@@ -1548,23 +1551,13 @@ function initializeProfilePicture() {
                 await auth.callEdge("update-username", { username: value }, data.session.access_token);
             }
 
-            // Preserve the wallet data namespace when the account username changes.
-            if (previousUsername && previousUsername !== value) {
-                const oldKey = "kryntTrackAccounts_" + previousUsername;
-                const newKey = "kryntTrackAccounts_" + value;
-                const oldWallets = localStorage.getItem(oldKey);
-                if (oldWallets !== null && localStorage.getItem(newKey) === null) {
-                    localStorage.setItem(newKey, oldWallets);
-                }
-                if (oldWallets !== null) localStorage.removeItem(oldKey);
-            }
+            // Wallets stay under the authenticated UID; changing a username never moves them.
 
             localStorage.setItem("kryntTrackProfileUsername", value);
             sessionStorage.setItem("kryntTrackUsername", value);
             renderUsername(value);
             showProfileStatus(usernameStatus, "✓ Username saved and synced with your Supabase account. Refreshing…", "success");
-            // accounts.js captures the username-based wallet storage key at startup.
-            // Reload so it reopens the migrated wallet namespace under the new username.
+            // Reload the display name while keeping the UID-based wallet namespace.
             window.setTimeout(() => window.location.reload(), 450);
         } catch (error) {
             showProfileStatus(usernameStatus, error.message || "Unable to save. Please try again.", "error");
