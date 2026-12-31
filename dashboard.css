@@ -3150,3 +3150,12 @@ body[data-theme="pink"] .kt-skin-card button{background:#b52d6b!important;color:
 body[data-theme="pink"] .kt-skin-card.locked{background:#f1e8ed!important;border-color:#d7c4ce!important}
 body[data-theme="pink"] .kt-skin-card.locked button:disabled{background:#d8c5cf!important;color:#725968!important}
 body[data-theme="pink"] .kt-locked-title{color:#70465c!important}
+
+
+/* Keep Super Krynt previews isolated from the opposite theme during theme changes. */
+body[data-theme="pink"] .kt-skin-preview-avatar .super-krynt-male-svg{display:none!important}
+body[data-theme="pink"] .kt-skin-preview-avatar .super-krynt-female-svg{display:block!important}
+body:not([data-theme="pink"]) .kt-skin-preview-avatar .super-krynt-female-svg{display:none!important}
+body:not([data-theme="pink"]) .kt-skin-preview-avatar .super-krynt-male-svg{display:block!important}
+.kt-skin-preview-avatar{transition:none!important}
+.kt-skin-preview-avatar .krynt-bot-svg{animation:none!important;transition:none!important}
