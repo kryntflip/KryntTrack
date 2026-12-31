@@ -3241,3 +3241,38 @@ body[data-theme="pink"] .sidebar-bottom .nav-item:hover {
   background: #71304f !important;
   color: #fff !important;
 }
+
+
+/* Pink Theme sidebar: restore the soft, light-pink appearance. */
+body[data-theme="pink"] .sidebar {
+    background: #fff0f6 !important;
+    border-right: 1px solid #edc4d5 !important;
+    box-shadow: 8px 0 20px rgba(171,72,119,.08) !important;
+}
+body[data-theme="pink"] .sidebar-brand h2 { color: #70445a !important; }
+body[data-theme="pink"] .sidebar-brand h2 span { color: #ec4899 !important; }
+body[data-theme="pink"] .sidebar-brand p,
+body[data-theme="pink"] .sidebar-label { color: #986b80 !important; }
+body[data-theme="pink"] .sidebar-nav .nav-item,
+body[data-theme="pink"] .sidebar-bottom .nav-item {
+    color: #70445a !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+body[data-theme="pink"] .sidebar-nav .nav-item:hover,
+body[data-theme="pink"] .sidebar-bottom .nav-item:hover {
+    color: #8f2456 !important;
+    background: #f0cbd9 !important;
+    border-color: #e7b6ca !important;
+}
+body[data-theme="pink"] .sidebar-nav .nav-item.active {
+    color: #922653 !important;
+    background: #edc2d3 !important;
+    border-color: #dfa5bd !important;
+}
+body[data-theme="pink"] .sidebar .nav-icon { color: #c34d82 !important; }
+body[data-theme="pink"] .sidebar-bottom { border-top-color: #e7bfd0 !important; }
+body[data-theme="pink"] .sidebar-nav {
+    scrollbar-color: #e7a9c2 transparent !important;
+}
+body[data-theme="pink"] .sidebar-nav::-webkit-scrollbar-thumb { background: #e7a9c2 !important; }
