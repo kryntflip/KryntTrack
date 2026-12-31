@@ -325,7 +325,12 @@
     client.auth.getSession().then(({ data }) => {
       if (data.session && localStorage.getItem(MODE_KEY) === "account") {
         location.replace("dashboard.html");
+        return;
       }
+      document.documentElement.classList.remove("kt-auth-check");
+    }).catch(error => {
+      console.warn("KryntTrack session check:", error);
+      document.documentElement.classList.remove("kt-auth-check");
     });
   }
 
