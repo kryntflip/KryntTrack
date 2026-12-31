@@ -3,7 +3,11 @@
   'use strict';
 
   const username = sessionStorage.getItem('kryntTrackUsername') || 'Guest';
-  const accountKey = 'kryntTrackAccounts_' + username;
+  const accountUserId = window.KryntAuthUserId || '';
+  const accountKey = accountUserId
+    ? 'kryntTrackAccounts_UID_' + accountUserId
+    : 'kryntTrackAccounts_' + username;
+  const legacyAccountKey = 'kryntTrackAccounts_' + username;
   const txKey = 'kryntTrackTransactions';
 
   // Resolve bundled logos from this script's own location, not the page URL.
@@ -1505,6 +1509,12 @@
   });
 
   window.addEventListener('krynttrack:cloud-data-loaded', () => {
+    // Migrate the account's old username-keyed wallet list to its permanent UID.
+    // Never overwrite an existing UID record; the UID namespace is authoritative.
+    if (accountUserId && !localStorage.getItem(accountKey)) {
+      const legacyWallets = localStorage.getItem(legacyAccountKey);
+      if (legacyWallets !== null) localStorage.setItem(accountKey, legacyWallets);
+    }
     accounts = read(accountKey).filter(item => services[item.type]);
     renderAccounts();
     if (typeof window.renderDashboard === 'function') window.renderDashboard();
