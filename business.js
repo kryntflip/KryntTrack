@@ -228,6 +228,7 @@ document.addEventListener("click", event => {
     if (!accountMode) {
         setStatus("Guest Mode: item details stay on this device. Sign in to upload product photos that sync across devices.");
     }
+    window.addEventListener("kt-business-data-updated", render);
     render();
 })();
 
@@ -479,7 +480,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
   }
   cart=[];$("ktPosQuantity").value="1";if($("ktPosAmountReceived"))$("ktPosAmountReceived").value="";if($("ktPosCustomer"))$("ktPosCustomer").value="";if($("ktPosPaymentReference"))$("ktPosPaymentReference").value="";
   status("Sale completed. Stock updated and receipt "+sale.receiptNo+" saved.");
-  render();printReceipt(sale);
+  window.dispatchEvent(new CustomEvent("kt-business-data-updated"));render();printReceipt(sale);
  });
  $("ktPosHistory").addEventListener("click",e=>{const b=e.target.closest("[data-pos-print]");if(!b)return;const sale=read(salesKey).find(s=>String(s.id)===b.dataset.posPrint);if(sale)printReceipt(sale);});
  window.addEventListener("storage",e=>{if(e.key===inventoryKey||e.key===salesKey)render();});
