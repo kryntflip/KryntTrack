@@ -132,7 +132,7 @@ async function openProfile(userId){
   const [posts,profileCounts,friendships,ownFollow,nameMap]=await Promise.all([
    client.from('kt_newsfeed_posts').select('id,body,created_at').eq('author_id',userId).order('created_at',{ascending:false}).limit(10),
    client.rpc('kt_social_profile_counts',{p_user_id:userId}),
-   client.from('kt_friendships').select('id,status,requester_id,addressee_id').eq('status','accepted').or('requester_id.eq.'+userId+',addressee_id.eq.'+userId),
+   client.from('kt_friendships').select('id,status,requester_id,addressee_id').or('requester_id.eq.'+userId+',addressee_id.eq.'+userId),
    client.from('kt_user_follows').select('id').eq('follower_id',me).eq('following_id',userId).maybeSingle(),
    namesFor([userId])
   ]);
@@ -152,10 +152,15 @@ async function openProfile(userId){
    const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':'Follow';
    follow.addEventListener('click',async()=>{follow.disabled=true;const result=isFollowing?await client.from('kt_user_follows').delete().eq('follower_id',me).eq('following_id',userId):await client.from('kt_user_follows').insert({follower_id:me,following_id:userId});if(result.error){status(result.error.message,true);follow.disabled=false;return;}await openProfile(userId);});actions.append(follow);
    const friendship=(friendships.data||[]).find(x=>x.requester_id===me||x.addressee_id===me);
-   const friend=document.createElement('button');friend.type='button';friend.className='kt-nf-btn';friend.textContent=friendship?'Friends':'Add friend';
-   friend.disabled=!!friendship;
-   if(!friendship)friend.addEventListener('click',async()=>{friend.disabled=true;const r=await client.from('kt_friendships').insert({requester_id:me,addressee_id:userId,status:'pending'});if(r.error){status(r.error.message,true);friend.disabled=false;return;}friend.textContent='Request sent';});
-   const message=document.createElement('button');message.type='button';message.className='kt-nf-btn';message.textContent='Message';message.addEventListener('click',()=>{overlay.remove();window.ktOpenFriendChat?.(userId,name);});actions.append(friend,message);
+   const isFriend=friendship?.status==='accepted';
+   const incoming=friendship?.status==='pending'&&friendship.addressee_id===me;
+   const outgoing=friendship?.status==='pending'&&friendship.requester_id===me;
+   const friend=document.createElement('button');friend.type='button';friend.className='kt-nf-btn';
+   friend.textContent=isFriend?'Friends':incoming?'Accept request':outgoing?'Request sent':'Add friend';
+   friend.disabled=isFriend||outgoing;
+   if(incoming)friend.addEventListener('click',async()=>{friend.disabled=true;const r=await client.from('kt_friendships').update({status:'accepted',accepted_at:new Date().toISOString()}).eq('id',friendship.id).eq('addressee_id',me);if(r.error){status(r.error.message,true);friend.disabled=false;return;}await openProfile(userId);});
+   if(!friendship)friend.addEventListener('click',async()=>{friend.disabled=true;const r=await client.from('kt_friendships').insert({requester_id:me,addressee_id:userId,status:'pending'});if(r.error){status(r.error.message,true);friend.disabled=false;return;}await openProfile(userId);});
+   const message=document.createElement('button');message.type='button';message.className='kt-nf-btn';message.textContent='Message';message.disabled=!isFriend;message.title=isFriend?'Open private chat':'Accept a friend request before messaging';message.addEventListener('click',()=>{if(!isFriend)return;overlay.remove();window.ktOpenFriendChat?.(userId,name);});actions.append(friend,message);
   }else{const own=document.createElement('span');own.className='kt-nf-muted';own.textContent='This is your profile.';actions.append(own);}
   const postsTitle=document.createElement('h3');postsTitle.textContent='Latest posts';postsTitle.style.margin='10px 0 0';
   const list=document.createElement('div');
