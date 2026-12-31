@@ -344,8 +344,8 @@ if (copyGcashButton) {
 ===================================== */
 const resetPersonalButton = $("resetPersonalDataButton");
 if (resetPersonalButton) {
-    resetPersonalButton.addEventListener("click", () => {
-        const first = confirm("RESET PERSONAL MODE DATA? This permanently deletes your Personal Mode wallets, transactions, savings goals, debts, and Personal Mode profile/theme settings. Business Mode data will NOT be changed.");
+    resetPersonalButton.addEventListener("click", async () => {
+        const first = confirm("RESET PERSONAL MODE DATA? This permanently deletes ALL Personal Mode records from this device and your KryntTrack cloud account, including wallets, transactions, savings goals, debts, and Personal Mode settings. Business Mode data will be preserved.");
         if (!first) return;
         const second = prompt('To confirm, type RESET PERSONAL');
         if (second !== "RESET PERSONAL") {
@@ -353,26 +353,22 @@ if (resetPersonalButton) {
             return;
         }
 
+        resetPersonalButton.disabled = true;
+        const originalText = resetPersonalButton.textContent;
+        resetPersonalButton.textContent = "Resetting...";
         try {
-            const personalKeys = [
-                accountStorageKey,
-                "kryntTrackAccounts_" + username,
-                "kryntTrackTransactions",
-                "kryntTrackGoals",
-                "kryntTrackDebts",
-                "kryntTrackTheme",
-                "kryntTrackProfilePicture",
-                "kryntTrackProfileUsername",
-                "kryntTrackProfilePicturePosition"
-            ];
-            personalKeys.forEach(key => localStorage.removeItem(key));
+            if (!window.KryntAuth?.resetPersonalModeCloudData) {
+                throw new Error("Account reset service is unavailable. Refresh the page and try again.");
+            }
+            await window.KryntAuth.resetPersonalModeCloudData();
+            alert("Personal Mode data has been permanently reset from your device and cloud account. Business Mode data was preserved.");
+            window.location.reload();
         } catch (error) {
-            alert("The Personal Mode reset could not be completed because browser storage is unavailable.");
-            return;
+            console.error("Personal Mode reset failed:", error);
+            alert(error.message || "Personal Mode data could not be reset. Your data has not been intentionally changed.");
+            resetPersonalButton.disabled = false;
+            resetPersonalButton.textContent = originalText;
         }
-
-        alert("Personal Mode data has been reset. Your Business Mode data was kept.");
-        window.location.reload();
     });
 }
 
