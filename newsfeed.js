@@ -129,15 +129,15 @@ async function openProfile(userId){
  const card=document.createElement('section');card.className='kt-nf-profile-card';card.innerHTML='<div class="kt-nf-muted">Loading profile…</div>';overlay.append(card);document.body.append(overlay);
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
  try{
-  const [account,posts,profileCounts,friendships,ownFollow]=await Promise.all([
-   client.from('kt_accounts').select('username').eq('user_id',userId).maybeSingle(),
+  const [posts,profileCounts,friendships,ownFollow,nameMap]=await Promise.all([
    client.from('kt_newsfeed_posts').select('id,body,created_at').eq('author_id',userId).order('created_at',{ascending:false}).limit(10),
    client.rpc('kt_social_profile_counts',{p_user_id:userId}),
    client.from('kt_friendships').select('id,status,requester_id,addressee_id').eq('status','accepted').or('requester_id.eq.'+userId+',addressee_id.eq.'+userId),
-   client.from('kt_user_follows').select('id').eq('follower_id',me).eq('following_id',userId).maybeSingle()
+   client.from('kt_user_follows').select('id').eq('follower_id',me).eq('following_id',userId).maybeSingle(),
+   namesFor([userId])
   ]);
-  for(const result of [account,posts,profileCounts,friendships,ownFollow])if(result.error)throw result.error;
-  const name=account.data?.username||usernameCache.get(userId)||'KryntTrack User';
+  for(const result of [posts,profileCounts,friendships,ownFollow])if(result.error)throw result.error;
+  const name=nameMap.get(userId)||'KryntTrack User';
   const isFollowing=!!ownFollow.data&&userId!==me;
   const socialStats=profileCounts.data?.[0]||{};
   const friendCount=Number(socialStats.friends_count||0);
