@@ -340,33 +340,39 @@ if (copyGcashButton) {
 }
 
 /* =====================================
-   RESET ALL KRYNTTRACK DATA
+   RESET PERSONAL MODE DATA ONLY
 ===================================== */
 const resetPersonalButton = $("resetPersonalDataButton");
 if (resetPersonalButton) {
     resetPersonalButton.addEventListener("click", () => {
-        const first = confirm("RESET ALL KRYNTTRACK DATA? This permanently deletes ALL Personal Mode and Business Mode records, your profile picture, theme preference, and saved Terms acceptance. You will be returned to the Welcome page.");
+        const first = confirm("RESET PERSONAL MODE DATA? This permanently deletes your Personal Mode wallets, transactions, savings goals, debts, and Personal Mode profile/theme settings. Business Mode data will NOT be changed.");
         if (!first) return;
-        const second = prompt('To confirm, type RESET ALL');
-        if (second !== "RESET ALL") {
+        const second = prompt('To confirm, type RESET PERSONAL');
+        if (second !== "RESET PERSONAL") {
             if (second !== null) alert("Reset cancelled. The confirmation text did not match.");
             return;
         }
 
         try {
-            const keysToRemove = [];
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
-                if (key && key.startsWith("kryntTrack")) keysToRemove.push(key);
-            }
-            keysToRemove.forEach(key => localStorage.removeItem(key));
+            const personalKeys = [
+                accountStorageKey,
+                "kryntTrackAccounts_" + username,
+                "kryntTrackTransactions",
+                "kryntTrackGoals",
+                "kryntTrackDebts",
+                "kryntTrackTheme",
+                "kryntTrackProfilePicture",
+                "kryntTrackProfileUsername",
+                "kryntTrackProfilePicturePosition"
+            ];
+            personalKeys.forEach(key => localStorage.removeItem(key));
         } catch (error) {
-            alert("The reset could not be completed because browser storage is unavailable.");
+            alert("The Personal Mode reset could not be completed because browser storage is unavailable.");
             return;
         }
 
-        alert("All KryntTrack data has been reset. You will now return to the Welcome page.");
-        window.location.replace("index.html");
+        alert("Personal Mode data has been reset. Your Business Mode data was kept.");
+        window.location.reload();
     });
 }
 
