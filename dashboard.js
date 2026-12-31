@@ -1060,7 +1060,7 @@ if (debtForm) {
                 : monthlyInstallmentDates($("debtFirstDueDate")?.value || "", installmentMonths))
             : [];
         const candidate = {
-            id: editingDebtId || "new-debt", direction, provider, person, amount,
+            id: editingDebtId || "new-debt", category: $("debtCategory")?.value || "credit", direction, provider, person, amount,
             dueDate: paymentType === "installment" ? (installmentDates[0] || "") : ($("debtDueDate").value || ""),
             note: $("debtNote").value.trim(), paymentType, installmentMonths, monthlyPayment,
             installmentDates, installmentsPaid: monthsAlreadyPaid,
@@ -1109,6 +1109,7 @@ function editDebt(id) {
     if (!debt) return;
     editingDebtId = debt.id;
     $("debtDirection").value = debt.direction || "owe";
+    if ($("debtCategory")) $("debtCategory").value = debt.category || "credit";
     debtProvider.value = debt.provider || "";
     const known = Array.from(debtProvider.options).some(option => option.value === debt.provider);
     const other = debt.provider === "Other" || !known;
