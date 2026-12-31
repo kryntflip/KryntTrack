@@ -615,8 +615,12 @@
     mount.className = "kt-auth-mount";
     mount.setAttribute("aria-label", "Signed-in account");
     mount.replaceChildren();
-    const info = document.createElement("div");
+    const info = document.createElement("button");
+    info.type = "button";
     info.className = "kt-auth-user";
+    info.setAttribute("aria-label", "Open Profile and Settings");
+    info.style.cssText = "border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;padding:4px 6px;border-radius:10px;";
+    info.addEventListener("click", () => document.querySelector('[data-page="settings"]')?.click());
     const strong = document.createElement("strong");
     strong.className = "kt-auth-username";
     strong.textContent = accountName || (isGuest ? "Guest" : "User");
