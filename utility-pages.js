@@ -85,13 +85,14 @@
   function press(key){
     if(key==="AC"){current="0";stored=null;operator=null;replace=true;}
     else if(key==="DEL"){current=current.length>1?current.slice(0,-1):"0";}
+    else if(key==="±"){current=String(Number(current)*-1);replace=true;}
     else if(key==="."){if(replace){current="0.";replace=false;}else if(!current.includes("."))current+=".";}
     else if(["+","−","×","÷"].includes(key)){stored=Number(current);operator=key;replace=true;}
     else if(key==="="){if(operator&&stored!==null){const a=stored,b=Number(current),result=calculate(a,b,operator);if(!Number.isFinite(result)){current="Error";}else{current=String(Number(result.toPrecision(12)));entries.push(a+" "+operator+" "+b+" = "+current);}stored=null;operator=null;replace=true;}}
     else if(/^[0-9]$/.test(key)){if(replace||current==="0"||current==="Error"){current=key;replace=false;}else if(current.length<16)current+=key;}
     update();
   }
-  ["AC","DEL","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","="].forEach(key=>{
+  ["AC","DEL","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="].forEach(key=>{
     const b=document.createElement("button");b.type="button";b.className=key==="="?"primary-button":"secondary-button";b.textContent=key;b.style.cssText="min-height:48px;font-size:16px;font-weight:700";b.addEventListener("click",()=>{if(key==="%"){current=String(Number(current)/100);replace=true;update();}else press(key);});keys.append(b);
   });
   update();
