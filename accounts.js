@@ -1164,7 +1164,21 @@
         });
       }
 
-      renderList('transactionHistory', newestFirst(periodTransactions), false);
+      const filteredHistory = historyFilter === 'all' ? periodTransactions
+        : periodTransactions.filter(tx => tx.type === historyFilter);
+      renderList('transactionHistory', newestFirst(filteredHistory), false);
+      const historyFilterBar = document.querySelector('.kt-history-filters');
+      if (historyFilterBar && !historyFilterBar.dataset.bound) {
+        historyFilterBar.dataset.bound = 'true';
+        historyFilterBar.addEventListener('click', event => {
+          const button = event.target.closest('[data-history-filter]');
+          if (!button) return;
+          historyFilter = button.dataset.historyFilter || 'all';
+          historyFilterBar.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
+          window.renderDashboard?.();
+        });
+      }
+
       renderList('recentTransactions', newestFirst(transactions).slice(0, 5), false);
       window.renderGoals?.();
     };
@@ -1359,7 +1373,7 @@
       });
     }
 
-    ['Wallet', 'Savings', 'Credit', 'Loans', 'Investments'].forEach((text, index) => {
+    ['Wallet', 'Savings', 'Investments', 'Assets', 'Receivables'].forEach((text, index) => {
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.textContent = text;
