@@ -65,6 +65,7 @@ grid.addEventListener("click",e=>{
  if(e.target.closest("[data-equip-iron]")){selected="iron";localStorage.setItem(key,"iron");apply()}
  if(e.target.closest("[data-equip-theme]")){selected="theme";localStorage.setItem(key,"theme");apply()} if(e.target.closest("[data-equip-spider]")){selected="spider";localStorage.setItem(key,"spider");apply()}
 });
-new MutationObserver(()=>{if(selected!=="iron")apply();else render()}).observe(document.body,{attributes:true,attributeFilter:["data-theme"]});\nwindow.addEventListener("krynttrack:pink-theme-access",()=>{if(selected!=="iron"&&selected!=="spider")apply();else render();});
+new MutationObserver(()=>{if(selected!=="iron")apply();else render()}).observe(document.body,{attributes:true,attributeFilter:["data-theme"]});
+window.addEventListener("krynttrack:pink-theme-access",()=>{if(selected!=="iron"&&selected!=="spider")apply();else render();});
 apply();
 })();
