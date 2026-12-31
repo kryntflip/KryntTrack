@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=20261231-sidebar-profile-logout-3">
+    <link rel="stylesheet" href="dashboard.css?v=20261231-bottom-nav-cleanup-4">
     <style>
         body.kt-theme-pending { visibility:hidden; }
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
@@ -90,6 +90,9 @@
                     <span>Debt Tracker</span>
                 </button>
 
+                <button class="nav-item" data-page="suggestions"><span class="nav-icon">✎</span><span>Suggestions</span></button>
+                <button class="nav-item" data-page="calculator"><span class="nav-icon">⌗</span><span>Calculator</span></button>
+
                 <div class="sidebar-label">BUSINESS</div>
                 <a class="nav-item business-mode-link" href="business.html" aria-label="Business Mode">
                     <span class="nav-icon">▦</span>
@@ -98,12 +101,7 @@
 
                 <div class="sidebar-label">COMMUNITY &amp; MEMBERSHIP</div>
                 <button class="nav-item" data-page="support"><span class="nav-icon">✦</span><span>Premium</span></button>
-                <button class="nav-item" data-page="premium-members" id="ktPremiumMembersNav"><span class="nav-icon">♛</span><span>Premium Members</span></button>
-                <button class="nav-item" data-page="referral">
-                    <span class="nav-icon">♧</span>
-                    <span>Referral</span>
-                </button>
-                <button class="nav-item" data-page="reviews">
+                                <button class="nav-item" data-page="reviews">
                     <span class="nav-icon">★</span>
                     <span>Rate KryntTrack</span>
                 </button>
@@ -515,10 +513,10 @@
                         <div id="ktPremiumRequestStatus" class="kt-premium-request" hidden><div class="kt-premium-request-icon">✓</div><div class="kt-premium-request-copy"><strong id="ktPremiumRequestTitle">Payment submitted</strong><p id="ktPremiumRequestBody"></p></div></div>
                     </div>
                 </section>
-                <section class="page-section" id="premium-members">
-                    <div class="section-heading"><div><h2>Premium Members</h2><p>Meet the members supporting KryntTrack Premium.</p></div></div>
-                    <div class="panel"><h3 id="ktPremiumUsersHeading">Premium Members</h3><div id="ktPremiumUsersList" style="display:grid;gap:10px;margin-top:14px;"><p style="color:var(--muted)">Loading Premium members…</p></div></div>
-                </section>
+                <div class="panel kt-premium-members-inline" id="premium-members">
+                    <div class="panel-heading"><div><h3>Premium Members</h3><p>Meet the members supporting KryntTrack Premium.</p></div></div>
+                    <div id="ktPremiumUsersList" style="display:grid;gap:10px;margin-top:14px;"><p style="color:var(--muted)">Loading Premium members…</p></div>
+                </div>
                 <section class="page-section" id="admin" hidden>
                     <div class="section-heading"><div><h2>Admin Panel</h2><p>Search registered accounts and manage Premium access.</p></div></div>
                     <div class="panel" style="max-width:760px;">
@@ -532,18 +530,6 @@
                         <hr style="border:0;border-top:1px solid var(--border);margin:24px 0;">
                         <h3>Premium Payment Requests</h3><p style="color:var(--muted);font-size:12px;">Verify each GCash payment before approving Premium access.</p>
                         <div id="ktPremiumRequests" style="display:grid;gap:10px;"></div>
-                    </div>
-                </section>
-
-                <section class="page-section" id="referral">
-                    <div class="section-heading"><div><h2>Referral</h2><p>Every registered account has its own unique referral code.</p></div></div>
-                    <div class="panel kt-referral-panel">
-                        <div class="kt-referral-mark" aria-hidden="true">✦</div>
-                        <h3>Your Referral Code</h3>
-                        <div class="kt-referral-code" id="ktReferralCode">Loading…</div>
-                        <button class="primary-button" id="ktCopyReferralCode" type="button" disabled>Copy Code</button>
-                        <p class="kt-referral-status" id="ktReferralStatus" role="status">Loading your personal code…</p>
-                        <div class="kt-referral-notice"><strong>Under Development</strong><span>Referral features are still being developed. Referral codes currently have no active use, rewards, or referral tracking yet.</span></div>
                     </div>
                 </section>
 
@@ -757,7 +743,6 @@
             "accounts.js?v=20261231-sidebar-filters-categories-1",
             "dashboard-enhancements.js?v=20261231-overview-uid-wallet-2",
             "dashboard-icons.js?v=20261230-circular-gear-3",
-            "referral.js?v=20261230-1",
             "friends-chat.js?v=20261231-community-profile-2",
             "global-chat.js?v=social-notifications-roles-20261231-6",
             "social-reactions.js?v=pink-social-reactions-20261231-1",
@@ -767,7 +752,8 @@
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
             "premium-admin.js?v=20261231-admin-members-access-6",
             "premium-purchase.js?v=20261231-notification-only-checkout-4",
-            "premium-members.js?v=20261231-premium-archive-3"
+            "premium-members.js?v=20261231-premium-archive-3",
+            "utility-pages.js?v=20261231-suggestions-calculator-1"
           ];
           const failedScripts = [];
           // Start every download immediately, while async=false preserves dependency order.
