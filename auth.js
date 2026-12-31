@@ -738,7 +738,20 @@
       Object.entries(saved).forEach(([key, value]) => {
         if (dataKey(key) && typeof value === "string") localStorage.setItem(key, value);
       });
-      try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(saved)); } catch (cacheError) { console.warn("KryntTrack local cache save skipped:", cacheError); }
+
+      // Migrate legacy wallet storage before dashboard modules are loaded.
+      // The username is only used to locate old data; the permanent key is the UID.
+      const savedUsername = saved.kryntTrackProfileUsername ||
+        sessionStorage.getItem("kryntTrackUsername") ||
+        sessionData.session.user.user_metadata?.username || "User";
+      const uidWalletKey = "kryntTrackAccounts_UID_" + accountUserId;
+      const legacyWalletKey = "kryntTrackAccounts_" + savedUsername;
+      if (!localStorage.getItem(uidWalletKey)) {
+        const legacyWallets = localStorage.getItem(legacyWalletKey);
+        if (legacyWallets !== null) localStorage.setItem(uidWalletKey, legacyWallets);
+      }
+
+      try { localStorage.setItem("ktCloudCache:" + accountUserId, JSON.stringify(collectAppData())); } catch (cacheError) { console.warn("KryntTrack local cache save skipped:", cacheError); }
       window.dispatchEvent(new CustomEvent("krynttrack:cloud-data-loaded"));
     }).catch(error => console.error("KryntTrack cloud refresh:", error));
 
