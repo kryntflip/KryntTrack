@@ -481,11 +481,9 @@
         return alert('Your maximum number of accounts is full.');
       }
 
-      if (accounts.some(item => item.type === type)) {
-        return alert('This account type is already added.');
-      }
-
-      const newAccount = { id: Date.now(), type, nickname, balance };
+      const sameTypeCount = accounts.filter(item => item.type === type).length;
+      const accountNickname = nickname || (sameTypeCount ? services[type].name + ' ' + (sameTypeCount + 1) : '');
+      const newAccount = { id: Date.now() + Math.floor(Math.random() * 1000), type, nickname: accountNickname, balance };
       accounts.push(newAccount);
 
       // Record the starting balance as an opening deposit so it appears
@@ -515,9 +513,8 @@
     const select = document.getElementById('ktAccountType');
     select.innerHTML = '<option value="">Choose account</option>';
     Object.entries(services).forEach(([key, service]) => {
-      const alreadyUsed = accounts.some(item => item.type === key);
       const isSavings = SAVINGS_TYPES.has(key);
-      if (alreadyUsed || (category === 'savings') !== isSavings) return;
+      if ((category === 'savings') !== isSavings) return;
       select.add(new Option(service.name, key));
     });
     select.value = '';
