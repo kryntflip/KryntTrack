@@ -140,6 +140,7 @@
     'singlife','tonik','unionbank','uniondigital','unobank'
   ]);
   let accountModalCategory = 'wallet';
+  let transactionHistoryFilter = 'all';
   let accounts = read(accountKey).filter(item => services[item.type]);
   const isSavingsAccount = item => SAVINGS_TYPES.has(item.type);
   const walletAccounts = () => accounts.filter(item => !isSavingsAccount(item));
@@ -1016,6 +1017,17 @@
   }
 
   function patchDashboard() {
+    document.querySelectorAll('[data-history-filter]').forEach(button => {
+      button.addEventListener('click', () => {
+        transactionHistoryFilter = button.dataset.historyFilter || 'all';
+        document.querySelectorAll('[data-history-filter]').forEach(other => {
+          const active = other === button;
+          other.classList.toggle('active', active);
+          other.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        window.renderDashboard?.();
+      });
+    });
     window.renderDashboard = function () {
       const transactions = txRead();
       const sum = (list, key) =>
@@ -1164,7 +1176,10 @@
         });
       }
 
-      renderList('transactionHistory', newestFirst(periodTransactions), false);
+      const visibleHistory = transactionHistoryFilter === 'all'
+        ? periodTransactions
+        : periodTransactions.filter(tx => tx.type === transactionHistoryFilter);
+      renderList('transactionHistory', newestFirst(visibleHistory), false);
       renderList('recentTransactions', newestFirst(transactions).slice(0, 5), false);
       window.renderGoals?.();
     };
@@ -1359,7 +1374,7 @@
       });
     }
 
-    ['Wallet', 'Savings', 'Credit', 'Loans', 'Investments'].forEach((text, index) => {
+    ['Wallet', 'Savings', 'Assets', 'Receivables'].forEach((text, index) => {
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.textContent = text;
