@@ -62,13 +62,13 @@
             <section class="page-section active" id="businessOverview">
                 <div class="welcome-heading">
                     <div><h2>Welcome to Business Mode.</h2></div>
-                    <span class="business-premium-note">✦ Coming soon</span>
+                    <span class="business-premium-note">✦ Business workspace</span>
                 </div>
                 <div class="stats-grid">
                     <article class="stat-card business-overview-card"><div class="stat-heading"><span>Total Products</span><span class="stat-icon purple">▤</span></div><h3>0</h3></article>
-                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Stock Items</span><span class="stat-icon blue">▦</span></div><h3>0</h3></article>
-                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Total Sales</span><span class="stat-icon green">↗</span></div><h3>₱0.00</h3></article>
-                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Low Stock</span><span class="stat-icon red">!</span></div><h3>0</h3></article>
+                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Stock Items</span><span class="stat-icon blue">▦</span></div><h3 id="ktBusinessStockCount">0</h3></article>
+                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Total Sales</span><span class="stat-icon green">↗</span></div><h3 id="ktBusinessSalesTotal">₱0.00</h3></article>
+                    <article class="stat-card business-overview-card"><div class="stat-heading"><span>Low Stock</span><span class="stat-icon red">!</span></div><h3 id="ktBusinessLowStock">0</h3></article>
                 </div>
                 <div class="panel">
                     <div class="panel-heading"><div><h3>Business Tools</h3></div></div>
@@ -112,8 +112,30 @@
 <button id="ktPosCheckout" type="button" class="primary-button" style="width:100%;margin-top:12px" disabled>Complete Sale &amp; Print Receipt</button></section>
 <section class="panel"><div class="panel-heading"><h3>Sales History &amp; Receipts</h3></div><p style="color:var(--muted);font-size:12px;margin-bottom:12px">Reprint a receipt for any saved transaction.</p><div id="ktPosHistory" style="display:grid;gap:10px"></div></section>
 </div></section>
-            <section class="page-section" id="purchases"><div class="section-heading"><h2>Purchases</h2></div><div class="placeholder-panel"><div class="placeholder-icon">＋</div><h3>Purchases</h3><span class="business-coming">Coming soon</span></div></section>
-            <section class="page-section" id="reports"><div class="section-heading"><h2>Business Reports</h2></div><div class="placeholder-panel"><div class="placeholder-icon">▥</div><h3>Business Reports</h3><span class="business-coming">Coming soon</span></div></section>
+            <section class="page-section" id="purchases">
+<div class="section-heading"><h2>Purchases</h2></div>
+<section class="panel"><h3>Record a Purchase</h3><p class="settings-description">Record stock bought from a supplier. Inventory quantity and average unit cost update automatically.</p>
+<form id="ktBusinessPurchaseForm" class="data-form">
+<div class="form-group"><label for="ktPurchaseProduct">Inventory item</label><select id="ktPurchaseProduct" required></select></div>
+<div class="form-group"><label for="ktPurchaseQuantity">Quantity purchased</label><input id="ktPurchaseQuantity" type="number" min="1" step="1" value="1" required></div>
+<div class="form-group"><label for="ktPurchaseUnitCost">Unit cost</label><input id="ktPurchaseUnitCost" type="number" min="0" step="0.01" required></div>
+<div class="form-group"><label for="ktPurchaseSupplier">Supplier (optional)</label><input id="ktPurchaseSupplier" maxlength="100" placeholder="Supplier name"></div>
+<div class="form-group"><label for="ktPurchaseDate">Purchase date</label><input id="ktPurchaseDate" type="date" required></div>
+<div class="form-group"><label for="ktPurchaseNote">Note (optional)</label><input id="ktPurchaseNote" maxlength="250" placeholder="Invoice or delivery details"></div>
+<button type="submit" class="primary-button">Save Purchase</button><p id="ktPurchaseStatus" class="settings-description" role="status"></p>
+</form></section>
+<section class="panel"><h3>Purchase History</h3><div id="ktBusinessPurchaseHistory" style="display:grid;gap:10px"><p class="settings-description">No purchases recorded yet.</p></div></section>
+</section>
+            <section class="page-section" id="reports"><div class="section-heading"><h2>Business Reports</h2></div>
+<div class="stats-grid">
+<article class="stat-card"><div class="stat-heading"><span>Sales Revenue</span></div><h3 id="ktReportRevenue">₱0.00</h3></article>
+<article class="stat-card"><div class="stat-heading"><span>Purchases</span></div><h3 id="ktReportPurchases">₱0.00</h3></article>
+<article class="stat-card"><div class="stat-heading"><span>Estimated Gross Profit</span></div><h3 id="ktReportProfit">₱0.00</h3></article>
+<article class="stat-card"><div class="stat-heading"><span>Inventory Value at Cost</span></div><h3 id="ktReportStockValue">₱0.00</h3></article>
+</div>
+<section class="panel"><h3>Sales by Product</h3><div id="ktReportProducts" style="display:grid;gap:9px"><p class="settings-description">No sales recorded yet.</p></div></section>
+<p class="settings-description">Gross profit is an estimate based on recorded average unit costs. It excludes operating expenses, taxes, and fees.</p>
+</section>
             <section class="page-section" id="businessSettings"><div class="section-heading"><h2>Business Settings</h2></div>
 <section class="panel settings-panel" style="max-width:720px">
 <h3>Business Profile</h3>
@@ -172,7 +194,7 @@
       currencyScript.src = "currency-settings.js?v=currency-settings-20261230-3";
       currencyScript.onload = () => {
       const script = document.createElement("script");
-      script.src = "business.js?v=business-profile-receipt-20261231-2";
+      script.src = "business.js?v=20261231-business-uid-operations-1";
       script.onload = () => {
         const name = sessionStorage.getItem("kryntTrackUsername") || "Guest";
         const display = document.getElementById("displayUsername");
