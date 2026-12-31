@@ -165,7 +165,7 @@ async function openProfile(userId){
  }catch(error){card.textContent=error.message||'Could not load this profile.';}
 }
 
-function timeLabel(value){return new Date(value).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});}
+window.ktOpenCommunityProfile=userId=>openProfile(userId);\nfunction timeLabel(value){return new Date(value).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});}
 function addCounts(holder,rows,key){const total=rows.length;if(!total)return;const summary=document.createElement('span');summary.className='kt-nf-count';const unique=[...new Set(rows.map(r=>r.reaction))].map(k=>kinds.find(x=>x[0]===k)?.[1]||'');summary.textContent=unique.join(' ')+'  '+total+' '+(total===1?'reaction':'reactions');holder.append(summary);}
 async function loadPosts(){
 if(loading||!me)return;loading=true;const box=$('ktNfPosts');
