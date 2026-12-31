@@ -181,6 +181,26 @@
                         <span class="date-display" id="currentDate"></span>
                     </div>
 
+                    <div class="panel settings-panel" id="currencySettingsPanel">
+                        <h3>Currency</h3>
+                        <p class="settings-description">Choose the currency used for money amounts in your KryntTrack dashboard.</p>
+                        <div class="profile-name-form kt-currency-form">
+                            <label for="ktCurrencySelect">Display currency</label>
+                            <p class="kt-currency-help">Choose a commonly used currency. Your existing amounts will be displayed using this selection.</p>
+                            <div class="kt-currency-select-wrap">
+                                <select id="ktCurrencySelect" aria-label="Display currency"></select>
+                                <span class="kt-currency-chevron" aria-hidden="true">⌄</span>
+                            </div>
+                            <div class="kt-currency-current">
+                                <span>Selected currency</span>
+                                <strong id="ktCurrencyPreview">₱  PHP · Philippine peso</strong>
+                            </div>
+                            <button class="primary-button kt-currency-save" id="ktSaveCurrency" type="button">Apply Currency</button>
+                            <p id="ktCurrencyStatus" class="backup-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
+
+
                     <div class="overview-section-kicker">FINANCIAL SNAPSHOT</div>
                     <div class="stats-grid">
 
@@ -304,6 +324,7 @@
                                 <p id="historyPeriodLabel">All recorded transactions</p>
                             </div>
                         </div>
+                        <div class="kt-history-filters" role="group" aria-label="Filter transactions"><button type="button" class="active" data-history-filter="all">All</button><button type="button" data-history-filter="income">Inflows</button><button type="button" data-history-filter="expense">Outflows</button><button type="button" data-history-filter="transfer">Transfers</button></div>
                         <div id="transactionHistory" class="empty-state">
                             No transactions recorded yet.
                         </div>
@@ -575,25 +596,6 @@
                     </div>
 
                     <div class="kt-settings-grid">
-                    <div class="panel settings-panel" id="currencySettingsPanel">
-                        <h3>Currency</h3>
-                        <p class="settings-description">Choose the currency used for money amounts in your KryntTrack dashboard.</p>
-                        <div class="profile-name-form kt-currency-form">
-                            <label for="ktCurrencySelect">Display currency</label>
-                            <p class="kt-currency-help">Choose a commonly used currency. Your existing amounts will be displayed using this selection.</p>
-                            <div class="kt-currency-select-wrap">
-                                <select id="ktCurrencySelect" aria-label="Display currency"></select>
-                                <span class="kt-currency-chevron" aria-hidden="true">⌄</span>
-                            </div>
-                            <div class="kt-currency-current">
-                                <span>Selected currency</span>
-                                <strong id="ktCurrencyPreview">₱  PHP · Philippine peso</strong>
-                            </div>
-                            <button class="primary-button kt-currency-save" id="ktSaveCurrency" type="button">Apply Currency</button>
-                            <p id="ktCurrencyStatus" class="backup-status" role="status" aria-live="polite"></p>
-                        </div>
-                    </div>
-
                     <div class="panel settings-panel profile-picture-panel">
                         <h3>Personal Profile</h3>
                         <p class="settings-description">Set the name shown in your dashboard greeting.</p>
