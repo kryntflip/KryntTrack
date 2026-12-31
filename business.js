@@ -189,6 +189,7 @@ document.addEventListener("click", event => {
             const items = readItems();
             items.unshift({id:crypto.randomUUID(),name,sku,quantity,price,costPrice:0,photoPath,createdAt:new Date().toISOString()});
             writeItems(items);
+            window.dispatchEvent(new CustomEvent("kt-business-data-updated"));
             form.reset();
             chosenPhoto = null;
             if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -217,6 +218,7 @@ document.addEventListener("click", event => {
                 if (error) console.warn("Could not remove inventory photo:", error);
             }
             writeItems(readItems().filter(row => row.id !== item.id));
+            window.dispatchEvent(new CustomEvent("kt-business-data-updated"));
             await render();
             setStatus("Inventory item deleted.");
         } catch (error) {
