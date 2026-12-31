@@ -3,6 +3,16 @@
 ===================================== */
 const $ = id => document.getElementById(id);
 const username = sessionStorage.getItem("kryntTrackUsername") || "Guest";
+const businessUid = window.KryntAuthUserId || "";
+function businessStorageKey(name, legacyKey) {
+    const key = businessUid ? "kryntTrackBusiness_UID_" + businessUid + "_" + name : legacyKey;
+    if (businessUid && !localStorage.getItem(key)) {
+        const legacy = localStorage.getItem(legacyKey);
+        if (legacy !== null) localStorage.setItem(key, legacy);
+    }
+    return key;
+}
+window.ktBusinessStorageKey = businessStorageKey;
 if ($("displayUsername")) $("displayUsername").textContent = username;
 if ($("userAvatar")) $("userAvatar").textContent = username.charAt(0).toUpperCase();
 const pageNames = {
@@ -52,7 +62,7 @@ document.addEventListener("click", event => {
     const list = $("businessInventoryList");
     const client = window.KryntAuth?.client;
     const accountMode = localStorage.getItem("kryntTrackAccessMode") === "account";
-    const inventoryKey = "kryntTrackBusinessInventory";
+    const inventoryKey = businessStorageKey("inventory", "kryntTrackBusinessInventory");
     let chosenPhoto = null;
     let previewUrl = "";
 
@@ -177,7 +187,7 @@ document.addEventListener("click", event => {
                 if (error) throw error;
             }
             const items = readItems();
-            items.unshift({id:crypto.randomUUID(),name,sku,quantity,price,photoPath,createdAt:new Date().toISOString()});
+            items.unshift({id:crypto.randomUUID(),name,sku,quantity,price,costPrice:0,photoPath,createdAt:new Date().toISOString()});
             writeItems(items);
             form.reset();
             chosenPhoto = null;
@@ -367,7 +377,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
    BUSINESS PROFILE NAME
 ===================================== */
 (function initializeBusinessProfile(){
- const key="kryntTrackBusiness_profileName_"+String(username).toLowerCase().replace(/[^a-z0-9_-]/g,"_");
+ const key=businessStorageKey("profileName","kryntTrackBusiness_profileName_"+String(username).toLowerCase().replace(/[^a-z0-9_-]/g,"_"));
  const form=$("businessProfileForm"),input=$("businessDisplayName"),status=$("businessProfileStatus");
  if(!input)return;
  input.value=localStorage.getItem(key)||"";
@@ -386,7 +396,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
 ===================================== */
 (function initializeKryntPos(){
  const form=document.getElementById("ktPosAddForm");if(!form)return;
- const inventoryKey="kryntTrackBusinessInventory",salesKey="kryntTrackBusinessSales";let cart=[];
+ const inventoryKey=businessStorageKey("inventory","kryntTrackBusinessInventory"),salesKey=businessStorageKey("sales","kryntTrackBusinessSales");let cart=[];
  const $=id=>document.getElementById(id);
  const cash=n=>window.ktFormatMoney?window.ktFormatMoney(n):"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -435,7 +445,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
   if(!p||!Number.isInteger(qty)||qty<1){status("Choose a valid product and quantity.",true);return;}
   const line=cart.find(x=>String(x.id)===id),wanted=(line?.quantity||0)+qty;
   if(wanted>Number(p.quantity)){status("Not enough stock available.",true);return;}
-  if(line)line.quantity=wanted;else cart.push({id:p.id,name:p.name,price:Number(p.price),quantity:qty});
+  if(line)line.quantity=wanted;else cart.push({id:p.id,name:p.name,price:Number(p.price),costPrice:Number(p.costPrice||0),quantity:qty});
   $("ktPosQuantity").value="1";status("Added to cart.");render();
  });
  $("ktPosCart").addEventListener("click",e=>{const b=e.target.closest("[data-pos-remove]");if(!b)return;cart=cart.filter(x=>String(x.id)!==b.dataset.posRemove);render();});
@@ -455,7 +465,7 @@ $("resetBusinessDataButton")?.addEventListener("click", () => {
   const sales=read(salesKey),now=new Date(),id=crypto.randomUUID();
   const day=now.toISOString().slice(0,10).replace(/-/g,"");
   const todayCount=sales.filter(s=>String(s.receiptNo||"").startsWith("KT-"+day)).length+1;
-  const sale={id,receiptNo:"KT-"+day+"-"+String(todayCount).padStart(4,"0"),createdAt:now.toISOString(),cashier:username,customer,paymentMethod,paymentReference,items:cart.map(x=>({...x})),subtotal,total:subtotal,amountReceived,change:Math.max(0,amountReceived-subtotal)};
+  const sale={id,receiptNo:"KT-"+day+"-"+String(todayCount).padStart(4,"0"),createdAt:now.toISOString(),cashier:username,customer,paymentMethod,paymentReference,items:cart.map(x=>({...x})),subtotal,total:subtotal,costOfGoods:cart.reduce((sum,x)=>sum+Number(x.costPrice||0)*Number(x.quantity||0),0),amountReceived,change:Math.max(0,amountReceived-subtotal)};
   const previousInventory=localStorage.getItem(inventoryKey),previousSales=localStorage.getItem(salesKey);
   sales.unshift(sale);
   try{
