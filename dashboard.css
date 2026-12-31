@@ -54,8 +54,21 @@ button {
     background: rgba(13,9,20,.98);
     border-right: 1px solid var(--border);
     transition: transform .3s ease;
-    overflow-y: auto;
+    overflow: hidden;
 }
+
+.sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(168,85,247,.35) transparent;
+    padding: 0 2px 12px 0;
+}
+
+.sidebar-nav::-webkit-scrollbar { width: 5px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(168,85,247,.35); border-radius: 8px; }
 
 .sidebar-brand {
     display: flex;
@@ -145,7 +158,8 @@ button {
     color: var(--light-purple);
 }
 
-.sidebar-bottom {
+ .sidebar-bottom {
+    flex: 0 0 auto;
     margin-top: auto;
     padding-top: 20px;
     border-top: 1px solid rgba(255,255,255,.06);
