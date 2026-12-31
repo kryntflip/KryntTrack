@@ -167,7 +167,7 @@ async function openProfile(userId){
   if(userId!==me){
    const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':isMutualFollow?'Follow back':'Follow';
    follow.addEventListener('click',async()=>{follow.disabled=true;try{const result=isFollowing?await client.from('kt_user_follows').delete().eq('follower_id',me).eq('following_id',userId):await client.from('kt_user_follows').insert({follower_id:me,following_id:userId});if(result.error)throw result.error;await syncMutualFriendship(userId);await openProfile(userId);}catch(error){status(error.message||'Could not update follow status.',true);follow.disabled=false;}});actions.append(follow);
-   const friendship=(friendships.data||[]).find(x=>x.requester_id===me||x.addressee_id===me);
+   const friendship=(friendships.data||[]).find(x=>(x.requester_id===me&&x.addressee_id===userId)||(x.requester_id===userId&&x.addressee_id===me));
    const isFriend=isMutualFollow||friendship?.status==='accepted';
    const incoming=friendship?.status==='pending'&&friendship.addressee_id===me;
    const outgoing=friendship?.status==='pending'&&friendship.requester_id===me;
