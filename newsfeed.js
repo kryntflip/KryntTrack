@@ -179,41 +179,7 @@ async function openProfile(userId){
   else posts.data.forEach(post=>{const item=document.createElement('article');item.className='kt-nf-profile-post';const body=document.createElement('div');body.textContent=post.body;const time=document.createElement('small');time.className='kt-nf-muted';time.textContent=timeLabel(post.created_at);item.append(body,time);list.append(item);});
   card.replaceChildren(head,stats,actions,postsTitle,list);
  }catch(error){card.textContent=error.message||'Could not load this profile.';}
-}  const name=nameMap.get(userId)||'KryntTrack User';
-  const isFollowing=!!ownFollow.data&&userId!==me;
-  const isFollowedByThem=!!reverseFollow.data;
-  const isMutualFollow=isFollowing&&isFollowedByThem;
-  const socialStats=profileCounts.data?.[0]||{};
-  const friendCount=Number(socialStats.friends_count||0);
-  const head=document.createElement('div');head.className='kt-nf-profile-head';
-  const avatar=document.createElement('div');avatar.className='kt-nf-avatar';avatar.style.width='54px';avatar.style.height='54px';avatar.style.flexBasis='54px';avatar.textContent=initials(name);
-  const copy=document.createElement('div');copy.style.flex='1';copy.innerHTML='<strong style="font-size:17px"></strong><div class="kt-nf-muted">KryntTrack member</div>';copy.querySelector('strong').textContent=name;
-  const close=document.createElement('button');close.type='button';close.className='kt-nf-btn';close.textContent='Close';close.addEventListener('click',()=>overlay.remove());head.append(avatar,copy,close);
-  const stats=document.createElement('div');stats.className='kt-nf-profile-stats';
-  [['Posts',Number(socialStats.post_count||0)],['Followers',Number(socialStats.followers_count||0)],['Following',Number(socialStats.following_count||0)],['Friends',friendCount]].forEach(([label,value])=>{const el=document.createElement('div');el.className='kt-nf-profile-stat';const n=document.createElement('strong');n.textContent=String(value);const l=document.createElement('span');l.textContent=label;el.append(n,l);stats.append(el);});
-  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px';
-  if(userId!==me){
-   const follow=document.createElement('button');follow.type='button';follow.className='kt-nf-btn primary';follow.textContent=isFollowing?'Following · Unfollow':isFollowedByThem?'Follow back':'Follow';
-   follow.addEventListener('click',async()=>{follow.disabled=true;try{const result=isFollowing?await client.from('kt_user_follows').delete().eq('follower_id',me).eq('following_id',userId):await client.from('kt_user_follows').insert({follower_id:me,following_id:userId});if(result.error)throw result.error;await syncMutualFriendship(userId);await openProfile(userId);}catch(error){status(error.message||'Could not update follow status.',true);follow.disabled=false;}});actions.append(follow);
-   const friendship=(friendships.data||[]).find(x=>(x.requester_id===me&&x.addressee_id===userId)||(x.requester_id===userId&&x.addressee_id===me));
-   const isFriend=isMutualFollow||friendship?.status==='accepted';
-   const incoming=friendship?.status==='pending'&&friendship.addressee_id===me;
-   const outgoing=friendship?.status==='pending'&&friendship.requester_id===me;
-   const friend=document.createElement('button');friend.type='button';friend.className='kt-nf-btn';
-   friend.textContent=isFriend?'Friends':incoming?'Accept request':outgoing?'Request sent':'Add friend';
-   friend.disabled=isFriend||outgoing;
-   if(incoming)friend.addEventListener('click',async()=>{friend.disabled=true;const r=await client.from('kt_friendships').update({status:'accepted',accepted_at:new Date().toISOString()}).eq('id',friendship.id).eq('addressee_id',me);if(r.error){status(r.error.message,true);friend.disabled=false;return;}await openProfile(userId);});
-   if(!friendship)friend.addEventListener('click',async()=>{friend.disabled=true;const r=await client.from('kt_friendships').insert({requester_id:me,addressee_id:userId,status:'pending'});if(r.error){status(r.error.message,true);friend.disabled=false;return;}await openProfile(userId);});
-   const message=document.createElement('button');message.type='button';message.className='kt-nf-btn';message.textContent='Message';message.disabled=!isFriend;message.title=isFriend?'Open private chat':'Accept a friend request before messaging';message.addEventListener('click',()=>{if(!isFriend)return;overlay.remove();window.ktOpenFriendChat?.(userId,name);});actions.append(friend,message);
-  }else{const own=document.createElement('span');own.className='kt-nf-muted';own.textContent='This is your profile.';actions.append(own);}
-  const postsTitle=document.createElement('h3');postsTitle.textContent='Latest posts';postsTitle.style.margin='10px 0 0';
-  const list=document.createElement('div');
-  if(!posts.data?.length){const empty=document.createElement('p');empty.className='kt-nf-muted';empty.textContent='No posts yet.';list.append(empty);}
-  else posts.data.forEach(post=>{const item=document.createElement('article');item.className='kt-nf-profile-post';const body=document.createElement('div');body.textContent=post.body;const time=document.createElement('small');time.className='kt-nf-muted';time.textContent=timeLabel(post.created_at);item.append(body,time);list.append(item);});
-  card.replaceChildren(head,stats,actions,postsTitle,list);
- }catch(error){card.textContent=error.message||'Could not load this profile.';}
 }
-
 window.ktOpenCommunityProfile=userId=>openProfile(userId);
 function timeLabel(value){return new Date(value).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});}
 function addCounts(holder,rows,key){const total=rows.length;if(!total)return;const summary=document.createElement('span');summary.className='kt-nf-count';const unique=[...new Set(rows.map(r=>r.reaction))].map(k=>kinds.find(x=>x[0]===k)?.[1]||'');summary.textContent=unique.join(' ')+'  '+total+' '+(total===1?'reaction':'reactions');holder.append(summary);}
