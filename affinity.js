@@ -18,7 +18,8 @@ const affinityIdentity=type=>{
  const name=labels[type]||String(type||'Affinity');
  const colors={soulbound:'#ec4899',day_ones:'#3b82f6',besties:'#f59e0b',confidants:'#8b5cf6'};
  const color=colors[type]||'#8b5cf6';
- return '<span class="kt-affinity-brand kt-affinity-'+String(type||'confidants')+'" style="display:inline-flex;align-items:center;gap:7px;font-weight:750;color:'+color+'"><span style="width:27px;height:27px;display:inline-grid;place-items:center;border-radius:9px;background:'+color+'18;border:1px solid '+color+'55"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[type]||icons.confidants)+'</svg></span>'+name+'</span>';
+ const iconShape={soulbound:'heart',day_ones:'handshake',besties:'star',confidants:'chat-heart'}[type]||'chat-heart';
+ return '<span class="kt-affinity-brand kt-affinity-'+String(type||'confidants')+' kt-affinity-icon-'+iconShape+'" style="display:inline-flex;align-items:center;gap:7px;font-weight:750;color:'+color+'"><span style="width:30px;height:30px;display:inline-grid;place-items:center;border-radius:'+(type==='besties'?'50%':type==='day_ones'?'50%':'9px')+';background:'+color+'18;border:1.5px solid '+color+'66;box-shadow:0 2px 7px '+color+'22"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[type]||icons.confidants)+'</svg></span>'+name+'</span>';
 };
 let me=null,myName='You';
 function say(msg,bad=false){const e=$('#ktAffinityStatus');if(e){e.textContent=msg;e.classList.toggle('error',bad);}}
