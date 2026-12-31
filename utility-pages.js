@@ -1,4 +1,4 @@
-/* KRYNTTRACK SUGGESTIONS + CALCULATOR */
+/* KRYNTTRACK SUGGESTIONS */
 (() => {
   "use strict";
   const client = window.KryntAuth?.client;
@@ -20,18 +20,6 @@
       </form>
     </div>
     <div class="panel" style="max-width:760px"><div class="panel-heading"><h3>Community Suggestions</h3><button type="button" class="secondary-button" id="ktSuggestionRefresh">Refresh</button></div><div id="ktSuggestionList" style="display:grid;gap:10px"><p style="color:var(--muted)">Loading suggestions…</p></div></div>`;
-  const calculator = document.createElement("section");
-  calculator.id = "calculator";
-  calculator.className = "page-section";
-  calculator.innerHTML = `
-    <div class="section-heading"><div><h2>Calculator</h2><p>A simple calculator for everyday calculations.</p></div></div>
-    <div class="panel kt-calculator" style="max-width:420px">
-      <input id="ktCalcDisplay" aria-label="Calculator display" inputmode="decimal" value="0" readonly style="width:100%;text-align:right;font-size:30px;font-weight:800;padding:16px;margin-bottom:12px">
-      <div id="ktCalcKeys" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"></div>
-      <div id="ktCalcHistory" style="margin-top:14px;color:var(--muted);font-size:12px"></div>
-    </div>`;
-  container.append(suggestions, calculator);
-
   const status = (message, bad = false) => {
     const el = $("ktSuggestionStatus");
     if (el) { el.textContent = message; el.style.color = bad ? "#fb7185" : "var(--muted)"; }
@@ -78,23 +66,5 @@
   $("ktSuggestionRefresh").addEventListener("click",loadSuggestions);
   loadSuggestions();
 
-  const display=$("ktCalcDisplay"),keys=$("ktCalcKeys"),history=$("ktCalcHistory");
-  let current="0",stored=null,operator=null,replace=true,entries=[];
-  const update=()=>{display.value=current;history.textContent=entries.length?"Recent: "+entries.slice(-5).join(" · "):"";};
-  function calculate(a,b,op){if(op==="+")return a+b;if(op==="−")return a-b;if(op==="×")return a*b;if(op==="÷")return b===0?NaN:a/b;return b;}
-  function press(key){
-    if(key==="AC"){current="0";stored=null;operator=null;replace=true;}
-    else if(key==="DEL"){current=current.length>1?current.slice(0,-1):"0";}
-    else if(key==="±"){current=String(Number(current)*-1);replace=true;}
-    else if(key==="."){if(replace){current="0.";replace=false;}else if(!current.includes("."))current+=".";}
-    else if(["+","−","×","÷"].includes(key)){stored=Number(current);operator=key;replace=true;}
-    else if(key==="="){if(operator&&stored!==null){const a=stored,b=Number(current),result=calculate(a,b,operator);if(!Number.isFinite(result)){current="Error";}else{current=String(Number(result.toPrecision(12)));entries.push(a+" "+operator+" "+b+" = "+current);}stored=null;operator=null;replace=true;}}
-    else if(/^[0-9]$/.test(key)){if(replace||current==="0"||current==="Error"){current=key;replace=false;}else if(current.length<16)current+=key;}
-    update();
-  }
-  ["AC","DEL","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="].forEach(key=>{
-    const b=document.createElement("button");b.type="button";b.className=key==="="?"primary-button":"secondary-button";b.textContent=key;b.style.cssText="min-height:48px;font-size:16px;font-weight:700";b.addEventListener("click",()=>{if(key==="%"){current=String(Number(current)/100);replace=true;update();}else press(key);});keys.append(b);
-  });
-  update();
   window.addEventListener("focus",()=>{if(document.getElementById("ktSuggestionList"))loadSuggestions();});
 })();
