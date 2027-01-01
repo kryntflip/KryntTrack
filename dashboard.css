@@ -3364,3 +3364,18 @@ body[data-theme="pink"] .sidebar-nav > a.business-mode-link:hover {
   font-size: 12px;
   font-weight: 600;
 }
+
+
+/* Combined account/profile settings affordance */
+.kt-auth-user{display:inline-flex!important;align-items:center;gap:8px;min-height:38px;transition:background .18s,border-color .18s}
+.kt-auth-user:hover,.kt-auth-user:focus-visible{background:rgba(168,85,247,.12)!important;outline:1px solid rgba(168,85,247,.32)}
+.kt-auth-settings-icon{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 27px;border:1px solid rgba(168,85,247,.32);border-radius:8px;color:#d8b4fe;background:rgba(168,85,247,.1)}
+body[data-theme="pink"] .kt-auth-settings-icon{color:#b83270;border-color:rgba(214,91,145,.38);background:rgba(214,91,145,.1)}
+/* Save confirmation pulse */
+@keyframes ktSavePulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(168,85,247,0)}35%{transform:scale(1.035);box-shadow:0 0 0 5px rgba(168,85,247,.22)}70%{transform:scale(.99);box-shadow:0 0 0 9px rgba(168,85,247,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(168,85,247,0)}}
+.kt-save-pulse{animation:ktSavePulse .62s ease-out 1!important}
+.profile-status-success,.profile-save-status.success{animation:ktSavePulse .62s ease-out 1}
+body[data-theme="pink"] .kt-save-pulse{--kt-pulse:rgba(214,91,145,.24)}
+/* Restore native rubber-band overscroll at the page edges */
+html,body{overscroll-behavior-y:auto!important}
+body,.main-content,.page-container{overscroll-behavior-y:auto!important;-webkit-overflow-scrolling:touch}
