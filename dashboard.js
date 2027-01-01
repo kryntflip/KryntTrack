@@ -1541,7 +1541,26 @@ function initializeProfilePicture() {
         sessionStorage.getItem("kryntTrackUsername") || "";
     renderUsername(currentUsername);
     if (usernameInput) usernameInput.value = currentUsername;
-    if (editUsername) editUsername.addEventListener("click", () => { if (usernameEditor) usernameEditor.hidden = !usernameEditor.hidden; if (usernameEditor && !usernameEditor.hidden) usernameInput?.focus(); editUsername.textContent = usernameEditor?.hidden ? "›" : "×"; editUsername.setAttribute("aria-label", usernameEditor?.hidden ? "Edit username" : "Close username editor"); });
+    if (editUsername) editUsername.addEventListener("click", () => {
+        if (!usernameEditor) return;
+        usernameEditor.hidden = !usernameEditor.hidden;
+        editUsername.innerHTML = usernameEditor.hidden
+            ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>'
+            : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>';
+        editUsername.setAttribute("aria-label", usernameEditor.hidden ? "Edit username" : "Close username editor");
+        if (!usernameEditor.hidden) usernameInput?.focus();
+    });
+    const cancelUsername = $("cancelProfileUsernameButton");
+    if (cancelUsername) cancelUsername.addEventListener("click", () => {
+        const saved = localStorage.getItem("kryntTrackProfileUsername") || sessionStorage.getItem("kryntTrackUsername") || "";
+        if (usernameInput) usernameInput.value = saved;
+        if (usernameEditor) usernameEditor.hidden = true;
+        if (editUsername) {
+            editUsername.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+            editUsername.setAttribute("aria-label", "Edit username");
+        }
+        showProfileStatus(usernameStatus, "", null);
+    });
     if (saveUsername) saveUsername.addEventListener("click", async () => {
         const value = usernameInput ? usernameInput.value.trim().slice(0, 32) : "";
         if (!value) {
@@ -1551,11 +1570,11 @@ function initializeProfilePicture() {
         if (value === (localStorage.getItem("kryntTrackProfileUsername") || "")) {
             showProfileStatus(usernameStatus, "Username is already up to date.", "success");
             if (usernameEditor) usernameEditor.hidden = true;
-            if (editUsername) { editUsername.textContent = "›"; editUsername.setAttribute("aria-label", "Edit username"); }
+            if (editUsername) { editUsername.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>'; editUsername.setAttribute("aria-label", "Edit username"); }
             return;
         }
         saveUsername.disabled = true;
-        saveUsername.textContent = "Saving…";
+        
         showProfileStatus(usernameStatus, "Saving your username…", "loading");
         try {
             if (!/^[A-Za-z0-9_.-]{3,32}$/.test(value)) {
@@ -1578,13 +1597,13 @@ function initializeProfilePicture() {
             renderUsername(value);
             showProfileStatus(usernameStatus, "✓ Username saved.", "success");
             if (usernameEditor) usernameEditor.hidden = true;
-            if (editUsername) { editUsername.textContent = "›"; editUsername.setAttribute("aria-label", "Edit username"); }
+            if (editUsername) { editUsername.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>'; editUsername.setAttribute("aria-label", "Edit username"); }
             // The updated username is reflected immediately; account data remains UID-bound.
         } catch (error) {
             showProfileStatus(usernameStatus, error.message || "Unable to save. Please try again.", "error");
         } finally {
             saveUsername.disabled = false;
-            saveUsername.textContent = "✓";
+            
         }
     });
 
