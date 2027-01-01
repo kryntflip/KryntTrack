@@ -64,12 +64,14 @@ pages.append(page);
 const $=id=>document.getElementById(id);
 const kinds=[['heart','❤️','Heart'],['haha','😂','Haha'],['wow','😮','Wow'],['sad','😢','Sad'],['angry','😡','Angry'],['like','👍','Like']];
 let me=null,channel=null,loading=false,activePicker=null;
-const usernameCache=new Map(),roleCache=new Map();let pendingNotificationPostId=null;
+const usernameCache=new Map(),roleCache=new Map(),photoCache=new Map();let pendingNotificationPostId=null;
+async function photosFor(ids){const missing=[...new Set(ids)].filter(id=>id&&!photoCache.has(id));if(missing.length){const {data,error}=await client.from('kt_profile_photos').select('user_id,image_url').in('user_id',missing);if(!error)(data||[]).forEach(row=>photoCache.set(row.user_id,row.image_url));missing.forEach(id=>{if(!photoCache.has(id))photoCache.set(id,'');});}return photoCache;}
+function paintAvatar(node,userId){const src=photoCache.get(userId);if(!src)return;node.textContent='';const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.style.cssText='width:100%;height:100%;border-radius:inherit;object-fit:cover;';node.append(img);}
 const status=(s,bad=false)=>{const e=$('ktNfStatus');if(e){e.textContent=s||'';e.style.color=bad?'#fb7185':'';}};
 function openPage(){sessionStorage.setItem('kryntTrackCurrentPage','newsfeed');document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x===page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x===nav));const t=$('pageTitle');if(t)t.textContent='Newsfeed';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});loadPosts();}
 nav.addEventListener('click',openPage);
 if(sessionStorage.getItem('kryntTrackCurrentPage')==='newsfeed')openPage();
-async function namesFor(ids){const missing=[...new Set(ids)].filter(id=>id&&!usernameCache.has(id));if(missing.length){try{const [names,badges]=await Promise.all([client.rpc('kt_global_chat_usernames',{p_user_ids:missing}),client.rpc('kt_social_user_badges',{p_user_ids:missing})]);if(names.error)throw names.error;(names.data||[]).forEach(x=>usernameCache.set(x.user_id,x.username||'KryntTrack User'));(badges.data||[]).forEach(x=>roleCache.set(x.user_id,x.role||'User'));}catch(_){missing.forEach(id=>usernameCache.set(id,'KryntTrack User'));}}return new Map([...new Set(ids)].map(id=>[id,usernameCache.get(id)||'KryntTrack User']));}
+async function namesFor(ids){const missing=[...new Set(ids)].filter(id=>id&&!usernameCache.has(id));if(missing.length){try{const [names,badges]=await Promise.all([client.rpc('kt_global_chat_usernames',{p_user_ids:missing}),client.rpc('kt_social_user_badges',{p_user_ids:missing}),photosFor(missing)]);if(names.error)throw names.error;(names.data||[]).forEach(x=>usernameCache.set(x.user_id,x.username||'KryntTrack User'));(badges.data||[]).forEach(x=>roleCache.set(x.user_id,x.role||'User'));}catch(_){missing.forEach(id=>usernameCache.set(id,'KryntTrack User'));}}return new Map([...new Set(ids)].map(id=>[id,usernameCache.get(id)||'KryntTrack User']));}
 function removePicker(){activePicker?.remove();activePicker=null;}
 function makePicker(target,x,y,table,keyCol,keyId,onDone){
 removePicker();
@@ -164,7 +166,7 @@ async function openProfile(userId){
   const socialStats=profileCounts.data?.[0]||{};
   const friendCount=Number(socialStats.friends_count||0);
   const head=document.createElement('div');head.className='kt-nf-profile-head';
-  const avatar=document.createElement('div');avatar.className='kt-nf-avatar';avatar.style.width='54px';avatar.style.height='54px';avatar.style.flexBasis='54px';avatar.textContent=initials(name);
+  const avatar=document.createElement('div');avatar.className='kt-nf-avatar';avatar.style.width='54px';avatar.style.height='54px';avatar.style.flexBasis='54px';avatar.textContent=initials(name);paintAvatar(avatar,userId);
   const copy=document.createElement('div');copy.style.flex='1';copy.innerHTML='<strong style="font-size:17px"></strong><div class="kt-nf-muted">KryntTrack member</div>';copy.querySelector('strong').textContent=name;
   const close=document.createElement('button');close.type='button';close.className='kt-nf-btn';close.textContent='Close';close.addEventListener('click',()=>overlay.remove());head.append(avatar,copy,close);
   const stats=document.createElement('div');stats.className='kt-nf-profile-stats';
@@ -206,7 +208,7 @@ posts.forEach(p=>{
 const card=document.createElement('article');card.className='kt-nf-post';card.dataset.postId=p.id;
 const head=document.createElement('header');head.className='kt-nf-post-head';
 const authorName=names.get(p.author_id)||'KryntTrack User';
-const avatar=document.createElement('div');avatar.className='kt-nf-avatar';avatar.textContent=initials(authorName);
+const avatar=document.createElement('div');avatar.className='kt-nf-avatar';avatar.textContent=initials(authorName);paintAvatar(avatar,p.author_id);
 const authorLine=document.createElement('div');authorLine.className='kt-nf-author-line';
 const author=document.createElement('button');author.type='button';author.className='kt-nf-author kt-nf-author-button';author.textContent=authorName;author.addEventListener('click',()=>openProfile(p.author_id));const authorBadge=document.createElement('span');authorBadge.className='kt-role-badge kt-role-'+String(roleCache.get(p.author_id)||'User').toLowerCase();authorBadge.textContent=roleCache.get(p.author_id)||'User';
 const date=document.createElement('time');date.className='kt-nf-post-time';date.dateTime=p.created_at;date.textContent=timeLabel(p.created_at);
