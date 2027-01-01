@@ -1,0 +1,27 @@
+/* Other Tracker — native KryntTrack visual language */
+.kt-ot-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.kt-ot-tab{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--border,rgba(168,85,247,.2));border-radius:11px;background:var(--card,rgba(35,22,48,.55));color:var(--text,#fff);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s ease}
+.kt-ot-tab.active{border-color:#a855f7;background:rgba(168,85,247,.16);box-shadow:0 0 0 2px rgba(168,85,247,.08)}
+.kt-ot-panel{max-width:850px;padding:18px;border:1px solid var(--border,rgba(168,85,247,.2));border-radius:16px;background:var(--panel,rgba(19,14,28,.94))}
+.kt-ot-heading,.kt-ot-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kt-ot-heading h3,.kt-ot-history-head h3{margin:0 0 5px}.kt-ot-heading p{margin:0;color:var(--muted,#a99bb6);font-size:12px}
+.kt-ot-private{display:flex;align-items:center;gap:5px;color:var(--muted,#a99bb6);font-size:11px;white-space:nowrap}
+.kt-ot-private svg,.kt-ot-delete svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kt-ot-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:20px 0;padding:16px;border:1px solid var(--border,rgba(168,85,247,.15));border-radius:13px;background:rgba(255,255,255,.02)}
+.kt-ot-field{display:grid;gap:6px;min-width:0}.kt-ot-field>span{font-size:12px;font-weight:700;color:var(--text,#fff)}.kt-ot-field small{font-weight:400;color:var(--muted,#a99bb6)}
+.kt-ot-field input,.kt-ot-field select,.kt-ot-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid var(--border,rgba(168,85,247,.22));border-radius:9px;background:var(--bg,#0b0811);color:var(--text,#fff);font:inherit;font-size:13px}
+.kt-ot-full,.kt-ot-extra{grid-column:1/-1}.kt-ot-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.kt-ot-actions{grid-column:1/-1;display:flex;align-items:center;gap:12px}.kt-ot-save{padding:10px 16px;border:0;border-radius:9px;background:linear-gradient(110deg,#7e22ce,#a855f7);color:#fff;font-weight:750;cursor:pointer}.kt-ot-actions [role=status]{font-size:12px;color:var(--muted,#a99bb6)}
+.kt-ot-history-head{padding:4px 0 10px;border-bottom:1px solid var(--border,rgba(168,85,247,.15))}.kt-ot-history-head span{font-size:11px;color:var(--muted,#a99bb6)}
+.kt-ot-history{display:grid;gap:9px;margin-top:12px}
+.kt-ot-entry{position:relative;padding:13px 42px 13px 13px;border:1px solid var(--border,rgba(168,85,247,.16));border-radius:11px;background:rgba(255,255,255,.02)}
+.kt-ot-entry-main{display:flex;align-items:center;gap:10px}.kt-ot-entry-main strong{font-size:13px}.kt-ot-entry-main time{font-size:11px;color:var(--muted,#a99bb6)}
+.kt-ot-entry-details{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.kt-ot-entry-details span{padding:4px 7px;border-radius:6px;background:rgba(168,85,247,.1);font-size:11px;color:var(--text,#fff)}
+.kt-ot-entry p{margin:8px 0 0;color:var(--muted,#a99bb6);font-size:12px;white-space:pre-wrap}
+.kt-ot-delete{position:absolute;right:9px;top:10px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#fda4af;cursor:pointer}
+.kt-ot-empty{padding:28px 12px;text-align:center;color:var(--muted,#a99bb6)}.kt-ot-empty>span{font-size:24px}.kt-ot-empty strong{display:block;margin:7px 0;color:var(--text,#fff)}.kt-ot-empty p{margin:0;font-size:12px}
+.kt-ot-footnote{margin:16px 0 0;color:var(--muted,#a99bb6);font-size:11px;line-height:1.5}
+body[data-theme="pink"] .kt-ot-tab.active{border-color:#d65b91;background:rgba(214,91,145,.14)}
+body[data-theme="pink"] .kt-ot-entry-details span{background:rgba(214,91,145,.12)}
+@media(max-width:620px){.kt-ot-form{grid-template-columns:1fr;padding:12px}.kt-ot-extra{grid-template-columns:1fr}.kt-ot-full,.kt-ot-extra,.kt-ot-actions{grid-column:1}.kt-ot-heading{align-items:flex-start}.kt-ot-tabs{display:grid;grid-template-columns:1fr}.kt-ot-tab{width:100%}}
+@media(prefers-reduced-motion:reduce){.kt-ot-tab{transition:none}}
