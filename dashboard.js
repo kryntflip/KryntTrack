@@ -78,10 +78,9 @@ const pageNames = {
     settings: "Profile",
     customization: "Super Krynt Skins",
     suggestions: "Suggestions",
-    calculator: "Calculator"
 };
 
-const DASHBOARD_BUILD = "20261231-premium-directory-fix-4";
+const DASHBOARD_BUILD = "20270101-calculator-referral-removal-1";
 const DASHBOARD_PAGE_KEY = "kryntTrackCurrentPage";
 const DASHBOARD_BUILD_KEY = "kryntTrackDashboardBuild";
 const dashboardHasUpdate = sessionStorage.getItem(DASHBOARD_BUILD_KEY) !== DASHBOARD_BUILD;
