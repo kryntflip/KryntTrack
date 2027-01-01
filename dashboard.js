@@ -1578,7 +1578,9 @@ function initializeProfilePicture() {
         }
     });
 
-    return; // Profile picture editing has been retired from the Settings page.
+
+
+    if (!input || !image || !initial || !remove || !preview) return;
 
     function readPosition() {
         try {
@@ -1703,7 +1705,7 @@ function initializeProfilePicture() {
         input.value = "";
     });
 
-    remove.addEventListener("click", () => {
+    if (remove) remove.addEventListener("click", () => {
         try {
             localStorage.removeItem(storageKey);
             localStorage.removeItem(positionKey);
