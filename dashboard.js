@@ -69,7 +69,7 @@ const pageNames = {
     newsfeed: "Newsfeed",
     accounts: "Accounts",
     history: "Transaction History",
-    subscriptions: "Subscription Tracker",
+    subscriptions: "Subscription Tracker",\n    "other-tracker": "Other Tracker",
     goals: "Savings Goals",
     debts: "Debt Tracker",
     support: "Premium",
