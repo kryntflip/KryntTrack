@@ -3442,4 +3442,3 @@ body[data-theme="pink"] .profile-crop-editor{border-color:rgba(214,91,145,.25);b
 body[data-theme="pink"] .profile-username-summary button.kt-icon-action,.profile-name-controls button.kt-icon-action{background:rgba(214,91,145,.09);border-color:rgba(214,91,145,.28)}
 body[data-theme="pink"] .profile-username-summary button.kt-icon-action:hover,.profile-name-controls button.kt-icon-action:hover{background:rgba(214,91,145,.18);border-color:rgba(214,91,145,.5)}
 
-@import url("other-tracker.css?v=20270102-private-logs-1");
