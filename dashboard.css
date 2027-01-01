@@ -3394,3 +3394,11 @@ body,.main-content,.page-container{overscroll-behavior-y:auto!important;-webkit-
 .kt-skeleton-bubble{height:42px;border-radius:14px;background:rgba(190,160,220,.13);position:relative;overflow:hidden;width:74%}
 .kt-skeleton-bubble.short{width:48%;height:34px}
 @media(prefers-reduced-motion:reduce){.kt-skeleton::after,.kt-skeleton-line::after,.kt-skeleton-avatar::after,.kt-skeleton-bubble::after{animation:none}}
+
+
+/* Consistent, non-stretched circular profile photos across the app. */
+.kt-fc-avatar,.kt-global-avatar,.kt-nf-avatar,.kt-newsfeed-avatar,.kt-profile-avatar,.kt-chat-avatar{display:inline-grid!important;place-items:center!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;flex:0 0 38px!important;aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important;}
+.kt-fc-avatar img,.kt-global-avatar img,.kt-nf-avatar img,.kt-newsfeed-avatar img,.kt-profile-avatar img,.kt-chat-avatar img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;}
+.kt-auth-user:hover,.kt-auth-user:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;}
+.kt-auth-settings-icon{width:auto!important;height:auto!important;flex:0 0 auto!important;border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;color:inherit!important;}
+body[data-theme="pink"] .kt-auth-settings-icon{border:0!important;background:transparent!important;color:inherit!important;}
