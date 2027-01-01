@@ -1637,7 +1637,13 @@ function initializeProfilePicture() {
             if (cropEditor) cropEditor.hidden = true;
         }
     }
-    try { render(localStorage.getItem(storageKey) || ""); } catch (error) { render(""); }
+    try {
+        const existingPhoto = localStorage.getItem(storageKey) || "";
+        render(existingPhoto);
+        if (existingPhoto && localStorage.getItem("kryntTrackAccessMode") === "account") {
+            syncProfilePhoto(existingPhoto).catch(error => console.warn("Existing profile photo could not be shared:", error));
+        }
+    } catch (error) { render(""); }
 
     // Mouse and touch drag handlers; document-level movement tracks outside the circle.
     if (preview) {
