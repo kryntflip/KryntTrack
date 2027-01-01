@@ -167,7 +167,6 @@ body {
     font-weight: 500;
     letter-spacing: 0.2px;
     line-height: 1.2;
-    opacity: 0.78;
 }
 
 .brand h1 span {
@@ -394,39 +393,5 @@ body {
     }
 }
 
-/* FINAL BRAND AND WELCOME SIZE FIX */
-
-.brand h1 {
-    font-size: 15px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.3px !important;
-    opacity: 0.7 !important;
-}
-
-.welcome-text {
-    text-align: center !important;
-}
-
-.welcome-text h2 {
-    font-size: 32px !important;
-    font-weight: 800 !important;
-    letter-spacing: -1.2px !important;
-    color: #ffffff !important;
-    text-align: center !important;
-}
-
-.welcome-text p {
-    font-size: 13px !important;
-    text-align: center !important;
-}
-
-@media (max-width: 480px) {
-    .brand h1 {
-        font-size: 15px !important;
-    }
-
-    .welcome-text h2 {
-        font-size: 30px !important;
-    }
-}
+/* Legacy low-opacity login wordmark override removed. */
 
