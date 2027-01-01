@@ -589,7 +589,20 @@
 
                     <div class="panel settings-panel profile-picture-panel">
                         <h3>Personal Profile</h3>
-                        <p class="settings-description">Set the name shown in your dashboard greeting.</p>
+                        <p class="settings-description">Set your username and profile picture. Your profile picture appears on your profile and dashboard only; it will never be published as a Newsfeed post.</p>
+                        <div class="profile-picture-controls">
+                            <div class="profile-picture-preview" id="profilePicturePreview" aria-label="Profile picture crop preview">
+                                <img id="profilePictureImage" alt="Your profile picture" hidden>
+                                <span id="profilePictureInitial">K</span>
+                            </div>
+                            <div class="profile-picture-actions">
+                                <label class="primary-button profile-upload-button" for="profilePictureInput">Upload Profile Picture</label>
+                                <input id="profilePictureInput" type="file" accept="image/*" hidden>
+                                <button class="secondary-button" id="removeProfilePictureButton" type="button">Remove Picture</button>
+                                <p class="settings-description">Use a square 1:1 image, like Instagram. Drag the preview to adjust the circular crop.</p>
+                                <p id="profilePictureStatus" class="backup-status" role="status" aria-live="polite"></p>
+                            </div>
+                        </div>
                         <div class="profile-name-form">
                             <label for="profileUsernameInput">Your username</label>
                             <div class="profile-name-controls">
@@ -741,6 +754,7 @@
             "background-music.js?v=20261231-cloud-music-1",
             "accounts.js?v=20261231-sidebar-filters-categories-1",
             "dashboard-enhancements.js?v=20261231-overview-uid-wallet-2",
+            "save-feedback.js?v=20270101-pulse-1",
             "dashboard-icons.js?v=20261230-circular-gear-3",
             "friends-chat.js?v=20261231-community-profile-2",
             "global-chat.js?v=social-notifications-roles-20261231-6",
