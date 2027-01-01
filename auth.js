@@ -634,7 +634,7 @@
     const settingsIcon = document.createElement("span");
     settingsIcon.className = "kt-auth-settings-icon";
     settingsIcon.setAttribute("aria-hidden", "true");
-    settingsIcon.textContent = "⚙";
+    settingsIcon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.9 7.9 0 0 1-1.5.9l-.2 1.5h-2.2l-.4-1.4a7.8 7.8 0 0 1-1.7 0l-.8 1.2-2-.8.2-1.5a7.8 7.8 0 0 1-1.2-1.3l-1.5.1-.7-2 1.2-.9a7.7 7.7 0 0 1-.1-1.7l-1.2-.8.8-2 1.5.2a7.8 7.8 0 0 1 1.3-1.2l-.1-1.5 2-.7.9 1.2a7.7 7.7 0 0 1 1.7-.1l.8-1.2 2 .8-.2 1.5a7.8 7.8 0 0 1 1.2 1.3l1.5-.1.7 2-1.2.9a7.7 7.7 0 0 1 .1 1.7Z"/></svg>';
     settingsIcon.style.cssText = "font-size:17px;line-height:1;color:inherit;display:inline-flex;align-items:center;justify-content:center;";
     info.append(strong, badge, settingsIcon);
     mount.append(info);
