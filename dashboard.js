@@ -1689,16 +1689,29 @@ function initializeProfilePicture() {
         }
         const reader = new FileReader();
         reader.onload = () => {
-            const dataUrl = String(reader.result || "");
-            try {
-                localStorage.setItem(storageKey, dataUrl);
-                position = {x:50,y:50};
-                localStorage.setItem(positionKey, JSON.stringify(position));
-                render(dataUrl);
-                showProfileStatus(status, "✓ Profile picture updated. Drag inside the circle to reposition it.", "success");
-            } catch (error) {
-                if (status) status.textContent = "Could not save this picture. Try a smaller image.";
-            }
+            const source = String(reader.result || "");
+            const photo = new Image();
+            photo.onload = () => {
+                try {
+                    // Instagram-style profile asset: optimize to a lightweight square-friendly image.
+                    const scale = Math.min(1, 1024 / Math.max(photo.naturalWidth, photo.naturalHeight));
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+                    canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+                    const context = canvas.getContext("2d");
+                    context.drawImage(photo, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+                    localStorage.setItem(storageKey, dataUrl);
+                    position = {x:50,y:50};
+                    localStorage.setItem(positionKey, JSON.stringify(position));
+                    render(dataUrl);
+                    showProfileStatus(status, "✓ Profile picture updated. Drag inside the circle to adjust the crop.", "success");
+                } catch (error) {
+                    showProfileStatus(status, "Could not save this picture. Try a smaller image.", "error");
+                }
+            };
+            photo.onerror = () => showProfileStatus(status, "Could not process that image. Please choose another.", "error");
+            photo.src = source;
         };
         reader.onerror = () => { if (status) status.textContent = "Could not read that image."; };
         reader.readAsDataURL(file);
