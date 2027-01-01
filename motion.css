@@ -1,0 +1,110 @@
+/* KryntTrack motion system — restrained, purposeful, and accessible. */
+:root{
+  --kt-motion-fast:150ms;
+  --kt-motion-base:220ms;
+  --kt-motion-slow:320ms;
+  --kt-motion-ease:cubic-bezier(.2,.75,.25,1);
+}
+@media (prefers-reduced-motion:no-preference){
+  /* Page changes: one quiet entrance, no looping decoration. */
+  .page-section.active{
+    animation:ktPageEnter 260ms var(--kt-motion-ease) both;
+  }
+  @keyframes ktPageEnter{
+    from{opacity:.72;transform:translateY(7px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  /* Navigation responds with a restrained surface and icon shift. */
+  .nav-item,.kt-bottom-nav-item{
+    transition:background-color var(--kt-motion-base) ease,
+      color var(--kt-motion-base) ease,border-color var(--kt-motion-base) ease,
+      transform var(--kt-motion-fast) ease,box-shadow var(--kt-motion-base) ease;
+  }
+  .nav-item:active,.kt-bottom-nav-item:active{transform:scale(.975)}
+  .nav-item .nav-icon,.kt-bottom-nav-icon{
+    transition:transform var(--kt-motion-base) var(--kt-motion-ease),opacity var(--kt-motion-base) ease;
+  }
+  .nav-item:hover .nav-icon,.kt-bottom-nav-item:hover .kt-bottom-nav-icon{transform:translateY(-1px)}
+
+  /* Interactive controls: tactile, not bouncy. */
+  button,.btn,[role="button"],a.button{
+    transition:background-color var(--kt-motion-base) ease,
+      border-color var(--kt-motion-base) ease,color var(--kt-motion-base) ease,
+      box-shadow var(--kt-motion-base) ease,transform var(--kt-motion-fast) ease;
+  }
+  button:active,.btn:active,[role="button"]:active,a.button:active{transform:scale(.985)}
+  button:focus-visible,.btn:focus-visible,[role="button"]:focus-visible,a:focus-visible{
+    outline:2px solid var(--purple,#a855f7);outline-offset:3px;
+  }
+
+  /* Cards lift only slightly; avoid animating large layout properties. */
+  .panel,.card,.stat-card,.account-card,.goal-card,.debt-card,
+  .transaction-card,.kt-fc-panel,.kt-nf-card,.kt-newsfeed-card{
+    transition:border-color var(--kt-motion-base) ease,
+      box-shadow var(--kt-motion-base) ease,background-color var(--kt-motion-base) ease;
+  }
+  @media(hover:hover) and (pointer:fine){
+    .panel:hover,.card:hover,.stat-card:hover,.account-card:hover,
+    .goal-card:hover,.debt-card:hover,.transaction-card:hover,
+    .kt-fc-panel:hover,.kt-nf-card:hover,.kt-newsfeed-card:hover{
+      border-color:rgba(168,85,247,.28);
+    }
+    body[data-theme="pink"] .panel:hover,
+    body[data-theme="pink"] .card:hover,
+    body[data-theme="pink"] .stat-card:hover,
+    body[data-theme="pink"] .account-card:hover,
+    body[data-theme="pink"] .goal-card:hover,
+    body[data-theme="pink"] .debt-card:hover,
+    body[data-theme="pink"] .transaction-card:hover{
+      border-color:rgba(236,112,166,.34);
+    }
+  }
+
+  /* Fields focus in cleanly without changing their dimensions. */
+  input,select,textarea{
+    transition:border-color var(--kt-motion-base) ease,
+      box-shadow var(--kt-motion-base) ease,background-color var(--kt-motion-base) ease;
+  }
+  input:focus,select:focus,textarea:focus{
+    box-shadow:0 0 0 3px rgba(168,85,247,.12);
+  }
+  body[data-theme="pink"] input:focus,
+  body[data-theme="pink"] select:focus,
+  body[data-theme="pink"] textarea:focus{
+    box-shadow:0 0 0 3px rgba(236,112,166,.14);
+  }
+
+  /* Menus, drawers, and dialogs use opacity/transform where supported. */
+  .sidebar,.modal,.modal-content,.dropdown-menu,.popover,
+  .krynt-chat-panel,.kt-fc-user,.kt-notification-item{
+    transition:opacity var(--kt-motion-base) ease,
+      transform var(--kt-motion-base) var(--kt-motion-ease),
+      border-color var(--kt-motion-base) ease;
+  }
+  .kt-fc-nav-badge,.notification-badge,.nav-badge{
+    transition:opacity var(--kt-motion-fast) ease,transform var(--kt-motion-fast) ease;
+  }
+  .kt-fc-nav-badge:not([hidden]),.notification-badge:not([hidden]),.nav-badge:not([hidden]){
+    animation:ktBadgeIn 180ms var(--kt-motion-ease) both;
+  }
+  @keyframes ktBadgeIn{
+    from{opacity:0;transform:scale(.82)}
+    to{opacity:1;transform:scale(1)}
+  }
+
+  /* Theme color changes stay short and avoid animating page layout. */
+  .sidebar,.topbar,.panel,.card,.nav-item,.kt-bottom-nav,.kt-bottom-nav-item{
+    transition-property:background-color,color,border-color,box-shadow,transform;
+    transition-duration:220ms;
+    transition-timing-function:var(--kt-motion-ease);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
