@@ -1582,6 +1582,30 @@ function initializeProfilePicture() {
 
     if (!input || !image || !initial || !remove || !preview) return;
 
+    async function syncProfilePhoto(dataUrl) {
+        const auth = window.KryntAuth;
+        if (localStorage.getItem("kryntTrackAccessMode") !== "account" || !auth?.client) return;
+        const { data: sessionData, error: sessionError } = await auth.client.auth.getSession();
+        if (sessionError) throw sessionError;
+        const userId = sessionData.session?.user?.id;
+        if (!userId) throw new Error("Sign in again to publish your profile picture.");
+        const bucket = auth.client.storage.from("kt-profile-photos");
+        if (!dataUrl) {
+            const { error: rowError } = await auth.client.from("kt_profile_photos").delete().eq("user_id", userId);
+            if (rowError) throw rowError;
+            const { error: fileError } = await bucket.remove([userId + "/avatar.jpg"]);
+            if (fileError) console.warn("Old profile photo file could not be removed:", fileError);
+            return;
+        }
+        const blob = await (await fetch(dataUrl)).blob();
+        const { error: uploadError } = await bucket.upload(userId + "/avatar.jpg", blob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+        if (uploadError) throw uploadError;
+        const { data: publicData } = bucket.getPublicUrl(userId + "/avatar.jpg");
+        const imageUrl = publicData.publicUrl + "?v=" + Date.now();
+        const { error: rowError } = await auth.client.from("kt_profile_photos").upsert({ user_id: userId, image_url: imageUrl, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+        if (rowError) throw rowError;
+    }
+
     function readPosition() {
         try {
             const saved = JSON.parse(localStorage.getItem(positionKey) || '{"x":50,"y":50}');
@@ -1706,6 +1730,8 @@ function initializeProfilePicture() {
                     localStorage.setItem(positionKey, JSON.stringify(position));
                     render(dataUrl);
                     showProfileStatus(status, "✓ Profile picture updated. Drag inside the circle to adjust the crop.", "success");
+                    syncProfilePhoto(dataUrl).then(() => showProfileStatus(status, "✓ Profile picture updated and shared with other users.", "success"))
+                        .catch(error => showProfileStatus(status, "Picture saved on this device, but sharing failed: " + (error.message || "Please try again."), "error"));
                 } catch (error) {
                     showProfileStatus(status, "Could not save this picture. Try a smaller image.", "error");
                 }
@@ -1718,13 +1744,15 @@ function initializeProfilePicture() {
         input.value = "";
     });
 
-    if (remove) remove.addEventListener("click", () => {
+    if (remove) remove.addEventListener("click", async () => {
         try {
             localStorage.removeItem(storageKey);
             localStorage.removeItem(positionKey);
             position = {x:50,y:50};
             render("");
             showProfileStatus(status, "✓ Profile picture removed.", "success");
+            try { await syncProfilePhoto(""); }
+            catch (error) { showProfileStatus(status, "Removed on this device, but cloud removal failed: " + (error.message || "Please try again."), "error"); }
         } catch (error) {
             if (status) status.textContent = "Could not remove the picture.";
         }
