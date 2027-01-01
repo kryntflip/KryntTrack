@@ -2,16 +2,26 @@
 (() => {
 'use strict';
 const client=window.KryntAuth?.client;
-if(!client||document.getElementById('ktNewsfeed'))return;
-const sidebar=document.querySelector('.sidebar-nav'),pages=document.querySelector('.page-container');
-if(!sidebar||!pages)return;
+if(!client||document.getElementById('newsfeed'))return;
+const pages=document.querySelector('.page-container');
+if(!pages)return;
+let bottomNav=document.getElementById('ktBottomNav');
+if(!bottomNav){
+  bottomNav=document.createElement('nav');
+  bottomNav.id='ktBottomNav';bottomNav.className='kt-bottom-nav';
+  bottomNav.setAttribute('aria-label','Main navigation');
+  const home=document.createElement('button');
+  home.id='ktHomeNav';home.type='button';home.className='kt-bottom-nav-item';
+  home.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true">⌂</span><span>Home</span>';
+  home.addEventListener('click',()=>document.querySelector('[data-page="overview"]')?.click());
+  bottomNav.appendChild(home);document.body.appendChild(bottomNav);
+}
 const nav=document.createElement('button');
-nav.type='button';nav.className='nav-item';nav.dataset.page='newsfeed';
-nav.innerHTML='<span class="nav-icon">▤</span><span>Newsfeed</span>';
-const accountsNav=sidebar.querySelector('[data-page="accounts"]');
-if(accountsNav)accountsNav.insertAdjacentElement('afterend',nav);else sidebar.append(nav);
-const bottomNav=document.getElementById('ktBottomNav');
-if(bottomNav&&!document.getElementById('ktNewsfeedNav')){const b=document.createElement('button');b.id='ktNewsfeedNav';b.type='button';b.className='kt-bottom-nav-item';b.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true">▤</span><span>Newsfeed</span>';const home=document.getElementById('ktHomeNav');if(home?.nextSibling)bottomNav.insertBefore(b,home.nextSibling);else bottomNav.appendChild(b);b.addEventListener('click',()=>nav.click());}
+nav.id='ktNewsfeedNav';nav.type='button';nav.className='kt-bottom-nav-item';
+nav.setAttribute('aria-label','Newsfeed');
+nav.innerHTML='<span class="kt-bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>Newsfeed</span>';
+const homeNav=document.getElementById('ktHomeNav');
+if(homeNav?.nextSibling)bottomNav.insertBefore(nav,homeNav.nextSibling);else bottomNav.appendChild(nav);
 const page=document.createElement('section');
 page.id='newsfeed';page.className='page-section';
 page.innerHTML=`<style>
@@ -68,7 +78,7 @@ const usernameCache=new Map(),roleCache=new Map(),photoCache=new Map();let pendi
 async function photosFor(ids){const missing=[...new Set(ids)].filter(id=>id&&!photoCache.has(id));if(missing.length){const {data,error}=await client.from('kt_profile_photos').select('user_id,image_url').in('user_id',missing);if(!error)(data||[]).forEach(row=>photoCache.set(row.user_id,row.image_url));missing.forEach(id=>{if(!photoCache.has(id))photoCache.set(id,'');});}return photoCache;}
 function paintAvatar(node,userId){const src=photoCache.get(userId);if(!src)return;node.textContent='';const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.style.cssText='width:100%;height:100%;border-radius:inherit;object-fit:cover;';node.append(img);}
 const status=(s,bad=false)=>{const e=$('ktNfStatus');if(e){e.textContent=s||'';e.style.color=bad?'#fb7185':'';}};
-function openPage(){sessionStorage.setItem('kryntTrackCurrentPage','newsfeed');document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x===page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x===nav));const t=$('pageTitle');if(t)t.textContent='Newsfeed';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});loadPosts();}
+function openPage(){sessionStorage.setItem('kryntTrackCurrentPage','newsfeed');document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x===page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.kt-bottom-nav-item').forEach(x=>x.classList.toggle('active',x===nav));const t=$('pageTitle');if(t)t.textContent='Newsfeed';document.getElementById('sidebar')?.classList.remove('open');document.getElementById('sidebarBackdrop')?.classList.remove('visible');window.scrollTo({top:0,behavior:'smooth'});loadPosts();}
 nav.addEventListener('click',openPage);
 if(sessionStorage.getItem('kryntTrackCurrentPage')==='newsfeed')openPage();
 async function namesFor(ids){const unique=[...new Set(ids)].filter(Boolean);await photosFor(unique);const missing=unique.filter(id=>!usernameCache.has(id));if(missing.length){try{const [names,badges]=await Promise.all([client.rpc('kt_global_chat_usernames',{p_user_ids:missing}),client.rpc('kt_social_user_badges',{p_user_ids:missing})]);// The global-chat username RPC only returns global-chat participants; social badges provide usernames for all profile authors.(badges.data||[]).forEach(x=>{roleCache.set(x.user_id,x.role||'User');if(x.username||x.display_name)usernameCache.set(x.user_id,x.username||x.display_name);});(names.data||[]).forEach(x=>usernameCache.set(x.user_id,x.username||x.display_name||usernameCache.get(x.user_id)||'KryntTrack User'));}catch(_){missing.forEach(id=>{if(!usernameCache.has(id))usernameCache.set(id,'KryntTrack User');});}}return new Map(unique.map(id=>[id,usernameCache.get(id)||'KryntTrack User']));}
