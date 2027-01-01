@@ -1550,6 +1550,8 @@ function initializeProfilePicture() {
         }
         if (value === (localStorage.getItem("kryntTrackProfileUsername") || "")) {
             showProfileStatus(usernameStatus, "Username is already up to date.", "success");
+            if (usernameEditor) usernameEditor.hidden = true;
+            if (editUsername) { editUsername.textContent = "›"; editUsername.setAttribute("aria-label", "Edit username"); }
             return;
         }
         saveUsername.disabled = true;
@@ -1577,8 +1579,7 @@ function initializeProfilePicture() {
             showProfileStatus(usernameStatus, "✓ Username saved.", "success");
             if (usernameEditor) usernameEditor.hidden = true;
             if (editUsername) { editUsername.textContent = "›"; editUsername.setAttribute("aria-label", "Edit username"); }
-            // Reload the display name while keeping the UID-based wallet namespace.
-            window.setTimeout(() => window.location.reload(), 450);
+            // The updated username is reflected immediately; account data remains UID-bound.
         } catch (error) {
             showProfileStatus(usernameStatus, error.message || "Unable to save. Please try again.", "error");
         } finally {
