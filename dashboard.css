@@ -3431,13 +3431,13 @@ body[data-theme="pink"] .profile-crop-editor{border-color:rgba(214,91,145,.25);b
 /* Username editor: icon-only actions, with the username remaining readable. */
 .profile-username-summary{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:42px}
 .profile-username-summary>strong{font-size:14px;color:var(--text,#fff);font-weight:800;overflow-wrap:anywhere}
-.profile-username-summary .kt-icon-action{margin-left:auto}
+.profile-username-summary .profile-username-summary button.kt-icon-action,.profile-name-controls button.kt-icon-action{margin-left:auto}
 .profile-name-controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .profile-name-controls[hidden]{display:none!important}
 .profile-name-controls input{flex:1;min-width:0}
-.kt-icon-action{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;padding:0;border:1px solid var(--border,rgba(168,85,247,.25));border-radius:10px;background:rgba(168,85,247,.09);color:var(--text,#fff);cursor:pointer}
+.profile-username-summary button.kt-icon-action,.profile-name-controls button.kt-icon-action{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;padding:0;border:1px solid var(--border,rgba(168,85,247,.25));border-radius:10px;background:rgba(168,85,247,.09);color:var(--text,#fff);cursor:pointer}
 .kt-icon-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.kt-icon-action:hover{background:rgba(168,85,247,.18);border-color:rgba(168,85,247,.5)}
+.profile-username-summary button.kt-icon-action:hover,.profile-name-controls button.kt-icon-action:hover{background:rgba(168,85,247,.18);border-color:rgba(168,85,247,.5)}
 .kt-icon-save{color:#86efac}.kt-icon-cancel{color:#fda4af}
-body[data-theme="pink"] .kt-icon-action{background:rgba(214,91,145,.09);border-color:rgba(214,91,145,.28)}
-body[data-theme="pink"] .kt-icon-action:hover{background:rgba(214,91,145,.18);border-color:rgba(214,91,145,.5)}
+body[data-theme="pink"] .profile-username-summary button.kt-icon-action,.profile-name-controls button.kt-icon-action{background:rgba(214,91,145,.09);border-color:rgba(214,91,145,.28)}
+body[data-theme="pink"] .profile-username-summary button.kt-icon-action:hover,.profile-name-controls button.kt-icon-action:hover{background:rgba(214,91,145,.18);border-color:rgba(214,91,145,.5)}
