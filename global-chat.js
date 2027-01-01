@@ -55,7 +55,7 @@ function bubble(m,receipt){
 }
 async function loadMessages(markRead=true){
  if(loading||!me)return;loading=true;
- const box=$('ktGlobalMessages');
+ const box=$('ktGlobalMessages');if(box&&!box.children.length&&window.KryntSkeleton)window.KryntSkeleton.show(box,'messages',3);
  try{
   const [{data:messages,error},{data:inbox,error:inboxError}]=await Promise.all([
    client.from('kt_global_messages').select('id,sender_id,body,reply_to_id,created_at').gt('created_at',new Date(Date.now()-86400000).toISOString()).order('created_at',{ascending:false}).limit(150),
