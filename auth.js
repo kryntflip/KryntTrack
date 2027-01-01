@@ -627,7 +627,11 @@
     const badge = document.createElement("span");
     badge.className = "kt-auth-role-badge " + (isGuest ? "guest" : String(accountRole || "User").toLowerCase());
     badge.textContent = isGuest ? "Guest" : (accountRole || "User");
-    info.append(strong, badge);
+    const settingsIcon = document.createElement("span");
+    settingsIcon.className = "kt-auth-settings-icon";
+    settingsIcon.setAttribute("aria-hidden", "true");
+    settingsIcon.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.7.25l-.08.06h-3.4l-.05-.08a1.7 1.7 0 0 0-1.5-.9 1.7 1.7 0 0 0-.92.27l-.08.05-2.94-1.7.02-.08a1.7 1.7 0 0 0-.25-1.7l-.06-.08v-3.4l.08-.05a1.7 1.7 0 0 0 .63-2.42l-.05-.08 1.7-2.94.08.02a1.7 1.7 0 0 0 1.7-.25l.08-.06h3.4l.05.08a1.7 1.7 0 0 0 2.42.63l.08-.05 2.94 1.7-.02.08a1.7 1.7 0 0 0 .25 1.7l.06.08v3.4z"/></svg>';
+    info.append(strong, badge, settingsIcon);
     mount.append(info);
   }
 
