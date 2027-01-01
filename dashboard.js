@@ -69,7 +69,8 @@ const pageNames = {
     newsfeed: "Newsfeed",
     accounts: "Accounts",
     history: "Transaction History",
-    subscriptions: "Subscription Tracker",\n    "other-tracker": "Other Tracker",
+    subscriptions: "Subscription Tracker",
+    "other-tracker": "Other Tracker",
     goals: "Savings Goals",
     debts: "Debt Tracker",
     support: "Premium",
@@ -1066,7 +1067,10 @@ if (debtForm) {
         const errors = debtValidationErrors(candidate);
         if (provider === "Other" && !customName) errors.unshift("Enter the person or company name.");
         if (errors.length) {
-            alert("Invalid debt entry. Please correct these details before saving:\n\n• " + errors.join("\n• "));
+            alert("Invalid debt entry. Please correct these details before saving:
+
+• " + errors.join("
+• "));
             return;
         }
         if (editingDebtId) {
@@ -1458,7 +1462,9 @@ function renderDashboard() {
 
                     const source = backup.username ? " from " + backup.username : "";
                     const confirmed = window.confirm(
-                        "Restore this KryntTrack backup" + source + "?\n\n" +
+                        "Restore this KryntTrack backup" + source + "?
+
+" +
                         "This will replace the current Personal Mode accounts, transactions, " +
                         "savings goals, debts, and theme on this device. Business Mode data " +
                         "will not be changed. Make a backup of your current data first if needed."
