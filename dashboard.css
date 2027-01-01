@@ -3419,3 +3419,11 @@ body[data-theme="pink"] .kt-auth-settings-icon{border:0!important;background:tra
 .profile-crop-editor input[type=range]{width:100%;accent-color:var(--purple,#a855f7);margin:5px 0 9px}
 body[data-theme="pink"] .profile-crop-editor{background:rgba(214,91,145,.07);border-color:rgba(214,91,145,.25)}
 body[data-theme="pink"] .profile-crop-editor input[type=range]{accent-color:#d65b91}
+
+/* Profile photo framing is slider-controlled, never draggable. */
+.profile-picture-preview{cursor:default!important;touch-action:auto!important;user-select:none;-webkit-user-select:none}
+.profile-picture-preview.is-dragging{cursor:default!important}
+.profile-picture-preview img{pointer-events:none;-webkit-user-drag:none}
+.profile-picture-preview:has(img:not([hidden]))::after{content:none!important;display:none!important}
+.profile-crop-editor{max-width:360px;padding:12px;border:1px solid var(--border,rgba(168,85,247,.2));background:var(--card,rgba(35,22,48,.55))}
+body[data-theme="pink"] .profile-crop-editor{border-color:rgba(214,91,145,.25);background:rgba(55,25,43,.55)}
