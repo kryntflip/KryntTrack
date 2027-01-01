@@ -210,15 +210,19 @@
       const button = document.getElementById("loginSubmit");
       const identifier = document.getElementById("loginIdentifier")?.value || "";
       const password = document.getElementById("loginPassword")?.value || "";
-      if (button) { button.disabled = true; button.textContent = "Logging in..."; }
+      if (button) { button.disabled = true; button.classList.add("kt-checking"); button.innerHTML = '<span class="kt-login-spinner" aria-hidden="true"></span>Checking account'; }
       setMessage(message, "Checking your account...");
       try {
         const result = await callEdge("login", { identifier, password });
+        if (button) { button.classList.remove("kt-checking"); button.classList.add("kt-verified"); button.textContent = "✓ Verified"; }
+        setMessage(message, "Account verified. Opening KryntTrack...");
+        await new Promise(resolve => window.setTimeout(resolve, 550));
         await finishAccountLogin(result);
       } catch (error) {
         setMessage(message, error.code === "ACCOUNT_BANNED" ? "You are banned" : (error.message || "Unable to log in."), true);
+        if (button) { button.classList.remove("kt-checking", "kt-verified"); button.textContent = "Log In"; }
       } finally {
-        if (button) { button.disabled = false; button.textContent = "Log In"; }
+        if (button && !button.classList.contains("kt-verified")) { button.disabled = false; button.textContent = "Log In"; }
       }
     });
 
