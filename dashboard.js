@@ -89,7 +89,8 @@ if (dashboardHasUpdate) {
     sessionStorage.setItem(DASHBOARD_BUILD_KEY, DASHBOARD_BUILD);
 }
 function showPage(page) {
-    if (!pageNames[page]) return;
+    // Some feature pages (for example, Newsfeed) register their section at runtime.
+    if (!pageNames[page] && !document.getElementById(page)) return;
     if (page === "admin" && window.KryntAuthRole !== "Admin") {
         page = "overview";
     }
@@ -104,16 +105,24 @@ function showPage(page) {
         button.classList.toggle("active", button.dataset.page === page);
     });
 
-    if (pageTitle) pageTitle.textContent = pageNames[page];
+    if (pageTitle) pageTitle.textContent = pageNames[page] || page.replace(/-/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
 
+    document.querySelectorAll("[data-page]").forEach(button => {
+        if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+    });
     setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-document.querySelectorAll("[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
+// Delegate page navigation so controls added by feature scripts work too.
+document.addEventListener("click", event => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+    const page = button.dataset.page;
+    if (!page) return;
+    event.preventDefault();
+    showPage(page);
 });
 
 if (menuButton && sidebar) {
