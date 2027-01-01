@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20270101-login-ui-1">
+  <link rel="stylesheet" href="style.css?v=20270101-auth-brand-privacy-2">
   <style>
     html,body{min-height:100%;margin:0}html.kt-auth-check #authApp{visibility:hidden}html.kt-auth-check body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(126,58,242,.2),transparent 58%),#100b18;z-index:9999;pointer-events:none}
     body{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 14px!important;background:radial-gradient(ellipse at 50% 0%,rgba(126,58,242,.2),transparent 58%),#100b18!important}
@@ -71,10 +71,7 @@
     .guest-button{height:46px;border-radius:11px;font-size:12px}.auth-footer{margin-top:21px}
     @media(max-width:480px){body{padding:14px 10px!important}.login-card{border-radius:17px}.auth-heading h2{font-size:23px}}
   
-    .brand-wordmark{display:flex;justify-content:center;align-items:baseline;gap:0;margin:5px 0 10px;font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(31px,8vw,39px);font-weight:800;letter-spacing:-2px;line-height:1.08}
-    .brand-wordmark span:first-child{color:#fff}.brand-wordmark span:last-child{color:#ec4899}
-    .brand-subtitle{font-size:11px!important;letter-spacing:.15px!important;font-weight:600!important;color:#b9a9c8!important;margin-top:8px!important}
-    .brand{margin-bottom:30px!important}.brand-logo{display:none!important}
+    .auth-brand-lockup{display:flex;justify-content:center;align-items:center;gap:13px;margin:2px auto 0}.auth-brand-lockup .brand-logo{display:flex!important;align-items:center;justify-content:center;width:54px;height:48px;margin:0;flex:0 0 54px}.auth-brand-lockup .brand-logo img{display:block;width:100%;height:100%;object-fit:contain}.auth-brand-copy{text-align:left}.auth-brand-copy h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(29px,7vw,37px);font-weight:700;letter-spacing:-1.7px;line-height:1.05;color:#fff;margin:0}.auth-brand-copy h1 span{color:#a855f7}.auth-brand-copy .brand-subtitle{font-size:9px!important;letter-spacing:1.05px!important;font-weight:700!important;color:#b9a9c8!important;margin:7px 0 0!important;white-space:nowrap}.brand{margin-bottom:30px!important}
     .auth-heading{display:none!important}
     .kt-input-icon{position:relative}.kt-input-icon>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:#9e8cac;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
     .kt-input-icon input{padding-left:43px!important}
@@ -93,7 +90,7 @@
   <main class="login-container" id="authApp">
     <section class="login-card">
       <div class="brand">
-        <div class="brand-wordmark" aria-label="KryntTrack"><span>Krynt</span><span>Track</span></div>
+        <div class="auth-brand-lockup" aria-label="KryntTrack"><div class="brand-logo"><img src="assets/logos/krynttrack.svg" alt="KryntTrack logo"></div><div class="auth-brand-copy"><h1>Krynt<span>Track</span></h1><p class="brand-subtitle">TRACK EVERYTHING YOU IMAGINE</p></div></div>
         <p class="brand-subtitle">Track Everything You Imagine</p>
       </div>
 
@@ -163,6 +160,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=20270101-login-verified-ui-1"></script>
+  <script src="auth.js?v=20270101-auth-brand-privacy-2"></script>
 </body>
 </html>
