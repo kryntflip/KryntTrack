@@ -6,7 +6,7 @@
  function pulse(status){
   if(!status||!success.test(status.textContent||''))return;
   const value=(status.textContent||'').trim();if(!value||seen.get(status)===value)return;seen.set(status,value);
-  const scope=status.closest('.panel,.settings-panel,.kt-feature-panel,.data-form,.page-section')||status.parentElement;
+  const scope=status.closest('.profile-name-form,.profile-picture-controls,.panel,.settings-panel,.kt-feature-panel,.data-form,.page-section')||status.parentElement;
   const target=scope?.querySelector('button[type="submit"],button.primary-button,button.save-button,.primary-button');
   if(!target)return;target.classList.remove('kt-save-pulse');void target.offsetWidth;target.classList.add('kt-save-pulse');
   window.setTimeout(()=>target.classList.remove('kt-save-pulse'),750);
