@@ -578,10 +578,6 @@
                                 <select id="ktCurrencySelect" aria-label="Display currency"></select>
                                 <span class="kt-currency-chevron" aria-hidden="true">⌄</span>
                             </div>
-                            <div class="kt-currency-current">
-                                <span>Selected currency</span>
-                                <strong id="ktCurrencyPreview">₱  PHP · Philippine peso</strong>
-                            </div>
                             <button class="primary-button kt-currency-save" id="ktSaveCurrency" type="button">Apply Currency</button>
                             <p id="ktCurrencyStatus" class="backup-status" role="status" aria-live="polite"></p>
                         </div>
@@ -599,15 +595,19 @@
                                 <label class="primary-button profile-upload-button" for="profilePictureInput">Upload Profile Picture</label>
                                 <input id="profilePictureInput" type="file" accept="image/*" hidden>
                                 <button class="secondary-button" id="removeProfilePictureButton" type="button">Remove Picture</button>
-                                <p class="settings-description">Use a square 1:1 image, like Instagram. Drag the preview to adjust the circular crop.</p>
+                                <p class="settings-description">Choose how your picture is framed inside the circle.</p>
+                                <div class="profile-crop-editor" id="profileCropEditor" hidden>
+                                    <label for="profileCropX">Horizontal framing</label><input id="profileCropX" type="range" min="0" max="100" value="50">
+                                    <label for="profileCropY">Vertical framing</label><input id="profileCropY" type="range" min="0" max="100" value="50">
+                                </div>
                                 <p id="profilePictureStatus" class="backup-status" role="status" aria-live="polite"></p>
                             </div>
                         </div>
                         <div class="profile-name-form">
-                            <label for="profileUsernameInput">Your username</label>
-                            <div class="profile-name-controls">
+                            <div class="profile-username-summary"><span><span class="profile-username-label">Username</span> <strong id="profileUsernameValue">Krynt</strong></span><button id="editProfileUsernameButton" type="button" aria-label="Edit username" title="Edit username">›</button></div>
+                            <div class="profile-name-controls" id="profileUsernameEditor" hidden>
                                 <input id="profileUsernameInput" type="text" maxlength="32" autocomplete="nickname" placeholder="Enter your username">
-                                <button class="primary-button" id="saveProfileUsernameButton" type="button">Save Changes</button>
+                                <button class="primary-button profile-username-save" id="saveProfileUsernameButton" type="button" aria-label="Save username" title="Save username">✓</button>
                             </div>
                             <p id="profileUsernameStatus" class="backup-status" role="status" aria-live="polite"></p>
                         </div>
@@ -750,16 +750,16 @@
             "dashboard.js?v=20270101-profile-photos-shared-2",
             "pink-theme.js?v=20270101-pink-free-1",
             "krynt-chat.js?v=sidebar-music-stability-20261230-6",
-            "super-krynt-customizer.js?v=20261231-pink-chest-logo-contained-4",
+            "super-krynt-customizer.js?v=20270101-mystery-silhouette-1",
             "background-music.js?v=20261231-cloud-music-1",
             "accounts.js?v=20261231-sidebar-filters-categories-1",
             "dashboard-enhancements.js?v=20270101-calculator-removed-1",
             "save-feedback.js?v=20270101-pulse-1",
             "dashboard-icons.js?v=20261230-circular-gear-3",
-            "friends-chat.js?v=20270101-chat-unread-badge-2",
-            "global-chat.js?v=20270101-shared-profile-photos-1",
+            "friends-chat.js?v=20270101-chat-profile-badge-3",
+            "global-chat.js?v=20270101-chat-profile-badge-2",
             "social-reactions.js?v=pink-social-reactions-20261231-1",
-            "newsfeed.js?v=20270101-skeleton-ui-2",
+            "newsfeed.js?v=20270101-newsfeed-username-role-3",
             "notifications.js?v=20270101-notification-history-1",
             "affinity.js?v=20261231-distinct-affinity-logos-4",
             "subscription-tracker.js?v=20261231-cloud-subscriptions-1",
