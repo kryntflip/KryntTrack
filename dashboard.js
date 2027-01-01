@@ -1512,7 +1512,12 @@ function initializeProfilePicture() {
     const usernameInput = $("profileUsernameInput");
     const saveUsername = $("saveProfileUsernameButton");
     const usernameStatus = $("profileUsernameStatus");
+    const usernameValue = $("profileUsernameValue");
+    const usernameEditor = $("profileUsernameEditor");
+    const editUsername = $("editProfileUsernameButton");
     const cropEditor = $("profileCropEditor");
+    const cropX = $("profileCropX");
+    const cropY = $("profileCropY");
     const preview = $("profilePicturePreview");
 
     function showProfileStatus(element, message, state) {
@@ -1527,6 +1532,7 @@ function initializeProfilePicture() {
         const heading = $("welcomeName");
         if (heading) heading.textContent = clean ? "Welcome back, " + clean + "!" : "Welcome to KryntTrack.";
         if (usernameInput && usernameInput.value !== clean) usernameInput.value = clean;
+        if (usernameValue) usernameValue.textContent = clean || "Not set";
         if (initial) initial.textContent = (clean || "K").charAt(0).toUpperCase();
         if (welcomeInitial) welcomeInitial.textContent = (clean || "K").charAt(0).toUpperCase();
     }
@@ -1535,6 +1541,7 @@ function initializeProfilePicture() {
         sessionStorage.getItem("kryntTrackUsername") || "";
     renderUsername(currentUsername);
     if (usernameInput) usernameInput.value = currentUsername;
+    if (editUsername) editUsername.addEventListener("click", () => { if (usernameEditor) usernameEditor.hidden = !usernameEditor.hidden; if (usernameEditor && !usernameEditor.hidden) usernameInput?.focus(); editUsername.textContent = usernameEditor?.hidden ? "›" : "×"; editUsername.setAttribute("aria-label", usernameEditor?.hidden ? "Edit username" : "Close username editor"); });
     if (saveUsername) saveUsername.addEventListener("click", async () => {
         const value = usernameInput ? usernameInput.value.trim().slice(0, 32) : "";
         if (!value) {
@@ -1567,14 +1574,16 @@ function initializeProfilePicture() {
             localStorage.setItem("kryntTrackProfileUsername", value);
             sessionStorage.setItem("kryntTrackUsername", value);
             renderUsername(value);
-            showProfileStatus(usernameStatus, "✓ Username saved and synced with your Supabase account. Refreshing…", "success");
+            showProfileStatus(usernameStatus, "✓ Username saved.", "success");
+            if (usernameEditor) usernameEditor.hidden = true;
+            if (editUsername) { editUsername.textContent = "›"; editUsername.setAttribute("aria-label", "Edit username"); }
             // Reload the display name while keeping the UID-based wallet namespace.
             window.setTimeout(() => window.location.reload(), 450);
         } catch (error) {
             showProfileStatus(usernameStatus, error.message || "Unable to save. Please try again.", "error");
         } finally {
             saveUsername.disabled = false;
-            saveUsername.textContent = "Save Changes";
+            saveUsername.textContent = "✓";
         }
     });
 
@@ -1618,7 +1627,14 @@ function initializeProfilePicture() {
         const value = position.x + "% " + position.y + "%";
         image.style.objectPosition = value;
         if (welcomeImage) welcomeImage.style.objectPosition = value;
+        if (cropX) cropX.value = String(position.x);
+        if (cropY) cropY.value = String(position.y);
     }
+    function saveCropPosition() {
+        try { localStorage.setItem(positionKey, JSON.stringify(position)); showProfileStatus(status, "✓ Picture framing saved.", "success"); }
+        catch (error) { showProfileStatus(status, "Could not save picture framing.", "error"); }
+    }
+    [cropX,cropY].forEach(control => control?.addEventListener("input", () => { position[control === cropX ? "x" : "y"] = Number(control.value); applyPosition(); saveCropPosition(); }));
     function render(src) {
         if (src) {
             image.src = src;
@@ -1645,64 +1661,7 @@ function initializeProfilePicture() {
         }
     } catch (error) { render(""); }
 
-    // Mouse and touch drag handlers; document-level movement tracks outside the circle.
-    if (preview) {
-        let dragging = false, lastX = 0, lastY = 0, activeTouchId = null;
-        function movePhoto(x, y) {
-            if (!dragging) return;
-            const rect = preview.getBoundingClientRect();
-            const nw = image.naturalWidth || rect.width, nh = image.naturalHeight || rect.height;
-            const scale = Math.max(rect.width / nw, rect.height / nh);
-            const overflowX = Math.max(0, nw * scale - rect.width);
-            const overflowY = Math.max(0, nh * scale - rect.height);
-            const dx = x - lastX, dy = y - lastY;
-            lastX = x; lastY = y;
-            if (overflowX > 1) position.x = Math.max(0, Math.min(100, position.x - dx * 100 / overflowX));
-            if (overflowY > 1) position.y = Math.max(0, Math.min(100, position.y - dy * 100 / overflowY));
-            applyPosition();
-        }
-        function beginDrag(x, y) {
-            if (image.hidden || !image.src || !image.complete) return;
-            dragging = true; lastX = x; lastY = y;
-            preview.classList.add("is-dragging");
-        }
-        function finishDrag() {
-            if (!dragging) return;
-            dragging = false; activeTouchId = null;
-            preview.classList.remove("is-dragging");
-            try {
-                localStorage.setItem(positionKey, JSON.stringify(position));
-                showProfileStatus(status, "✓ Picture position saved.", "success");
-            } catch (error) {
-                showProfileStatus(status, "Could not save the picture position.", "error");
-            }
-        }
-        preview.addEventListener("mousedown", event => {
-            if (event.button !== 0) return;
-            beginDrag(event.clientX, event.clientY);
-            event.preventDefault();
-        });
-        document.addEventListener("mousemove", event => { if (dragging) movePhoto(event.clientX, event.clientY); });
-        document.addEventListener("mouseup", finishDrag);
-        preview.addEventListener("touchstart", event => {
-            if (!event.changedTouches.length) return;
-            const touch = event.changedTouches[0];
-            activeTouchId = touch.identifier;
-            beginDrag(touch.clientX, touch.clientY);
-            if (dragging) event.preventDefault();
-        }, {passive:false});
-        document.addEventListener("touchmove", event => {
-            if (!dragging) return;
-            const touch = Array.from(event.touches).find(item => item.identifier === activeTouchId);
-            if (!touch) return;
-            movePhoto(touch.clientX, touch.clientY);
-            event.preventDefault();
-        }, {passive:false});
-        document.addEventListener("touchend", event => {
-            if (Array.from(event.changedTouches).some(item => item.identifier === activeTouchId)) finishDrag();
-        });
-        document.addEventListener("touchcancel", finishDrag);
-    }
+    // Use the framing sliders; the preview itself is not draggable.
 
     input.addEventListener("change", () => {
         const file = input.files && input.files[0];
@@ -1735,7 +1694,7 @@ function initializeProfilePicture() {
                     position = {x:50,y:50};
                     localStorage.setItem(positionKey, JSON.stringify(position));
                     render(dataUrl);
-                    showProfileStatus(status, "✓ Profile picture updated. Drag inside the circle to adjust the crop.", "success");
+                    showProfileStatus(status, "✓ Profile picture updated. Adjust the framing with the sliders.", "success");
                     syncProfilePhoto(dataUrl).then(() => showProfileStatus(status, "✓ Profile picture updated and shared with other users.", "success"))
                         .catch(error => showProfileStatus(status, "Picture saved on this device, but sharing failed: " + (error.message || "Please try again."), "error"));
                 } catch (error) {
