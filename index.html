@@ -70,24 +70,38 @@
     .toggle-password:hover{background:rgba(168,85,247,.1);color:#e9d5ff}
     .guest-button{height:46px;border-radius:11px;font-size:12px}.auth-footer{margin-top:21px}
     @media(max-width:480px){body{padding:14px 10px!important}.login-card{border-radius:17px}.auth-heading h2{font-size:23px}}
-  </style>
+  
+    .brand-wordmark{display:flex;justify-content:center;align-items:baseline;gap:0;margin:5px 0 10px;font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(31px,8vw,39px);font-weight:800;letter-spacing:-2px;line-height:1.08}
+    .brand-wordmark span:first-child{color:#fff}.brand-wordmark span:last-child{color:#ec4899}
+    .brand-subtitle{font-size:11px!important;letter-spacing:.15px!important;font-weight:600!important;color:#b9a9c8!important;margin-top:8px!important}
+    .brand{margin-bottom:30px!important}.brand-logo{display:none!important}
+    .auth-heading{display:none!important}
+    .kt-input-icon{position:relative}.kt-input-icon>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:#9e8cac;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+    .kt-input-icon input{padding-left:43px!important}
+    .password-wrapper .kt-lock-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#9e8cac;pointer-events:none;z-index:1}
+    .kt-lock-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .password-wrapper input{padding-left:43px!important;padding-right:52px!important}
+    .toggle-password .kt-eye-slash{opacity:1;transition:opacity .15s}.toggle-password[aria-label="Hide password"] .kt-eye-slash{opacity:0}
+    .auth-form .login-button{position:relative;overflow:hidden}
+    .auth-form .login-button.kt-checking{background:linear-gradient(110deg,#6d28d9,#a855f7);animation:ktLoginPulse .9s ease-in-out infinite}
+    .auth-form .login-button.kt-verified{background:linear-gradient(110deg,#047857,#10b981)}
+    .auth-form .login-button .kt-login-spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-3px;margin-right:9px;animation:ktSpin .7s linear infinite}
+    @keyframes ktSpin{to{transform:rotate(360deg)}}@keyframes ktLoginPulse{50%{filter:brightness(1.18)}}
+\n  </style>
 </head>
 <body>
   <main class="login-container" id="authApp">
     <section class="login-card">
       <div class="brand">
-        <div class="brand-logo">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-labelledby="title"><title id="title">KryntTrack</title><path d="M12 10 43 0V42L12 72Z" fill="#a855f7"/><path d="M43 58H53L118 100H77Z" fill="#888"/><path d="M12 72 43 42 87 0H118L53 58 12 88Z" fill="#fff"/></svg>
-        </div>
-        <h1>Krynt<span>Track</span></h1>
-        <p class="brand-subtitle">YOUR PERSONAL FINANCE WORKSPACE</p>
+        <div class="brand-wordmark" aria-label="KryntTrack"><span>Krynt</span><span>Track</span></div>
+        <p class="brand-subtitle">Track Everything You Imagine</p>
       </div>
 
       <section id="loginPanel">
-        <div class="auth-heading"><h2>Welcome back</h2><p>Log in to access your saved finance records.</p></div>
+        
         <form class="auth-form" id="loginForm">
-          <div class="form-group"><label for="loginIdentifier">Username/Email</label><input id="loginIdentifier" type="text" maxlength="254" autocomplete="username" placeholder="Enter username or email" required></div>
-          <div class="form-group"><label for="loginPassword">Password</label><div class="password-wrapper"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" type="button" data-toggle-password="loginPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div></div>
+          <div class="form-group"><label for="loginIdentifier">Username / Email</label><div class="kt-input-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.1 2.4-4.8 5.5-4.8 2.2 0 3.8.9 4.7 2.5M16 7h5M16 11h5M16 15h5"/></svg><input id="loginIdentifier" type="text" maxlength="254" autocomplete="username" placeholder="Enter username or email" required></div></div>
+          <div class="form-group"><label for="loginPassword">Password</label><div class="password-wrapper"><span class="kt-lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" type="button" data-toggle-password="loginPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="kt-eye-slash" d="M3 3 21 21"/></svg></button></div></div>
           <button class="login-button" id="loginSubmit" type="submit">Log In</button>
         </form>
         <div class="auth-links"><button class="auth-link" id="showForgotButton" type="button">Forgot Password?</button><button class="auth-link" id="showSignupButton" type="button">Create Account</button></div>
@@ -96,9 +110,9 @@
       <section id="signupPanel" hidden>
         <div class="auth-heading"><h2>Create your account</h2><p>Register using a username and password. email can be connected later for recovery.</p></div>
         <form class="auth-form" id="signupForm">
-          <div class="form-group"><label for="signupUsername">Username</label><input id="signupUsername" type="text" minlength="3" maxlength="32" autocomplete="username" placeholder="Choose a username" required></div>
-          <div class="form-group"><label for="signupPassword">Password</label><div class="password-wrapper"><input id="signupPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters" required><button class="toggle-password" type="button" data-toggle-password="signupPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div></div>
-          <div class="form-group"><label for="signupConfirmPassword">Confirm Password</label><input id="signupConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Enter your password again" required></div>
+          <div class="form-group"><label for="signupUsername">Username</label><div class="kt-input-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg><input id="signupUsername" type="text" minlength="3" maxlength="32" autocomplete="username" placeholder="Choose a username" required></div></div>
+          <div class="form-group"><label for="signupPassword">Password</label><div class="password-wrapper"><span class="kt-lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="signupPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters" required><button class="toggle-password" type="button" data-toggle-password="signupPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="kt-eye-slash" d="M3 3 21 21"/></svg></button></div></div>
+          <div class="form-group"><label for="signupConfirmPassword">Confirm Password</label><div class="password-wrapper"><span class="kt-lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="signupConfirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Enter your password again" required><button class="toggle-password" type="button" data-toggle-password="signupConfirmPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="kt-eye-slash" d="M3 3 21 21"/></svg></button></div></div>
           <button class="login-button" id="signupSubmit" type="submit">Create Account</button>
         </form>
         <div class="auth-links"><span></span><button class="auth-link" id="showLoginButton" type="button">Already have an account? Log In</button></div>
