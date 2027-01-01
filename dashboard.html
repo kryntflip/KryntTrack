@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="dashboard.css?v=20270101-profile-upload-rubberband-2">
+    <link rel="stylesheet" href="dashboard.css?v=20270101-skeleton-ui-1">
     <style>
         body.kt-theme-pending { visibility:hidden; }
         .nav-icon-svg { width:20px; height:20px; flex:0 0 20px; display:block; }
@@ -746,6 +746,7 @@
           const ready = await window.KryntAuth.bootApp();
           if (!ready) return;
           const files = [
+            "skeleton-loading.js?v=20270101-skeleton-ui-1",
             "currency-settings.js?v=20261231-cloud-settings-1",
             "dashboard.js?v=20270101-profile-photos-shared-2",
             "pink-theme.js?v=20261231-pink-trial-15m-no-flash-7",
