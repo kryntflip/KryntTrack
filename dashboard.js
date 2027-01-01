@@ -105,7 +105,7 @@ function showPage(page) {
         button.classList.toggle("active", button.dataset.page === page);
     });
 
-    if (pageTitle) pageTitle.textContent = pageNames[page] || page.replace(/-/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+    if (pageTitle) pageTitle.textContent = pageNames[page] || page.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 
     document.querySelectorAll("[data-page]").forEach(button => {
         if (button.dataset.page === page) button.setAttribute("aria-current", "page");
