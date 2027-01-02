@@ -89,7 +89,9 @@ if (dashboardHasUpdate) {
     sessionStorage.setItem(DASHBOARD_BUILD_KEY, DASHBOARD_BUILD);
 }
 function showPage(page) {
-    if (!pageNames[page]) return;
+    // Feature modules may register their page sections after this script loads.
+    const targetSection = document.getElementById(page);
+    if (!pageNames[page] && !targetSection) return;
     if (page === "admin" && window.KryntAuthRole !== "Admin") {
         page = "overview";
     }
@@ -104,16 +106,28 @@ function showPage(page) {
         button.classList.toggle("active", button.dataset.page === page);
     });
 
-    if (pageTitle) pageTitle.textContent = pageNames[page];
+    document.querySelectorAll("[data-page]").forEach(button => {
+        if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+    });
+
+    if (pageTitle) {
+        pageTitle.textContent = pageNames[page] || page.split("-").map(word =>
+            word.charAt(0).toUpperCase() + word.slice(1)
+        ).join(" ");
+    }
 
     setSidebarOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-document.querySelectorAll("[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
+// Delegation supports navigation buttons injected by feature modules after startup.
+document.addEventListener("click", event => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+    const page = button.dataset.page;
+    if (!page) return;
+    event.preventDefault();
+    showPage(page);
 });
 
 if (menuButton && sidebar) {
